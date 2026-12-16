@@ -33,14 +33,20 @@
       <a class="pill" href="mailto:christophe.lamperti@gmail.com" data-copy="christophe.lamperti@gmail.com">Email</a>
     </header>
 
-    <div class="hero">
-      <div class="screen">
-        <picture>
+    <button type="button" class="hero" aria-pressed="false" aria-label="Show the Height screenshot in dark mode">
+      <span class="screen">
+        <picture class="light">
           <source type="image/avif" srcset="/assets/media/home-hero-740.avif 740w, /assets/media/home-hero-1480.avif 1480w" sizes="740px">
           <source type="image/webp" srcset="/assets/media/home-hero-740.webp 740w, /assets/media/home-hero-1480.webp 1480w" sizes="740px">
           <img src="/assets/media/home-hero-1480.png" srcset="/assets/media/home-hero-740.png 740w, /assets/media/home-hero-1480.png 1480w" sizes="740px" width="1480" height="680" alt="The Height 2.0 desktop app: a dark sidebar with Inbox, Snoozed, Assigned to me and Private tasks, next to an inbox of task notifications." fetchpriority="high" decoding="async">
         </picture>
-      </div>
+        <picture class="dark">
+          <source type="image/avif" srcset="/assets/media/home-hero-dark-740.avif 740w, /assets/media/home-hero-dark-1480.avif 1480w" sizes="740px">
+          <source type="image/webp" srcset="/assets/media/home-hero-dark-740.webp 740w, /assets/media/home-hero-dark-1480.webp 1480w" sizes="740px">
+          <img src="/assets/media/home-hero-dark-1480.png" srcset="/assets/media/home-hero-dark-740.png 740w, /assets/media/home-hero-dark-1480.png 1480w" sizes="740px" width="1480" height="680" alt="The same Height 2.0 inbox in dark mode." loading="lazy" decoding="async">
+        </picture>
+      </span>
+    </button>
     </div>
 
     <section aria-labelledby="experience">

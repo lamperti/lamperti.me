@@ -1,5 +1,6 @@
 // lamperti.me: the only script. Copies the email address, plays videos while
-// they are on screen, and activates the CarOS prototypes when half visible.
+// they are on screen, activates the CarOS prototypes when half visible,
+// switches the home screenshot to dark mode, and opens full-screen previews.
 (() => {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -61,4 +62,73 @@
     protos.forEach((p) => setActive(p, true));
   }
   if (reduceMotion) protos.forEach((p) => { const v = p.querySelector('video'); if (v) v.controls = true; });
+
+  // Home screenshot: a click switches it between light and dark mode.
+  const hero = document.querySelector('.hero');
+  if (hero) {
+    hero.addEventListener('click', () => {
+      const dark = hero.getAttribute('aria-pressed') !== 'true';
+      hero.setAttribute('aria-pressed', String(dark));
+      hero.setAttribute('aria-label', `Show the Height screenshot in ${dark ? 'light' : 'dark'} mode`);
+    });
+  }
+
+  // Full-screen previews, desktop only: a card with data-preview opens the content of its
+  // <template> in a dialog. A click anywhere closes it, except on the toggle buttons.
+  const cards = document.querySelectorAll('.card[data-preview]');
+  if (!cards.length || !window.HTMLDialogElement) return;
+  const desktop = matchMedia('(min-width: 810px)');
+  const dialog = document.createElement('dialog');
+  dialog.className = 'preview';
+  dialog.setAttribute('aria-label', 'Larger view, click anywhere to close');
+  const frame = document.createElement('div');
+  frame.className = 'preview-frame';
+  dialog.append(frame);
+  document.body.append(dialog);
+
+  const open = (card) => {
+    if (!desktop.matches) return;
+    frame.replaceChildren(document.getElementById(card.dataset.preview).content.cloneNode(true));
+    document.documentElement.classList.add('has-preview');
+    dialog.showModal();
+    // Safari ignores autoplay on content cloned from a template: start the videos explicitly.
+    frame.querySelectorAll('video').forEach((v) => {
+      if (reduceMotion) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; } else play(v);
+    });
+  };
+  dialog.addEventListener('close', () => {
+    frame.replaceChildren();
+    document.documentElement.classList.remove('has-preview');
+  });
+  dialog.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) { dialog.close(); return; }
+    // Height toggles: pick a version and a view, show the matching screenshot.
+    button.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+    const state = {};
+    frame.querySelectorAll('.pv-toggles [aria-pressed="true"]').forEach((b) => Object.assign(state, b.dataset));
+    frame.querySelectorAll('picture[data-view]').forEach((pic) => {
+      pic.hidden = !(pic.dataset.version === state.version && pic.dataset.view === state.view);
+    });
+  });
+
+  const setInteractive = () => cards.forEach((card) => {
+    if (desktop.matches) {
+      card.setAttribute('role', 'button');
+      card.tabIndex = 0;
+      card.setAttribute('aria-haspopup', 'dialog');
+    } else {
+      card.removeAttribute('role');
+      card.removeAttribute('tabindex');
+      card.removeAttribute('aria-haspopup');
+    }
+  });
+  setInteractive();
+  desktop.addEventListener('change', () => { setInteractive(); if (!desktop.matches && dialog.open) dialog.close(); });
+  cards.forEach((card) => {
+    card.addEventListener('click', () => open(card));
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(card); }
+    });
+  });
 })();

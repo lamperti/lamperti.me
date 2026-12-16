@@ -186,14 +186,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .prose li + li { margin-top: 8px; }
 
 /* ---------- Home: hero ---------- */
+/* A button: hovering slides the screenshot, clicking switches it between light and dark mode. */
 .hero {
   position: relative;
+  display: block;
   height: 400px;
   margin-top: 56px;
   overflow: hidden;
   border-radius: 12px;
   background: linear-gradient(135deg, #f5f5f5 0%, #f0f0f0 100%);
+  text-align: left;
 }
+.hero[aria-pressed="true"] { background: linear-gradient(135deg, #525252 0%, #4d4d4d 100%); }
 .hero .screen {
   position: absolute;
   left: 80px;
@@ -203,11 +207,20 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   border-radius: 10px;
   overflow: hidden;
   box-shadow: 0 0 8px rgba(0, 0, 0, 0.04);
+  transition: transform 0.45s var(--spring);
 }
+@media (hover: hover) {
+  .hero:hover .screen { transform: translate(-16px, -16px); }
+}
+.hero picture { position: absolute; inset: 0; }
 .hero img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+.hero .dark,
+.hero[aria-pressed="true"] .light { opacity: 0; }
+.hero[aria-pressed="true"] .dark { opacity: 1; }
 
 @media (max-width: 809px) {
-  .hero { height: 320px; }
+  /* A button does not stretch like a block: give it the column width explicitly. */
+  .hero { width: calc(100% - 2 * var(--gutter)); height: 320px; }
   .hero .screen { left: 40px; top: 40px; }
 }
 
@@ -323,7 +336,11 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
   /* Keeps rounded corners clipping children while scaling in Safari. */
   isolation: isolate;
 }
-.card:hover { transform: scale(1.01); }
+/* Cards that open a preview (desktop only) grow slightly on hover. */
+@media (hover: hover) and (min-width: 810px) {
+  .card[data-preview] { cursor: zoom-in; }
+  .card[data-preview]:hover { transform: scale(1.01); }
+}
 .card.tint { background: var(--card-tint); }
 .card.white { background: #fff; }
 .card.light { background: #f2f2f2; }
@@ -516,11 +533,93 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
 .proto.is-active .car,
 .proto.is-active video { opacity: 1; }
 
+/* ---------- Full-screen previews (desktop) ---------- */
+/* One <dialog>, filled from the card's <template>. A click anywhere closes it, except on the toggles. */
+.preview {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  background: rgba(240, 240, 240, 0.75);
+  -webkit-backdrop-filter: blur(32px);
+  backdrop-filter: blur(32px);
+  cursor: zoom-out;
+}
+.preview::backdrop { background: transparent; }
+.preview-frame {
+  position: absolute;
+  inset: 0 40px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+html.has-preview { overflow: hidden; }
+
+.preview picture { display: block; }
+.preview img,
+.preview video { width: 100%; height: 100%; object-fit: cover; }
+
+/* App windows: up to --max wide, 40px from the frame (or --inset), at most 80% of the viewport tall. */
+.pv-window {
+  position: relative;
+  width: min(var(--max, 1120px), 100vw - 80px - 2 * var(--inset, 40px), 80vh * var(--ar));
+  aspect-ratio: var(--ar);
+  border-radius: var(--radius, 6px);
+  background: #fff;
+}
+.pv-window img { object-fit: contain; }
+
+/* Fixed-size windows, centered. */
+.pv-fixed { position: relative; flex: none; }
+.pv-chat { width: 672px; height: 740px; border-radius: 8px 8px 0 0; background: #fff; transform: translateY(15px); }
+.pv-drawer { width: 360px; height: 448px; border-radius: 10px; background: #262626; }
+.pv-dark-app { width: 757px; height: 266px; padding: 20px; border-radius: 10px; background: #262626; box-shadow: var(--shadow-dark); overflow: hidden; }
+
+/* Phones spread evenly; when they do not fit they start at the left edge and are clipped. */
+.pv-phones { display: flex; width: 100%; }
+.pv-phones picture { flex: none; margin-left: auto; }
+.pv-phones picture:last-child { margin-right: auto; }
+.pv-phones img { width: var(--pw); height: 640px; }
+
+/* Height app with its version and view toggles. */
+.pv-stack { display: flex; flex-direction: column; align-items: center; gap: 30px; }
+.pv-toggles { display: flex; gap: 24px; }
+.pv-pills {
+  position: relative;
+  display: flex;
+  padding: 4px;
+  border-radius: 80px;
+  background: var(--bg);
+  box-shadow: var(--shadow-dock);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  cursor: default;
+}
+.pv-pills button {
+  padding: 4px 12px;
+  border-radius: 24px;
+  font-size: 16px;
+  line-height: 28px;
+  font-weight: var(--medium);
+  color: var(--secondary);
+  white-space: nowrap;
+  transition: color 0.45s var(--spring), background-color 0.45s var(--spring);
+}
+.pv-pills button:hover,
+.pv-pills button[aria-pressed="true"] { color: var(--text); }
+.pv-pills button[aria-pressed="true"] { background-color: rgba(0, 0, 0, 0.05); }
+
 /* ---------- 404 ---------- */
 .inline-link { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Motion preferences ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; }
-  .card:hover { transform: none; }
+  .card[data-preview]:hover, .hero:hover .screen { transform: none; }
 }

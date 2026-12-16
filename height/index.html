@@ -40,7 +40,7 @@
     <article class="prose">
       <p>Height was founded in 2018 with the idea that people deserved a better project management tool, in a landscape dominated by JIRA. Height 1.0 offered a flexible task system, with a chat and a simple inbox to manage notifications. I joined in February 2023 as head of design, where I took a hands-on approach and designed alongside two other designers.</p>
       <p>With the release of ChatGPT, we saw the opportunity to reinvent our app, by integrating AI deeply where it worked best, and automate the most mundane tasks. We set ourselves to create the first autonomous project management tool.</p>
-      <figure class="card tint fig-inbox" style="--h: 448px" aria-label="Height app inbox">
+      <figure class="card tint fig-inbox" style="--h: 448px" aria-label="Height app inbox" data-preview="preview-height-app">
         <div class="window">
           <picture>
           <source type="image/avif" srcset="/assets/media/height-inbox-787.avif 787w, /assets/media/height-inbox-1574.avif 1574w" sizes="787px">
@@ -48,6 +48,42 @@
           <img src="/assets/media/height-inbox-1574.png" srcset="/assets/media/height-inbox-787.png 787w, /assets/media/height-inbox-1574.png 1574w" sizes="787px" width="1574" height="896" alt="Height inbox with a dark sidebar and a list of task notifications, next to an open task with its chat." loading="lazy" decoding="async">
         </picture>
         </div>
+        <template id="preview-height-app">
+          <div class="pv-stack">
+            <div class="pv-window window" style="--ar: 2880 / 1640; --inset: 40px">
+              <picture data-version="2.0" data-view="inbox">
+                <source type="image/avif" srcset="/assets/media/height-inbox-787.avif 787w, /assets/media/height-inbox-1120.avif 1120w, /assets/media/height-inbox-1574.avif 1574w, /assets/media/height-inbox-2240.avif 2240w" sizes="min(1120px, 100vw - 80px)">
+                <source type="image/webp" srcset="/assets/media/height-inbox-787.webp 787w, /assets/media/height-inbox-1120.webp 1120w, /assets/media/height-inbox-1574.webp 1574w, /assets/media/height-inbox-2240.webp 2240w" sizes="min(1120px, 100vw - 80px)">
+                <img src="/assets/media/height-inbox-2240.png" srcset="/assets/media/height-inbox-787.png 787w, /assets/media/height-inbox-1120.png 1120w, /assets/media/height-inbox-1574.png 1574w, /assets/media/height-inbox-2240.png 2240w" sizes="min(1120px, 100vw - 80px)" width="2240" height="1276" alt="Height inbox with a dark sidebar and a list of task notifications, next to an open task with its chat." decoding="async">
+              </picture>
+              <picture data-version="2.0" data-view="spreadsheet" hidden>
+                <source type="image/avif" srcset="/assets/media/height-spreadsheet-1120.avif 1120w, /assets/media/height-spreadsheet-2240.avif 2240w" sizes="min(1120px, 100vw - 80px)">
+                <source type="image/webp" srcset="/assets/media/height-spreadsheet-1120.webp 1120w, /assets/media/height-spreadsheet-2240.webp 2240w" sizes="min(1120px, 100vw - 80px)">
+                <img src="/assets/media/height-spreadsheet-2240.png" srcset="/assets/media/height-spreadsheet-1120.png 1120w, /assets/media/height-spreadsheet-2240.png 2240w" sizes="min(1120px, 100vw - 80px)" width="2240" height="1276" alt="Height 2.0 in spreadsheet view: the AV dashboard 2.0 project with its subtasks grouped by status, assignees, teams and tags." decoding="async">
+              </picture>
+              <picture data-version="1.0" data-view="inbox" hidden>
+                <source type="image/avif" srcset="/assets/media/height-v1-inbox-1120.avif 1120w, /assets/media/height-v1-inbox-2240.avif 2240w" sizes="min(1120px, 100vw - 80px)">
+                <source type="image/webp" srcset="/assets/media/height-v1-inbox-1120.webp 1120w, /assets/media/height-v1-inbox-2240.webp 2240w" sizes="min(1120px, 100vw - 80px)">
+                <img src="/assets/media/height-v1-inbox-2240.png" srcset="/assets/media/height-v1-inbox-1120.png 1120w, /assets/media/height-v1-inbox-2240.png 2240w" sizes="min(1120px, 100vw - 80px)" width="2240" height="1276" alt="Height 1.0: a light sidebar, an inbox of tasks and an open task with its chat." decoding="async">
+              </picture>
+              <picture data-version="1.0" data-view="spreadsheet" hidden>
+                <source type="image/avif" srcset="/assets/media/height-v1-spreadsheet-1120.avif 1120w, /assets/media/height-v1-spreadsheet-2240.avif 2240w" sizes="min(1120px, 100vw - 80px)">
+                <source type="image/webp" srcset="/assets/media/height-v1-spreadsheet-1120.webp 1120w, /assets/media/height-v1-spreadsheet-2240.webp 2240w" sizes="min(1120px, 100vw - 80px)">
+                <img src="/assets/media/height-v1-spreadsheet-2240.png" srcset="/assets/media/height-v1-spreadsheet-1120.png 1120w, /assets/media/height-v1-spreadsheet-2240.png 2240w" sizes="min(1120px, 100vw - 80px)" width="2240" height="1276" alt="Height 1.0 in spreadsheet view: a list of tasks with assignees and colored list tags." decoding="async">
+              </picture>
+            </div>
+            <div class="pv-toggles">
+              <div class="pv-pills hairline" role="group" aria-label="Version">
+                <button type="button" data-version="2.0" aria-pressed="true">2.0</button>
+                <button type="button" data-version="1.0" aria-pressed="false">1.0</button>
+              </div>
+              <div class="pv-pills hairline" role="group" aria-label="View">
+                <button type="button" data-view="inbox" aria-pressed="true">Inbox</button>
+                <button type="button" data-view="spreadsheet" aria-pressed="false">Spreadsheet</button>
+              </div>
+            </div>
+          </div>
+        </template>
       </figure>
       <h2>The prototyping phase</h2>
       <p>To evaluate ideas, we made a list of features based on feedback, and brainstormed the most tedious aspects of project management: triaging and tagging tasks, creating subtasks, etc.</p>
@@ -65,7 +101,7 @@
       <p>Based on these learnings, we gave ourselves one year to launch a radically different app that would truly showcase what autonomous project management could be. We ranked our tentpole features, missing basic expectations, and ways it could feel like a next-gen app.</p>
       <p>1.0 was purposely unopinionated to stay flexible when used in big teams with established workflows. As a result, new users were sometimes lost. For 2.0, we updated our data model to introduce more hierarchy: teams, projects, documents.</p>
       <p>We had to rethink some of the app layout and navigation. In 1.0, task descriptions were hidden behind a tab (and easily forgotten). In 2.0, we kept the chat partially above the document, and introduced a side-by-side mode for quick glances and edits.</p>
-      <figure class="card fig-side-by-side" style="--h: 681px; --hm: 318px" aria-label="Task chat and description in Height 2.0">
+      <figure class="card fig-side-by-side" style="--h: 681px; --hm: 318px" aria-label="Task chat and description in Height 2.0" data-preview="preview-height-chat">
         <picture>
           <source type="image/avif" srcset="/assets/media/height-backdrop-600.avif 600w, /assets/media/height-backdrop-1030.avif 1030w, /assets/media/height-backdrop-1200.avif 1200w, /assets/media/height-backdrop-2060.avif 2060w" sizes="(max-width: 809px) 600px, 1030px">
           <source type="image/webp" srcset="/assets/media/height-backdrop-600.webp 600w, /assets/media/height-backdrop-1030.webp 1030w, /assets/media/height-backdrop-1200.webp 1200w, /assets/media/height-backdrop-2060.webp 2060w" sizes="(max-width: 809px) 600px, 1030px">
@@ -76,12 +112,19 @@
           <source src="/assets/media/height-side-by-side.mp4" type="video/mp4">
         </video>
         </div>
+        <template id="preview-height-chat">
+          <div class="pv-fixed window pv-chat">
+            <video autoplay muted loop playsinline poster="/assets/media/height-side-by-side-poster.webp" aria-label="A Height 2.0 task, with the description above the chat, scrolling through a conversation about a prototype.">
+              <source src="/assets/media/height-side-by-side.mp4" type="video/mp4">
+            </video>
+          </div>
+        </template>
       </figure>
       <h2>Betting on autonomy</h2>
       <p>To prioritize what to build, we kept the features that worked best from the Copilot phase, and improved them with simple settings, defaults, and a coherent visual identity.</p>
       <p>From a design point of view, we strongly believed that chatbots were often not the best way to interact with AI inside a specialized tool. We focused on creating features that solved narrow problems really well, and that could be discovered contextually.</p>
       <p>One example of this is the flow to create subtasks with AI.</p>
-      <figure class="card fig-subtasks" style="--h: 396px" aria-label="Creating subtasks with AI">
+      <figure class="card fig-subtasks" style="--h: 396px" aria-label="Creating subtasks with AI" data-preview="preview-height-subtasks">
         <picture>
           <source type="image/avif" srcset="/assets/media/height-backdrop-600.avif 600w, /assets/media/height-backdrop-1030.avif 1030w, /assets/media/height-backdrop-1200.avif 1200w, /assets/media/height-backdrop-2060.avif 2060w" sizes="(max-width: 809px) 600px, 1030px">
           <source type="image/webp" srcset="/assets/media/height-backdrop-600.webp 600w, /assets/media/height-backdrop-1030.webp 1030w, /assets/media/height-backdrop-1200.webp 1200w, /assets/media/height-backdrop-2060.webp 2060w" sizes="(max-width: 809px) 600px, 1030px">
@@ -92,23 +135,44 @@
           <source src="/assets/media/height-subtasks.mp4" type="video/mp4">
         </video>
         </div>
+        <template id="preview-height-subtasks">
+          <div class="pv-window window" style="--ar: 1120 / 636; --radius: 8px">
+            <video autoplay muted loop playsinline poster="/assets/media/height-subtasks-poster.webp" aria-label="Height suggesting a list of subtasks for a task, which the user reviews and creates.">
+              <source src="/assets/media/height-subtasks.mp4" type="video/mp4">
+            </video>
+          </div>
+        </template>
       </figure>
       <p>While we were building these features, we felt the need for the app to show its work, to avoid surprises, and to build trust in the automations. We started with the idea of a drawer, and explored the concept of a log showing the live activity. But it felt artificial, and nobody was going to keep the drawer open at all times. So we scrapped it.</p>
-      <figure class="card tint fig-scanning" style="--h: 256px" aria-label="Activity log exploration">
+      <figure class="card tint fig-scanning" style="--h: 256px" aria-label="Activity log exploration" data-preview="preview-height-drawer">
         <div class="window">
           <video muted loop playsinline preload="none" poster="/assets/media/height-scanning-poster.webp" aria-label="A dark Height panel logging live activity while it analyzes 27 messages." data-autoplay>
           <source src="/assets/media/height-scanning.mp4" type="video/mp4">
         </video>
         </div>
+        <template id="preview-height-drawer">
+          <div class="pv-fixed window pv-drawer">
+            <video autoplay muted loop playsinline poster="/assets/media/height-scanning-poster.webp" aria-label="A dark Height panel logging live activity while it analyzes 27 messages.">
+              <source src="/assets/media/height-scanning.mp4" type="video/mp4">
+            </video>
+          </div>
+        </template>
       </figure>
       <p>What we kept was the idea that Height was scanning data before taking action. It also made a lot of sense to make Height, the app, the main character. To give it life, we gave it the distinct look of a monochrome multiplayer cursor. We then derived this logic to all activities where AI was involved.</p>
       <p>In the example below, Height appears to auto-fill the teams values based on the task name.</p>
-      <figure class="card tint fig-autofill" style="--h: 278px" aria-label="Auto-filled task fields">
+      <figure class="card tint fig-autofill" style="--h: 278px" aria-label="Auto-filled task fields" data-preview="preview-height-cursor">
         <div class="dark-app">
           <video muted loop playsinline preload="none" poster="/assets/media/height-autofill-poster.webp" aria-label="The Height cursor filling in the Teams column of a task list based on each task name." data-autoplay>
           <source src="/assets/media/height-autofill.mp4" type="video/mp4">
         </video>
         </div>
+        <template id="preview-height-cursor">
+          <div class="pv-fixed pv-dark-app">
+            <video autoplay muted loop playsinline poster="/assets/media/height-autofill-poster.webp" aria-label="The Height cursor filling in the Teams column of a task list based on each task name.">
+              <source src="/assets/media/height-autofill.mp4" type="video/mp4">
+            </video>
+          </div>
+        </template>
       </figure>
       <h2>A new UI foundation</h2>
       <p>Another key part of the 2.0 app was the UI refresh. While 1.0 had a good foundation, we took the opportunity to modernize our design system. On top of a visual refresh, we used the opportunity to fix usability issues: we introduced a second font size, lighter text color, and redesigned all our icons to make them clearer and more playful.</p>
@@ -151,7 +215,7 @@
       <p>To prepare for the 2.0 launch, we also rebranded to a more meaningful logo, as the zap didn't specifically remind people of Height. The project was carried out by our web designer, with input from the entire team.</p>
       <h2>Simple, not bland</h2>
       <p>In the process of giving Height a unique feel, we took a look at customization. While the app needed to be usable and approachable out of the box, we studied ways for people to tailor the app to their personal preferences. While many of these ideas haven't shipped, they've definitely informed our work.</p>
-      <figure class="card fig-customization" style="--h: 687px; --hm: 359px" aria-label="Customization explorations">
+      <figure class="card fig-customization" style="--h: 687px; --hm: 359px" aria-label="Customization explorations" data-preview="preview-height-sidebar">
         <picture>
           <source type="image/avif" srcset="/assets/media/height-backdrop-600.avif 600w, /assets/media/height-backdrop-1030.avif 1030w, /assets/media/height-backdrop-1200.avif 1200w, /assets/media/height-backdrop-2060.avif 2060w" sizes="(max-width: 809px) 600px, 1030px">
           <source type="image/webp" srcset="/assets/media/height-backdrop-600.webp 600w, /assets/media/height-backdrop-1030.webp 1030w, /assets/media/height-backdrop-1200.webp 1200w, /assets/media/height-backdrop-2060.webp 2060w" sizes="(max-width: 809px) 600px, 1030px">
@@ -162,6 +226,13 @@
           <source src="/assets/media/height-customization.mp4" type="video/mp4">
         </video>
         </div>
+        <template id="preview-height-sidebar">
+          <div class="pv-window window" style="--ar: 800 / 695; --max: 800px; --radius: 10px">
+            <video autoplay muted loop playsinline poster="/assets/media/height-customization-poster.webp" aria-label="Exploring sidebar colors and backgrounds to personalize the Height app.">
+              <source src="/assets/media/height-customization.mp4" type="video/mp4">
+            </video>
+          </div>
+        </template>
       </figure>
       <h2>Final thoughts</h2>
       <p>After a beta phase during the summer, followed by a lot of iterations, we launched the 2.0 app at the end of 2024, with billboards in San Francisco.</p>
