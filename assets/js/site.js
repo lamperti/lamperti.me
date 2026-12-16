@@ -80,6 +80,7 @@
   const desktop = matchMedia('(min-width: 810px)');
   const dialog = document.createElement('dialog');
   dialog.className = 'preview';
+  dialog.autofocus = true; // focus the dialog itself on open, not its first toggle button
   dialog.setAttribute('aria-label', 'Larger view, click anywhere to close');
   const frame = document.createElement('div');
   frame.className = 'preview-frame';
@@ -90,35 +91,43 @@
   const morph = (update) => (document.startViewTransition && !reduceMotion
     ? document.startViewTransition(update).finished
     : Promise.resolve(update()));
+  // What travels is the screenshot itself (card image to preview image): same content at both
+  // ends, and no shadow in the moving snapshot, so it lands exactly where the preview sits.
+  const visual = (root) => (root
+    ? [...root.querySelectorAll('video, img:not(.backdrop)')].find((el) => el.getClientRects().length) || root
+    : null);
   const previewMain = () => frame.querySelector('.pv-window, .pv-fixed, .pv-phones');
   let current = null;
 
   const open = (card) => {
     if (!desktop.matches || dialog.open) return;
     current = card;
-    card.style.viewTransitionName = 'preview';
+    const from = visual(card);
+    let to = null;
+    from.style.viewTransitionName = 'preview';
     morph(() => {
-      card.style.viewTransitionName = '';
+      from.style.viewTransitionName = '';
       frame.replaceChildren(document.getElementById(card.dataset.preview).content.cloneNode(true));
-      previewMain().style.viewTransitionName = 'preview';
       document.documentElement.classList.add('has-preview');
       dialog.showModal();
+      to = visual(previewMain());
+      to.style.viewTransitionName = 'preview';
       // Safari ignores autoplay on content cloned from a template: start the videos explicitly.
       frame.querySelectorAll('video').forEach((v) => {
         if (reduceMotion) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; } else play(v);
       });
-    }).finally(() => { const m = previewMain(); if (m) m.style.viewTransitionName = ''; });
+    }).finally(() => { if (to) to.style.viewTransitionName = ''; });
   };
   const close = () => {
     if (!dialog.open) return;
-    const card = current;
-    const main = previewMain();
-    if (main) main.style.viewTransitionName = 'preview';
+    const from = visual(previewMain());
+    const to = current && visual(current);
+    if (from) from.style.viewTransitionName = 'preview';
     morph(() => {
-      if (main) main.style.viewTransitionName = '';
+      if (from) from.style.viewTransitionName = '';
       dialog.close();
-      if (card) card.style.viewTransitionName = 'preview';
-    }).finally(() => { if (card) card.style.viewTransitionName = ''; });
+      if (to) to.style.viewTransitionName = 'preview';
+    }).finally(() => { if (to) to.style.viewTransitionName = ''; });
   };
   dialog.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
   dialog.addEventListener('close', () => {
