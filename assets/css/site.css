@@ -23,7 +23,7 @@
   --contact: 0 0.5px 1px rgba(0, 0, 0, 0.08), 0 1px 2px -0.5px rgba(0, 0, 0, 0.06);
   --shadow-window: var(--contact), 0 10px 24px -10px rgba(0, 0, 0, 0.16);
   --shadow-window-lifted: var(--contact), 0 22px 40px -14px rgba(0, 0, 0, 0.2);
-  --shadow-float: var(--contact), 0 12px 32px -8px rgba(0, 0, 0, 0.14);
+  --shadow-float: 0 0.5px 1px rgba(0, 0, 0, 0.04), 0 12px 32px -8px rgba(0, 0, 0, 0.14); /* the hairline draws the edge, so the contact stays faint */
   --shadow-dark: 0 0.5px 1px rgba(0, 0, 0, 0.6), 0 1px 3px -1px rgba(0, 0, 0, 0.4), 0 14px 32px -10px rgba(0, 0, 0, 0.55);
 
   /* Framer spring (bounce 0.2) sampled as a CSS easing. Durations: 0.3s → 0.45s, 0.4s → 0.6s, 1.5s → 2.2s. */
