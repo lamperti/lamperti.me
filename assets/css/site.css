@@ -275,17 +275,21 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
   z-index: 10;
   transform: translateX(-50%);
   display: flex;
-  padding: 4px;
+  gap: 2px;
+  padding: 6px;
   border-radius: 80px;
   background: var(--bg);
-  box-shadow: var(--shadow-dock);
+  box-shadow: 0 0.5px 1.5px rgba(0, 0, 0, 0.08), 0 6px 20px -4px rgba(0, 0, 0, 0.14);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
+.dock::after { border-width: 0.5px; }
 .dock a {
-  display: block;
-  padding: 4px 12px;
-  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 80px;
   font-size: 16px;
   line-height: 28px;
   font-family: var(--font-medium); font-weight: var(--medium);
@@ -296,6 +300,49 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
 .dock a:hover,
 .dock a[aria-current="page"] { color: var(--text); }
 .dock a[aria-current="page"] { background: rgba(0, 0, 0, 0.05); }
+
+/* Dock icons: monochrome at rest (they follow the text color), brand color on hover and on the current page. */
+.dock .ic { width: 20px; height: 20px; flex: none; }
+.dock .glyph { display: grid; place-items: center; }
+.dock .glyph > * { grid-area: 1 / 1; width: var(--size); height: var(--size); transition: opacity 0.25s; }
+.dock .height { --size: 19px; --mask: url(/assets/media/dock-height-mask.png); }
+.dock .double { --size: 18px; --mask: url(/assets/media/dock-double-mask.png); }
+.dock .mono,
+.dock .double .color {
+  background: currentColor;
+  -webkit-mask: var(--mask) center / contain no-repeat;
+  mask: var(--mask) center / contain no-repeat;
+}
+.dock .double .color { background: #6a4bff; }
+.dock .color { opacity: 0; object-fit: contain; }
+.dock a:is(:hover, [aria-current="page"]) .color { opacity: 1; }
+.dock a:is(:hover, [aria-current="page"]) .mono { opacity: 0; }
+
+/* Outlook, drawn in SVG: gradients of the text color at rest, Outlook blues on hover. */
+.ol stop { stop-color: currentColor; transition: stop-color 0.25s, stop-opacity 0.25s; }
+.ol .f1 { stop-opacity: 1; }
+.ol .f2 { stop-opacity: 0.7; }
+.ol .b1 { stop-opacity: 0.5; }
+.ol .b2 { stop-opacity: 0.25; }
+.ol .flap { stroke: var(--bg); }
+.dock a:is(:hover, [aria-current="page"]) .ol stop { stop-opacity: 1; }
+.dock a:is(:hover, [aria-current="page"]) .ol .f1 { stop-color: #1490df; }
+.dock a:is(:hover, [aria-current="page"]) .ol .f2 { stop-color: #0352a3; }
+.dock a:is(:hover, [aria-current="page"]) .ol .b1 { stop-color: #8cd4f8; }
+.dock a:is(:hover, [aria-current="page"]) .ol .b2 { stop-color: #2f9de6; }
+
+/* On phones the full dock shows icons only (names stay for screen readers); a single link keeps its name. */
+@media (max-width: 809px) {
+  .dock:has(a + a) a { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .dock:has(a + a) .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 
 .theme-dark .dock a { color: #a0a0a0; }
 .theme-dark .dock a:hover { color: var(--text); }
