@@ -161,9 +161,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .contact .pill { background: none; }
 .contact .sep { width: 0.5px; height: 12px; margin: 0 4px; background: rgba(0, 0, 0, 0.16); }
-/* On phones the contact pill moves under the tagline, so the tagline keeps its two lines. */
+/* On phones the two links become two pills stacked in the right column, so the tagline keeps its two lines. */
 @media (max-width: 809px) {
-  .intro:has(.contact) { flex-direction: column; gap: 16px; }
+  .contact { flex-direction: column; align-items: flex-end; gap: 6px; background: none; }
+  .contact .pill { background: rgba(0, 0, 0, 0.03); }
+  .contact .sep { display: none; }
 }
 .pill.is-copied { color: var(--secondary); }
 
@@ -222,7 +224,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   top: 80px;
   width: 740px;
   height: 340px;
-  border-radius: 10px;
+  border-radius: 8px;
   overflow: hidden;
   box-shadow: var(--shadow-window);
   transition: transform 0.45s var(--spring), box-shadow 0.45s var(--spring);
@@ -443,7 +445,7 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
 /* A macOS-like app window with the standard shadow. */
 .window {
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: 8px;
   box-shadow: var(--shadow-window);
 }
 .window > img,
@@ -516,14 +518,14 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
   width: min(320px, 100% - 80px);
   transform: translateX(-50%);
   aspect-ratio: 320 / 398;
-  border-radius: 10px 10px 0 0;
+  border-radius: 8px 8px 0 0;
   background: #262626;
 }
 
 .fig-autofill .dark-app {
   left: 40px; top: 30px; right: 0;
   height: 400px;
-  border-radius: 10px 0 0 0;
+  border-radius: 8px 0 0 0;
   background: #262626;
   box-shadow: var(--shadow-dark);
   overflow: hidden;
@@ -531,7 +533,7 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
 .fig-autofill video { position: absolute; left: 20px; top: 20px; width: 717px; height: 226px; object-fit: cover; }
 
 .fig-foundation .buttons { left: 16px; top: 136px; width: 339px; height: 160px; }
-.fig-foundation .window { left: 367px; top: 30px; width: calc(100% + 184px); height: 681px; border-radius: 6px 0 0 0; }
+.fig-foundation .window { left: 367px; top: 30px; width: calc(100% + 184px); height: 681px; border-radius: 8px 0 0 0; }
 .fig-foundation .window img { object-position: 0 0; }
 .fig-foundation .dialog { left: 40px; top: 30px; width: 180px; height: 100px; }
 .fig-foundation .menu { left: 16px; top: 271px; width: 269px; height: 411px; }
@@ -541,7 +543,7 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
 .fig-customization .window {
   left: 40px; top: 30px;
   width: 722px; height: 627px;
-  border-radius: 10px 0 0 10px;
+  border-radius: 8px 0 0 8px;
   background: #fff;
 }
 @media (max-width: 809px) {
@@ -653,7 +655,7 @@ html.has-preview { overflow: hidden; }
   position: relative;
   width: min(var(--max, 1120px), 100vw - 80px - 2 * var(--inset, 40px), 80vh * var(--ar));
   aspect-ratio: var(--ar);
-  border-radius: var(--radius, 6px);
+  border-radius: var(--radius, 8px);
   background: #fff;
 }
 .pv-window img { object-fit: contain; }
@@ -661,8 +663,8 @@ html.has-preview { overflow: hidden; }
 /* Fixed-size windows, centered. */
 .pv-fixed { position: relative; flex: none; }
 .pv-chat { width: 672px; height: 740px; border-radius: 8px 8px 0 0; background: #fff; transform: translateY(15px); }
-.pv-drawer { width: 360px; height: 448px; border-radius: 10px; background: #262626; }
-.pv-dark-app { width: 757px; height: 266px; padding: 20px; border-radius: 10px; background: #262626; box-shadow: var(--shadow-dark); overflow: hidden; }
+.pv-drawer { width: 360px; height: 448px; border-radius: 8px; background: #262626; }
+.pv-dark-app { width: 757px; height: 266px; padding: 20px; border-radius: 8px; background: #262626; box-shadow: var(--shadow-dark); overflow: hidden; }
 
 /* Phones spread evenly; when they do not fit they start at the left edge and are clipped. */
 .pv-phones { display: flex; width: 100%; }
