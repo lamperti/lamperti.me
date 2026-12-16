@@ -5,8 +5,8 @@
 :root {
   --bg: #fdfdfd;
   --text: #242424;
-  --secondary: #707070;
-  --muted: #8f8f8f;
+  --secondary: #767676; /* dock, Email, preview toggles */
+  --muted: #8f8f8f; /* tagline, roles, years: kept light on purpose */
   --line: rgba(0, 0, 0, 0.06);
   --card: #f9f9f9;
   --card-tint: #f0f0f0;
@@ -102,7 +102,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   margin-left: auto;
   margin-right: auto;
 }
-.page.home { padding-bottom: 122px; }
 
 @media (max-width: 809px) {
   .page { padding-top: 40px; }
@@ -159,10 +158,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .prose > .card,
 .prose > .card + * { margin-top: 20px; }
 .prose > .card + .card { margin-top: 32px; }
-.prose > .card + h2 { margin-top: 52px; }
+.prose > .card + h2 { margin-top: 48px; }
 .prose > .proto,
 .prose > .proto + * { margin-top: 8px; }
-.prose > .spaced { margin-top: 44px; }
+.prose > .spaced { margin-top: 48px; }
 
 .prose h2 {
   font-size: 16px;
@@ -229,7 +228,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- Home: experience rows ---------- */
 .rows {
   list-style: none;
-  margin: 42px -16px 0;
+  margin: 40px -16px 0;
   padding: 0;
   display: grid;
   gap: 2px;
@@ -261,7 +260,7 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
 .row .years { color: var(--muted); white-space: nowrap; }
 
 .section-label {
-  margin-top: 42px;
+  margin-top: 40px;
   font-size: 14px;
   line-height: 20px;
   font-family: var(--font-medium); font-weight: var(--medium);
