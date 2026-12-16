@@ -85,7 +85,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .card, .hero { --hairline: rgba(0, 0, 0, 0.06); }
 .hero .screen { --hairline: rgba(0, 0, 0, 0.1); }
 .window { --hairline: rgba(0, 0, 0, 0.12); }
-.theme-dark .dock { --hairline: rgba(255, 255, 255, 0.1); }
+.dock { --hairline: rgba(0, 0, 0, 0.14); }
+/* On a dark page the dock sits one step lighter than the page, so it reads as a raised surface. */
+.theme-dark .dock {
+  --hairline: rgba(255, 255, 255, 0.16);
+  background: #242424;
+  box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.6), 0 12px 32px -8px rgba(0, 0, 0, 0.7);
+}
+.theme-dark .dock a[aria-current="page"] { background: rgba(255, 255, 255, 0.08); }
 
 /* ---------- Page column ---------- */
 /* main spans the viewport so wide CarOS prototypes are clipped to it; its children form the column. */
