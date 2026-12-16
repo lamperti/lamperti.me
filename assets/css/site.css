@@ -40,6 +40,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
+  /* Set on html too, not only body: Safari iOS paints unrendered areas (toolbar resize, fast
+     scroll, the blur band under the dock) with the root color, which was white on dark pages. */
+  background: var(--bg);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
