@@ -86,23 +86,48 @@
   dialog.append(frame);
   document.body.append(dialog);
 
+  // The card morphs into the preview and back (View Transitions API, where supported).
+  const morph = (update) => (document.startViewTransition && !reduceMotion
+    ? document.startViewTransition(update).finished
+    : Promise.resolve(update()));
+  const previewMain = () => frame.querySelector('.pv-window, .pv-fixed, .pv-phones');
+  let current = null;
+
   const open = (card) => {
-    if (!desktop.matches) return;
-    frame.replaceChildren(document.getElementById(card.dataset.preview).content.cloneNode(true));
-    document.documentElement.classList.add('has-preview');
-    dialog.showModal();
-    // Safari ignores autoplay on content cloned from a template: start the videos explicitly.
-    frame.querySelectorAll('video').forEach((v) => {
-      if (reduceMotion) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; } else play(v);
-    });
+    if (!desktop.matches || dialog.open) return;
+    current = card;
+    card.style.viewTransitionName = 'preview';
+    morph(() => {
+      card.style.viewTransitionName = '';
+      frame.replaceChildren(document.getElementById(card.dataset.preview).content.cloneNode(true));
+      previewMain().style.viewTransitionName = 'preview';
+      document.documentElement.classList.add('has-preview');
+      dialog.showModal();
+      // Safari ignores autoplay on content cloned from a template: start the videos explicitly.
+      frame.querySelectorAll('video').forEach((v) => {
+        if (reduceMotion) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; } else play(v);
+      });
+    }).finally(() => { const m = previewMain(); if (m) m.style.viewTransitionName = ''; });
   };
+  const close = () => {
+    if (!dialog.open) return;
+    const card = current;
+    const main = previewMain();
+    if (main) main.style.viewTransitionName = 'preview';
+    morph(() => {
+      if (main) main.style.viewTransitionName = '';
+      dialog.close();
+      if (card) card.style.viewTransitionName = 'preview';
+    }).finally(() => { if (card) card.style.viewTransitionName = ''; });
+  };
+  dialog.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
   dialog.addEventListener('close', () => {
     frame.replaceChildren();
     document.documentElement.classList.remove('has-preview');
   });
   dialog.addEventListener('click', (event) => {
     const button = event.target.closest('button');
-    if (!button) { dialog.close(); return; }
+    if (!button) { close(); return; }
     // Height toggles: pick a version and a view, show the matching screenshot.
     button.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
     const state = {};

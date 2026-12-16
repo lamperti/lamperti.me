@@ -619,6 +619,15 @@ html.has-preview { overflow: hidden; }
 /* ---------- 404 ---------- */
 .inline-link { text-decoration: underline; text-underline-offset: 3px; }
 
+/* ---------- Preview transition (View Transitions API) ---------- */
+/* A card morphs into its preview and back. Browsers without support open it instantly. */
+::view-transition-group(*) { animation-duration: 0.6s; animation-timing-function: var(--spring); }
+::view-transition-old(root) { animation-duration: 0.2s; }
+::view-transition-new(root) { animation-duration: 0.35s; animation-delay: 0.05s; }
+/* Card to preview: the two images cross-fade while the box grows. */
+::view-transition-old(preview),
+::view-transition-new(preview) { height: 100%; object-fit: cover; }
+
 /* ---------- Motion preferences ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; }
