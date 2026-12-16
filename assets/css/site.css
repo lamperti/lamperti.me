@@ -12,8 +12,8 @@
   --card-tint: #f0f0f0;
 
   /* Framer's exact font stacks, so the text resolves to the same font as the original on every device. */
-  --font: ".SFNSText", "SFProText-Regular", "SFUIText-Regular", ".SFUIText", "-apple-system", "BlinkMacSystemFont", sans-serif;
-  --font-medium: ".SFNSText-Medium", "SFProText-Medium", "SFUIText-Medium", ".SFUIText-Medium", "SF Pro Text", "-apple-system", "BlinkMacSystemFont", sans-serif;
+  --font: ".SFNSText", "SFProText-Regular", "SFUIText-Regular", ".SFUIText", "-apple-system", "BlinkMacSystemFont", system-ui, sans-serif;
+  --font-medium: ".SFNSText-Medium", "SFProText-Medium", "SFUIText-Medium", ".SFUIText-Medium", "SF Pro Text", "-apple-system", "BlinkMacSystemFont", system-ui, sans-serif;
   --medium: 499;
 
   --column: 672px;
