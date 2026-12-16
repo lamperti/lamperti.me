@@ -151,6 +151,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   font-family: var(--font-medium); font-weight: var(--medium);
 }
 .pill:hover { color: var(--text); }
+/* Email and LinkedIn share one pill, split by a hairline. */
+.contact {
+  flex: none;
+  display: flex;
+  align-items: center;
+  border-radius: 24px;
+  background: rgba(0, 0, 0, 0.03);
+}
+.contact .pill { background: none; }
+.contact .sep { width: 0.5px; height: 12px; margin: 0 4px; background: rgba(0, 0, 0, 0.16); }
 .pill.is-copied { color: var(--secondary); }
 
 /* ---------- Case study prose ---------- */
