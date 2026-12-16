@@ -261,7 +261,7 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
   width: 16px;
   height: 16px;
   margin-top: -8px;
-  color: var(--text);
+  color: var(--secondary);
   opacity: 0;
   transform: translate(-4px, 4px);
   transition: opacity 0.2s, transform 0.45s var(--spring);
