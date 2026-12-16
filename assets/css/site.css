@@ -251,8 +251,25 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
 }
 .row .company { margin-left: 10px; font-family: var(--font-medium); font-weight: var(--medium); white-space: nowrap; }
-.row .external { width: 10px; height: 10px; margin-left: 3px; vertical-align: 1px; color: var(--muted); transition: transform 0.45s var(--spring), color 0.45s var(--spring); }
-a.row:hover .external { color: var(--text); transform: translate(1px, -1px); }
+/* External link: on hover the years give way to an arrow at the right edge. */
+.row .years:has(.external) { position: relative; }
+.row .when { transition: opacity 0.2s; }
+.row .external {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  color: var(--text);
+  opacity: 0;
+  transform: translate(-4px, 4px);
+  transition: opacity 0.2s, transform 0.45s var(--spring);
+}
+@media (hover: hover) {
+  a.row:hover .when { opacity: 0; }
+  a.row:hover .external { opacity: 1; transform: none; }
+}
 .row .role { margin-left: 6px; color: var(--muted); white-space: nowrap; }
 .row .rule { flex: 1; min-width: 0; height: 1px; margin: 0 10px; background: var(--line); }
 .row .years { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
