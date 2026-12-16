@@ -19,16 +19,12 @@
   --column: 672px;
   --gutter: 24px;
 
-  --shadow-window:
-    0 0.48175px 0.86715px -1.16667px rgba(0, 0, 0, 0.204),
-    0 1.83083px 3.29549px -2.33333px rgba(0, 0, 0, 0.184),
-    0 8px 14.4px -3.5px rgba(0, 0, 0, 0.09);
-  --shadow-dark:
-    0 0.482901px 1.25554px -1.5px rgba(0, 0, 0, 0.576),
-    0 4px 10.4px -3px rgba(0, 0, 0, 0.4);
-  --shadow-dock:
-    0 0.482901px 1.83502px -1.75px rgba(0, 0, 0, 0.455),
-    0 4px 15.2px -3.5px rgba(0, 0, 0, 0.21);
+  /* Shadows: a tight contact shadow that seats the object, plus a soft ambient one that lifts it. */
+  --contact: 0 0.5px 1px rgba(0, 0, 0, 0.08), 0 1px 2px -0.5px rgba(0, 0, 0, 0.06);
+  --shadow-window: var(--contact), 0 10px 24px -10px rgba(0, 0, 0, 0.16);
+  --shadow-window-lifted: var(--contact), 0 22px 40px -14px rgba(0, 0, 0, 0.2);
+  --shadow-float: var(--contact), 0 12px 32px -8px rgba(0, 0, 0, 0.14);
+  --shadow-dark: 0 0.5px 1px rgba(0, 0, 0, 0.6), 0 1px 3px -1px rgba(0, 0, 0, 0.4), 0 14px 32px -10px rgba(0, 0, 0, 0.55);
 
   /* Framer spring (bounce 0.2) sampled as a CSS easing. Durations: 0.3s → 0.45s, 0.4s → 0.6s, 1.5s → 2.2s. */
   --spring: linear(0, 0.053, 0.176, 0.325, 0.474, 0.61, 0.724, 0.815, 0.884, 0.934, 0.969, 0.991, 1.005, 1.012, 1.015, 1.015, 1.014, 1.011, 1.009, 1.007, 1.005, 1.004, 1.002, 1.001, 1.001, 1, 1, 1, 1, 1, 1);
@@ -82,7 +78,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   position: absolute;
   inset: 0;
   z-index: 3;
-  border: 1px solid var(--hairline, rgba(0, 0, 0, 0.12));
+  border: 0.5px solid var(--hairline, rgba(0, 0, 0, 0.12));
   border-radius: inherit;
   pointer-events: none;
 }
@@ -207,11 +203,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   height: 340px;
   border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.04);
-  transition: transform 0.45s var(--spring);
+  box-shadow: var(--shadow-window);
+  transition: transform 0.45s var(--spring), box-shadow 0.45s var(--spring);
 }
 @media (hover: hover) {
-  .hero:hover .screen { transform: translate(-16px, -16px); }
+  .hero:hover .screen { transform: translate(-16px, -16px); box-shadow: var(--shadow-window-lifted); }
 }
 .hero picture { position: absolute; inset: 0; }
 .hero img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
@@ -255,9 +251,11 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
 }
 .row .company { margin-left: 10px; font-family: var(--font-medium); font-weight: var(--medium); white-space: nowrap; }
+.row .external { width: 10px; height: 10px; margin-left: 3px; vertical-align: 1px; color: var(--muted); transition: transform 0.45s var(--spring), color 0.45s var(--spring); }
+a.row:hover .external { color: var(--text); transform: translate(1px, -1px); }
 .row .role { margin-left: 6px; color: var(--muted); white-space: nowrap; }
 .row .rule { flex: 1; min-width: 0; height: 1px; margin: 0 10px; background: var(--line); }
-.row .years { color: var(--muted); white-space: nowrap; }
+.row .years { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .section-label {
   margin-top: 40px;
@@ -279,15 +277,14 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
   padding: 6px;
   border-radius: 80px;
   background: var(--bg);
-  box-shadow: 0 0.5px 1.5px rgba(0, 0, 0, 0.08), 0 6px 20px -4px rgba(0, 0, 0, 0.14);
+  box-shadow: var(--shadow-float);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
-.dock::after { border-width: 0.5px; }
 .dock a {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   padding: 6px 14px 6px 10px;
   border-radius: 80px;
   font-size: 16px;
@@ -418,8 +415,8 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
 .phone {
   border-radius: 2px;
   box-shadow: var(--shadow-window);
-  outline: 1px solid rgba(0, 0, 0, 0.12);
-  outline-offset: -1px;
+  outline: 0.5px solid rgba(0, 0, 0, 0.12);
+  outline-offset: -0.5px;
 }
 
 /* Rows of phone screenshots spread evenly across the card. */
@@ -644,7 +641,7 @@ html.has-preview { overflow: hidden; }
   padding: 4px;
   border-radius: 80px;
   background: var(--bg);
-  box-shadow: var(--shadow-dock);
+  box-shadow: var(--shadow-float);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   cursor: default;
@@ -668,12 +665,18 @@ html.has-preview { overflow: hidden; }
 
 /* ---------- Preview transition (View Transitions API) ---------- */
 /* A card morphs into its preview and back. Browsers without support open it instantly. */
-::view-transition-group(*) { animation-duration: 0.6s; animation-timing-function: var(--spring); }
-::view-transition-old(root) { animation-duration: 0.2s; }
-::view-transition-new(root) { animation-duration: 0.35s; animation-delay: 0.05s; }
-/* Card to preview: the two images cross-fade while the box grows. */
+/* No overshoot, and no additive cross-fade (the default plus-lighter blend washes light areas out):
+   the incoming image fades in over the outgoing one, which stays opaque underneath. */
+::view-transition-group(*) { animation-duration: 0.42s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+::view-transition-old(*),
+::view-transition-new(*) { mix-blend-mode: normal; }
+::view-transition-old(root),
+::view-transition-old(preview) { animation: none; }
+::view-transition-new(root) { animation: vt-fade-in 0.25s ease-out both; }
+::view-transition-new(preview) { animation: vt-fade-in 0.18s ease-out both; }
 ::view-transition-old(preview),
 ::view-transition-new(preview) { height: 100%; object-fit: cover; }
+@keyframes vt-fade-in { from { opacity: 0; } }
 
 /* ---------- Motion preferences ---------- */
 @media (prefers-reduced-motion: reduce) {
