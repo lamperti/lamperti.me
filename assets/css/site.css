@@ -1,0 +1,526 @@
+/* lamperti.me shared stylesheet
+   Values measured from the original Framer site (December 2026). */
+
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #fdfdfd;
+  --text: #242424;
+  --secondary: #707070;
+  --muted: #8f8f8f;
+  --line: rgba(0, 0, 0, 0.06);
+  --card: #f9f9f9;
+  --card-tint: #f0f0f0;
+
+  --font: "SF Pro Text", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --medium: 500;
+
+  --column: 672px;
+  --gutter: 24px;
+
+  --shadow-window:
+    0 0.48175px 0.86715px -1.16667px rgba(0, 0, 0, 0.204),
+    0 1.83083px 3.29549px -2.33333px rgba(0, 0, 0, 0.184),
+    0 8px 14.4px -3.5px rgba(0, 0, 0, 0.09);
+  --shadow-dark:
+    0 0.482901px 1.25554px -1.5px rgba(0, 0, 0, 0.576),
+    0 4px 10.4px -3px rgba(0, 0, 0, 0.4);
+  --shadow-dock:
+    0 0.482901px 1.83502px -1.75px rgba(0, 0, 0, 0.455),
+    0 4px 15.2px -3.5px rgba(0, 0, 0, 0.21);
+
+  /* Framer spring (bounce 0.2) sampled as a CSS easing. Durations: 0.3s → 0.45s, 0.4s → 0.6s, 1.5s → 2.2s. */
+  --spring: linear(0, 0.053, 0.176, 0.325, 0.474, 0.61, 0.724, 0.815, 0.884, 0.934, 0.969, 0.991, 1.005, 1.012, 1.015, 1.015, 1.014, 1.011, 1.009, 1.007, 1.005, 1.004, 1.002, 1.001, 1.001, 1, 1, 1, 1, 1, 1);
+}
+
+.theme-dark {
+  --bg: #161616;
+  --text: #ededed;
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 28px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, p, ol, ul, figure { margin: 0; }
+img, video { display: block; max-width: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+:focus-visible { outline: 2px solid #1a98ff; outline-offset: 2px; }
+
+/* Hairline borders drawn inside the box, on top of the content (as Framer does). */
+.hairline::after,
+.card::after,
+.hero::after,
+.hero .screen::after,
+.window::after,
+.dock::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 1px solid var(--hairline, rgba(0, 0, 0, 0.12));
+  border-radius: inherit;
+  pointer-events: none;
+}
+.card, .hero { --hairline: rgba(0, 0, 0, 0.06); }
+.hero .screen { --hairline: rgba(0, 0, 0, 0.1); }
+.window { --hairline: rgba(0, 0, 0, 0.12); }
+.theme-dark .dock { --hairline: rgba(255, 255, 255, 0.1); }
+
+/* ---------- Page column ---------- */
+/* main spans the viewport so wide CarOS prototypes are clipped to it; its children form the column. */
+.page {
+  padding: 120px 0;
+  overflow-x: clip;
+}
+.page > * {
+  width: var(--column);
+  margin-left: auto;
+  margin-right: auto;
+}
+.page.home { padding-bottom: 122px; }
+
+@media (max-width: 809px) {
+  .page { padding-top: 40px; }
+  .page > * {
+    width: auto;
+    margin-left: var(--gutter);
+    margin-right: var(--gutter);
+  }
+}
+
+/* ---------- Header ---------- */
+.intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.intro h1 {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: var(--medium);
+}
+
+.intro .tagline {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.intro .logo { width: 48px; height: 48px; flex: none; }
+
+/* Email pill: copies the address on click (falls back to mailto: without JS). */
+.pill {
+  flex: none;
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 24px;
+  background: rgba(0, 0, 0, 0.03);
+  color: var(--secondary);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: var(--medium);
+}
+.pill:hover { color: var(--text); }
+.pill.is-copied { color: var(--secondary); }
+
+/* ---------- Case study prose ---------- */
+.prose { margin-top: 40px; }
+.prose > * + * { margin-top: 8px; }
+.prose > h2 { margin-top: 40px; }
+.prose > h2 + * { margin-top: 8px; }
+.prose > .card,
+.prose > .card + * { margin-top: 20px; }
+.prose > .card + .card { margin-top: 32px; }
+.prose > .card + h2 { margin-top: 52px; }
+.prose > .proto,
+.prose > .proto + * { margin-top: 8px; }
+.prose > .spaced { margin-top: 44px; }
+
+.prose h2 {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: var(--medium);
+}
+
+.prose ol {
+  padding: 0;
+  list-style: none;
+  counter-reset: item;
+}
+/* Same construction as the original: each item is a table, the number a 2.25ch cell. */
+.prose li { display: table; counter-increment: item; }
+.prose li::before {
+  content: counter(item) ".";
+  display: table-cell;
+  width: 2.25ch;
+  box-sizing: border-box;
+  padding-inline-end: 0.75ch;
+  white-space: nowrap;
+}
+.prose li + li { margin-top: 8px; }
+
+/* ---------- Home: hero ---------- */
+.hero {
+  position: relative;
+  height: 400px;
+  margin-top: 56px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f5f5f5 0%, #f0f0f0 100%);
+}
+.hero .screen {
+  position: absolute;
+  left: 80px;
+  top: 80px;
+  width: 740px;
+  height: 340px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.04);
+}
+.hero img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+
+@media (max-width: 809px) {
+  .hero { height: 320px; }
+  .hero .screen { left: 40px; top: 40px; }
+}
+
+/* ---------- Home: experience rows ---------- */
+.rows {
+  list-style: none;
+  margin: 42px -16px 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 40px;
+  background-color: rgba(0, 0, 0, 0);
+  transition: background-color 0.6s var(--spring);
+}
+a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
+
+.row .swatch {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+.row .company { margin-left: 10px; font-weight: var(--medium); white-space: nowrap; }
+.row .role { margin-left: 6px; color: var(--muted); white-space: nowrap; }
+.row .rule { flex: 1; min-width: 0; height: 1px; margin: 0 10px; background: var(--line); }
+.row .years { color: var(--muted); white-space: nowrap; }
+
+.section-label {
+  margin-top: 42px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: var(--medium);
+}
+.section-label + .rows { margin-top: 10px; }
+
+/* ---------- Dock (floating navigation) ---------- */
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: 32px;
+  z-index: 10;
+  transform: translateX(-50%);
+  display: flex;
+  padding: 4px;
+  border-radius: 80px;
+  background: var(--bg);
+  box-shadow: var(--shadow-dock);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.dock a {
+  display: block;
+  padding: 4px 12px;
+  border-radius: 24px;
+  font-size: 16px;
+  line-height: 28px;
+  font-weight: var(--medium);
+  color: var(--secondary);
+  white-space: nowrap;
+  transition: color 0.45s var(--spring);
+}
+.dock a:hover,
+.dock a[aria-current="page"] { color: var(--text); }
+.dock a[aria-current="page"] { background: rgba(0, 0, 0, 0.05); }
+
+.theme-dark .dock a { color: #a0a0a0; }
+.theme-dark .dock a:hover { color: var(--text); }
+
+/* Progressive blur band under the dock: 8 stacked backdrop blurs, each masked to a slice. */
+.fade {
+  position: fixed;
+  inset: auto 0 0 0;
+  height: 108px;
+  z-index: 9;
+  pointer-events: none;
+}
+.fade > * { position: absolute; inset: 0; }
+.fade .contrast { background: linear-gradient(rgba(0, 0, 0, 0), var(--text)); opacity: 0.02; }
+.fade .soften { background: linear-gradient(rgba(255, 255, 255, 0), var(--bg)); opacity: 0.5; }
+.fade .b1 { --b: 0.0625px; --m: transparent 0%, #000 12.5%, #000 25%, transparent 37.5%; }
+.fade .b2 { --b: 0.125px; --m: transparent 12.5%, #000 25%, #000 37.5%, transparent 50%; }
+.fade .b3 { --b: 0.25px; --m: transparent 25%, #000 37.5%, #000 50%, transparent 62.5%; }
+.fade .b4 { --b: 0.5px; --m: transparent 37.5%, #000 50%, #000 62.5%, transparent 75%; }
+.fade .b5 { --b: 1px; --m: transparent 50%, #000 62.5%, #000 75%, transparent 87.5%; }
+.fade .b6 { --b: 2px; --m: transparent 62.5%, #000 75%, #000 87.5%, transparent 100%; }
+.fade .b7 { --b: 4px; --m: transparent 75%, #000 87.5%, #000 100%; }
+.fade .b8 { --b: 8px; --m: transparent 87.5%, #000 100%; }
+.fade [class^="b"] {
+  -webkit-backdrop-filter: blur(var(--b));
+  backdrop-filter: blur(var(--b));
+  -webkit-mask-image: linear-gradient(var(--m));
+  mask-image: linear-gradient(var(--m));
+}
+
+/* ---------- Media cards ---------- */
+.card {
+  position: relative;
+  height: var(--h);
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--card);
+  transition: transform 0.6s var(--spring);
+  /* Keeps rounded corners clipping children while scaling in Safari. */
+  isolation: isolate;
+}
+.card:hover { transform: scale(1.01); }
+.card.tint { background: var(--card-tint); }
+.card.white { background: #fff; }
+.card.light { background: #f2f2f2; }
+
+@media (max-width: 809px) {
+  .card { height: var(--hm, var(--h)); }
+}
+
+.card > *,
+.card > picture > img { position: absolute; }
+.card picture { display: contents; }
+.card picture > source { display: none; }
+
+/* Blurred app wallpaper used behind some Height windows. */
+.card .backdrop { inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.7; }
+
+/* A macOS-like app window with the standard shadow. */
+.window {
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: var(--shadow-window);
+}
+.window > img,
+.window > picture > img,
+.window > video { width: 100%; height: 100%; object-fit: cover; }
+
+.phone {
+  border-radius: 2px;
+  box-shadow: var(--shadow-window);
+  outline: 1px solid rgba(0, 0, 0, 0.12);
+  outline-offset: -1px;
+}
+
+/* Rows of phone screenshots spread evenly across the card. */
+.phones {
+  inset: 30px 0 auto 0;
+  display: flex;
+  justify-content: space-evenly;
+}
+.phones img { width: var(--pw); height: auto; aspect-ratio: var(--ratio); }
+@media (max-width: 809px) {
+  .phones img { width: var(--pwm); }
+}
+
+/* Two large phones, one pinned to the top, one to the bottom. */
+.pair { inset: 0 40px; }
+.pair img { position: absolute; width: calc(50% - 20px); height: auto; aspect-ratio: 1149 / 2355; }
+.pair > picture:first-child img { left: 0; }
+.pair > picture:last-child img { right: 0; }
+.pair .top { top: 40px; }
+.pair .bottom { bottom: 40px; }
+
+/* Window vertically centered with 40px side margins. */
+.centered-window {
+  left: 40px;
+  right: 40px;
+  top: 50%;
+  transform: translateY(-50%);
+  aspect-ratio: 2304 / 1400;
+}
+.centered-window img { object-fit: contain; }
+
+/* ----- Height: individual compositions ----- */
+.fig-inbox .window { left: 40px; top: 30px; width: 732px; height: 448px; }
+.fig-inbox .window img { object-position: 0 0; }
+
+.fig-copilot video {
+  left: max(40px, calc(50% - 163px));
+  top: 17px;
+  width: 326px;
+  height: 103px;
+  object-fit: fill;
+}
+
+.fig-side-by-side .window {
+  left: 40px; top: 30px; right: 40px;
+  aspect-ratio: 1322 / 1458;
+  border-radius: 8px 8px 0 0;
+  background: #fff;
+}
+
+.fig-subtasks .window {
+  right: 40px; top: -74px;
+  width: 775px; height: 440px;
+  background: #fff;
+}
+
+.fig-scanning .window {
+  left: 50%; top: 30px;
+  width: min(320px, 100% - 80px);
+  transform: translateX(-50%);
+  aspect-ratio: 320 / 398;
+  border-radius: 10px 10px 0 0;
+  background: #262626;
+}
+
+.fig-autofill .dark-app {
+  left: 40px; top: 30px; right: 0;
+  height: 400px;
+  border-radius: 10px 0 0 0;
+  background: #262626;
+  box-shadow: var(--shadow-dark);
+  overflow: hidden;
+}
+.fig-autofill video { position: absolute; left: 20px; top: 20px; width: 717px; height: 226px; object-fit: cover; }
+
+.fig-foundation .buttons { left: 16px; top: 136px; width: 339px; height: 160px; }
+.fig-foundation .window { left: 367px; top: 30px; width: calc(100% + 184px); height: 681px; border-radius: 6px 0 0 0; }
+.fig-foundation .window img { object-position: 0 0; }
+.fig-foundation .dialog { left: 40px; top: 30px; width: 180px; height: 100px; }
+.fig-foundation .menu { left: 16px; top: 271px; width: 269px; height: 411px; }
+
+.fig-app-icons .icons { left: 50%; top: -32px; width: 365px; height: 262px; transform: translateX(-50%); }
+
+.fig-customization .window {
+  left: 40px; top: 30px;
+  width: 722px; height: 627px;
+  border-radius: 10px 0 0 10px;
+  background: #fff;
+}
+@media (max-width: 809px) {
+  .fig-customization .window { left: max(40px, 40% - 96px); width: 344px; height: 299px; }
+}
+
+/* ----- Microsoft: UI kit collage ----- */
+.fig-kit .screens { left: 34px; top: 303px; width: 605px; height: 419px; }
+.fig-kit .components { left: 36px; top: 23px; width: 740px; height: 266px; }
+@media (max-width: 809px) {
+  .fig-kit .screens { width: 524px; height: 363px; }
+}
+
+/* ---------- CarOS prototypes ---------- */
+.proto {
+  position: relative;
+  left: 50%;
+  width: 1492px;
+  height: 440px;
+  margin-left: -746px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.proto .stage {
+  position: absolute;
+  left: calc(50% - 557px);
+  top: -36px;
+  width: 1104px;
+  height: 512px;
+}
+.proto .car {
+  position: absolute;
+  left: 0;
+  top: -52px;
+  width: 1104px;
+  height: 617px;
+  opacity: 0;
+  transform: skewY(0.25deg);
+  transition: opacity 2.2s var(--spring);
+}
+.proto .shade { position: absolute; z-index: 1; }
+.proto .shade.r { right: 0; top: 0; width: 256px; height: 512px; background: linear-gradient(270deg, var(--bg), rgba(22, 22, 22, 0)); }
+.proto .shade.l { left: 0; top: 0; width: 256px; height: 512px; background: linear-gradient(90deg, var(--bg), rgba(22, 22, 22, 0)); }
+.proto .shade.t2 { left: 0; top: 0; width: 100%; height: 96px; background: linear-gradient(180deg, var(--bg), rgba(22, 22, 22, 0)); }
+.proto .shade.t { left: 0; top: 0; width: 100%; height: 256px; background: linear-gradient(180deg, var(--bg), rgba(22, 22, 22, 0)); }
+.proto .shade.b { left: 0; bottom: 0; width: 100%; height: 256px; background: linear-gradient(0deg, var(--bg), rgba(22, 22, 22, 0)); }
+.proto .screen {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 66px;
+  width: 744px;
+  height: 307px;
+  margin-left: -372px;
+  padding: 12px;
+  border-radius: 36px;
+  background: #0a0a0a;
+  box-shadow:
+    0 0.361312px 1.22846px -1px rgba(0, 0, 0, 0.235),
+    0 1.37312px 4.66861px -2px rgba(0, 0, 0, 0.224),
+    0 6px 20.4px -3px rgba(0, 0, 0, 0.16),
+    0 -2px 0 0 rgba(92, 92, 92, 0.3);
+}
+.proto video {
+  width: 720px;
+  height: 283px;
+  border-radius: 24px;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 2.2s var(--spring);
+}
+.proto.is-active .car,
+.proto.is-active video { opacity: 1; }
+
+/* ---------- 404 ---------- */
+.inline-link { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Motion preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  .card:hover { transform: none; }
+}

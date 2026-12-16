@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CarOS: Exploring a safer infotainment system · Christophe Lamperti</title>
+  <meta name="description" content="CarOS, a concept for a safer car infotainment system: dual-tasking navigation and music, and trip planning centered on human needs.">
+  <link rel="canonical" href="https://lamperti.me/car-os/">
+  <meta name="theme-color" content="#161616">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Christophe Lamperti">
+  <meta property="og:title" content="CarOS: Exploring a safer infotainment system · Christophe Lamperti">
+  <meta property="og:description" content="CarOS, a concept for a safer car infotainment system: dual-tasking navigation and music, and trip planning centered on human needs.">
+  <meta property="og:url" content="https://lamperti.me/car-os/">
+  <meta property="og:image" content="https://lamperti.me/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CarOS: Exploring a safer infotainment system · Christophe Lamperti">
+  <meta name="twitter:description" content="CarOS, a concept for a safer car infotainment system: dual-tasking navigation and music, and trip planning centered on human needs.">
+  <meta name="twitter:image" content="https://lamperti.me/og.png">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="intro">
+      <div>
+        <h1>CarOS</h1>
+        <p class="tagline">Exploring a safer infotainment system</p>
+      </div>
+
+    </header>
+
+    <article class="prose">
+      <p>Car infotainment UIs are safety-critical systems: any time spent not looking at the road is a risk. Until our cars can fully drive themselves, there are ways to make these systems safer.</p>
+      <h2>Reducing complexity</h2>
+      <p>This first prototype tries to simplify the multitasking model inherited from touch interfaces in phones. In cars, showing many options or deep navigation flows can be overwhelming. This also forces buttons to be smaller, which makes them harder to hit (Fitt's law).</p>
+      <p>Here, the system is focused on the most common tasks performed in an infotainment: navigation and music. By displaying both with a limited number of buttons, and automatically adjusting the size of each app based on the user's intent, the system becomes dual-tasking (similar to iPhones with Dynamic Island) and leaves the navigation visible at all times.</p>
+      <figure class="proto" aria-label="Prototype: turn-by-turn navigation and a music player side by side, each resizing based on use.">
+        <div class="stage">
+          <div class="shade r"></div><div class="shade l"></div><div class="shade t2"></div><div class="shade t"></div><div class="shade b"></div>
+          <picture>
+          <source type="image/avif" srcset="/assets/media/car-dashboard-1104.avif 1104w, /assets/media/car-dashboard-2208.avif 2208w" sizes="1104px">
+          <source type="image/webp" srcset="/assets/media/car-dashboard-1104.webp 1104w, /assets/media/car-dashboard-2208.webp 2208w" sizes="1104px">
+          <img class="car" src="/assets/media/car-dashboard-2208.png" srcset="/assets/media/car-dashboard-1104.png 1104w, /assets/media/car-dashboard-2208.png 2208w" sizes="1104px" width="2208" height="1223" alt="" loading="lazy" decoding="async">
+        </picture>
+        </div>
+        <div class="screen">
+          <video muted loop playsinline preload="none" poster="/assets/media/car-dual-tasking-poster.webp" aria-label="Prototype: turn-by-turn navigation and a music player side by side, each resizing based on use.">
+          <source src="/assets/media/car-dual-tasking.mp4" type="video/mp4">
+        </video>
+        </div>
+      </figure>
+      <p>To reduce the overall distraction caused by this dual interface, backgrounds and colors fade as soon as the system is not used (similar to the always-on screen on iPhones).</p>
+      <p>Although invisible, haptic feedback plays an important part here: any action needs to be confirmed, with variations to allow users to develop a simple mental model around it (success, failure, type of action). I still believe that the future of touchscreen interfaces is to integrate local haptic feedback, to partially replace physical controls with more flexibility.</p>
+      <p>In this music app, swipe gestures are used to go to the previous or next track, reducing the need for additional buttons. Navigation is performed with a swipe down, expanding the app window to make the track selection easier.</p>
+      <h2>Human centered, not car centered</h2>
+      <p>Most car UIs today start with a search box. There are ways to make this faster based on context: time of day, routine, recent searches relevant by car, or even vaguely discussed locations in messages. Putting these pieces together to surface 1-3 most likely destinations seems attainable for an AI assistant with access to OS-level data. Once the destination is known, the car should suggest one route based, to reduce decision fatigue.</p>
+      <p>The prototype below covers a common problem with EV trips: when and where to charge.</p>
+      <figure class="proto" aria-label="Prototype: planning a charging stop, with nearby lunch places shown on the map around the charger.">
+        <div class="stage">
+          <div class="shade r"></div><div class="shade l"></div><div class="shade t2"></div><div class="shade t"></div><div class="shade b"></div>
+          <picture>
+          <source type="image/avif" srcset="/assets/media/car-dashboard-1104.avif 1104w, /assets/media/car-dashboard-2208.avif 2208w" sizes="1104px">
+          <source type="image/webp" srcset="/assets/media/car-dashboard-1104.webp 1104w, /assets/media/car-dashboard-2208.webp 2208w" sizes="1104px">
+          <img class="car" src="/assets/media/car-dashboard-2208.png" srcset="/assets/media/car-dashboard-1104.png 1104w, /assets/media/car-dashboard-2208.png 2208w" sizes="1104px" width="2208" height="1223" alt="" loading="lazy" decoding="async">
+        </picture>
+        </div>
+        <div class="screen">
+          <video muted loop playsinline preload="none" poster="/assets/media/car-charging-poster.webp" aria-label="Prototype: planning a charging stop, with nearby lunch places shown on the map around the charger.">
+          <source src="/assets/media/car-charging.mp4" type="video/mp4">
+        </video>
+        </div>
+      </figure>
+      <p>One design principle here is to minimize mental mapping. A lot of map UIs show side-by-side a map and a list of locations. This has advantages (more places can fit, familiar pattern, it never moves), but it forces users to look back and forth. By showing lunch places in place, the driver can better visualize where they are in relation to the charger. Additionally, tap targets can be made bigger, and spread farther apart, which requires less aiming.</p>
+      <p>Note that the destination card is focused on charging, since this can impact the entire trip. If the driver decides not to charge, the system will continue the conversation and adjust the trip to arrive with more battery left. Today, this thinking is left to the driver.</p>
+      <p class="spaced">In the next prototype below, the interface is also centered around human needs: knowing that one charge is required and that the trip will still be underway around lunch time, the system conveniently places the stop at noon. From there, the user can decide in a few taps to combine the stop with a lunch break.</p>
+      <p>This principle can extend to a lot of stop opportunities (coffee, bathroom break, rest break after a long drive) and should work permanently in the background. If a traffic jam suddenly forms, the system should also suggest to use the opportunity to stop and charge.</p>
+      <figure class="proto" aria-label="Prototype: a trip plan that places a charging stop at noon and offers to combine it with lunch.">
+        <div class="stage">
+          <div class="shade r"></div><div class="shade l"></div><div class="shade t2"></div><div class="shade t"></div><div class="shade b"></div>
+          <picture>
+          <source type="image/avif" srcset="/assets/media/car-dashboard-1104.avif 1104w, /assets/media/car-dashboard-2208.avif 2208w" sizes="1104px">
+          <source type="image/webp" srcset="/assets/media/car-dashboard-1104.webp 1104w, /assets/media/car-dashboard-2208.webp 2208w" sizes="1104px">
+          <img class="car" src="/assets/media/car-dashboard-2208.png" srcset="/assets/media/car-dashboard-1104.png 1104w, /assets/media/car-dashboard-2208.png 2208w" sizes="1104px" width="2208" height="1223" alt="" loading="lazy" decoding="async">
+        </picture>
+        </div>
+        <div class="screen">
+          <video muted loop playsinline preload="none" poster="/assets/media/car-lunch-stop-poster.webp" aria-label="Prototype: a trip plan that places a charging stop at noon and offers to combine it with lunch.">
+          <source src="/assets/media/car-lunch-stop.mp4" type="video/mp4">
+        </video>
+        </div>
+      </figure>
+      <p>Note the car status in the top left. In the cold, EVs lose range, and it can be hard to get an idea of its impact. By displaying this information during the planning phase, the information is shown at the right time, and contributes to build trust, reassuring the driver that things are under control.</p>
+      <h2>Design principles</h2>
+      <p>Some principles I've tried to use when designing these prototypes:</p>
+      <p>Eyes on the road: adjusting the temperature should not require to look away. Physical buttons solve this, but too many can create slips. Screens should give instant feedback.</p>
+      <p>Don't distract me: unessential elements should be reduced to a minimum. Animations should be short, and always serve a purpose.</p>
+      <p>Adapt to the situation: what does the driver need to see right now? Ideally, the system should show what is likely to be used at a given moment, without shuffling things around.</p>
+      <p>Use the right input: voice (with LLMs) could help clarify ambiguous commands. Voice output is slow though, and can't always replace visual, haptic, or acoustic feedback.</p>
+      <p>Cooperate, don't delegate: to avoid over-reliance on automation, the system should state its capabilities honestly, build trust gradually, and cooperate with the driver on tasks.</p>
+      <h2>Next steps</h2>
+      <p>I've lots of ideas to improve and refine this concept. One of them is how to design an input that uses voice and visual feedback to quickly give and refine instructions to the system. For example when the trip needs to change along the way.</p>
+    </article>
+  </main>
+
+  <nav class="dock" aria-label="Site">
+    <a href="/">Back to home</a>
+  </nav>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Height: Reimagining project management · Christophe Lamperti</title>
+  <meta name="description" content="How Height became the first autonomous project management tool: prototyping AI features, Height 2.0, and a new UI foundation.">
+  <link rel="canonical" href="https://lamperti.me/height/">
+  <meta name="theme-color" content="#fdfdfd">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Christophe Lamperti">
+  <meta property="og:title" content="Height: Reimagining project management · Christophe Lamperti">
+  <meta property="og:description" content="How Height became the first autonomous project management tool: prototyping AI features, Height 2.0, and a new UI foundation.">
+  <meta property="og:url" content="https://lamperti.me/height/">
+  <meta property="og:image" content="https://lamperti.me/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Height: Reimagining project management · Christophe Lamperti">
+  <meta name="twitter:description" content="How Height became the first autonomous project management tool: prototyping AI features, Height 2.0, and a new UI foundation.">
+  <meta name="twitter:image" content="https://lamperti.me/og.png">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="intro">
+      <div>
+        <h1>Height</h1>
+        <p class="tagline">Reimagining project management</p>
+      </div>
+      <picture>
+          <source type="image/avif" srcset="/assets/media/height-logo-48.avif 48w, /assets/media/height-logo-96.avif 96w" sizes="48px">
+          <source type="image/webp" srcset="/assets/media/height-logo-48.webp 48w, /assets/media/height-logo-96.webp 96w" sizes="48px">
+          <img class="logo" src="/assets/media/height-logo-96.png" srcset="/assets/media/height-logo-48.png 48w, /assets/media/height-logo-96.png 96w" sizes="48px" width="96" height="96" alt="Height app icon" fetchpriority="high" decoding="async">
+        </picture>
+    </header>
+
+    <article class="prose">
+      <p>Height was founded in 2018 with the idea that people deserved a better project management tool, in a landscape dominated by JIRA. Height 1.0 offered a flexible task system, with a chat and a simple inbox to manage notifications. I joined in February 2023 as head of design, where I took a hands-on approach and designed alongside two other designers.</p>
+      <p>With the release of ChatGPT, we saw the opportunity to reinvent our app, by integrating AI deeply where it worked best, and automate the most mundane tasks. We set ourselves to create the first autonomous project management tool.</p>
+      <figure class="card tint fig-inbox" style="--h: 448px" aria-label="Height app inbox">
+        <div class="window">
+          <picture>
+          <source type="image/avif" srcset="/assets/media/height-inbox-787.avif 787w, /assets/media/height-inbox-1574.avif 1574w" sizes="787px">
+          <source type="image/webp" srcset="/assets/media/height-inbox-787.webp 787w, /assets/media/height-inbox-1574.webp 1574w" sizes="787px">
+          <img src="/assets/media/height-inbox-1574.png" srcset="/assets/media/height-inbox-787.png 787w, /assets/media/height-inbox-1574.png 1574w" sizes="787px" width="1574" height="896" alt="Height inbox with a dark sidebar and a list of task notifications, next to an open task with its chat." loading="lazy" decoding="async">
+        </picture>
+        </div>
+      </figure>
+      <h2>The prototyping phase</h2>
+      <p>To evaluate ideas, we made a list of features based on feedback, and brainstormed the most tedious aspects of project management: triaging and tagging tasks, creating subtasks, etc.</p>
+      <p>In the Spring of 2023, we set an aggressive sprint schedule to design, build, release one AI feature every two weeks. To mitigate the risks for existing users, we lived with the feature internally before releasing it to a wider audience. We called the result Copilot.</p>
+      <figure class="card white fig-copilot" style="--h: 136px" aria-label="Height Copilot">
+        <video muted loop playsinline preload="none" poster="/assets/media/height-copilot-poster.webp" aria-label="The Height Copilot label animating with its multicolor indicator." data-autoplay>
+          <source src="/assets/media/height-copilot.mp4" type="video/mp4">
+        </video>
+      </figure>
+      <h2>What we learned</h2>
+      <p>Narrow questions work better. LLMs are good at picking a value in a list, like tagging a task as a bug or setting its priority. Asking them to decide if an item is important enough to be added to the specs of a project is much harder, even with lots of context.</p>
+      <p>People also want to review what the AI generates, because they're worried it will shuffle things around, and because keeping things "human-approved" reinforces their value.</p>
+      <p>Introducing a companion (Copilot) was confusing. It was not clear who was speaking (the app or the AI agent), and it gave the impression that the rest of the app wasn't smart. Visually, rainbows and sparkles contributed to the feeling that AI was bolted on top of the existing app. To paraphrase Kathy Sierra: <em>users don't want to use AI, they want the result.</em></p>
+      <h2>Designing 2.0</h2>
+      <p>Based on these learnings, we gave ourselves one year to launch a radically different app that would truly showcase what autonomous project management could be. We ranked our tentpole features, missing basic expectations, and ways it could feel like a next-gen app.</p>
+      <p>1.0 was purposely unopinionated to stay flexible when used in big teams with established workflows. As a result, new users were sometimes lost. For 2.0, we updated our data model to introduce more hierarchy: teams, projects, documents.</p>
+      <p>We had to rethink some of the app layout and navigation. In 1.0, task descriptions were hidden behind a tab (and easily forgotten). In 2.0, we kept the chat partially above the document, and introduced a side-by-side mode for quick glances and edits.</p>
+      <figure class="card fig-side-by-side" style="--h: 681px; --hm: 318px" aria-label="Task chat and description in Height 2.0">
+        <picture>
+          <source type="image/avif" srcset="/assets/media/height-backdrop-600.avif 600w, /assets/media/height-backdrop-1030.avif 1030w, /assets/media/height-backdrop-1200.avif 1200w, /assets/media/height-backdrop-2060.avif 2060w" sizes="(max-width: 809px) 600px, 1030px">
+          <source type="image/webp" srcset="/assets/media/height-backdrop-600.webp 600w, /assets/media/height-backdrop-1030.webp 1030w, /assets/media/height-backdrop-1200.webp 1200w, /assets/media/height-backdrop-2060.webp 2060w" sizes="(max-width: 809px) 600px, 1030px">
+          <img class="backdrop" src="/assets/media/height-backdrop-1030.jpg" srcset="/assets/media/height-backdrop-600.jpg 600w, /assets/media/height-backdrop-1030.jpg 1030w, /assets/media/height-backdrop-1200.jpg 1200w, /assets/media/height-backdrop-2060.jpg 2060w" sizes="(max-width: 809px) 600px, 1030px" width="2060" height="1374" alt="" loading="lazy" decoding="async">
+        </picture>
+        <div class="window">
+          <video muted loop playsinline preload="none" poster="/assets/media/height-side-by-side-poster.webp" aria-label="A Height 2.0 task, with the description above the chat, scrolling through a conversation about a prototype." data-autoplay>
+          <source src="/assets/media/height-side-by-side.mp4" type="video/mp4">
+        </video>
+        </div>
+      </figure>
+      <h2>Betting on autonomy</h2>
+      <p>To prioritize what to build, we kept the features that worked best from the Copilot phase, and improved them with simple settings, defaults, and a coherent visual identity.</p>
+      <p>From a design point of view, we strongly believed that chatbots were often not the best way to interact with AI inside a specialized tool. We focused on creating features that solved narrow problems really well, and that could be discovered contextually.</p>
+      <p>One example of this is the flow to create subtasks with AI.</p>
+      <figure class="card fig-subtasks" style="--h: 396px" aria-label="Creating subtasks with AI">
+        <picture>
+          <source type="image/avif" srcset="/assets/media/height-backdrop-600.avif 600w, /assets/media/height-backdrop-1030.avif 1030w, /assets/media/height-backdrop-1200.avif 1200w, /assets/media/height-backdrop-2060.avif 2060w" sizes="(max-width: 809px) 600px, 1030px">
+          <source type="image/webp" srcset="/assets/media/height-backdrop-600.webp 600w, /assets/media/height-backdrop-1030.webp 1030w, /assets/media/height-backdrop-1200.webp 1200w, /assets/media/height-backdrop-2060.webp 2060w" sizes="(max-width: 809px) 600px, 1030px">
+          <img class="backdrop" src="/assets/media/height-backdrop-1030.jpg" srcset="/assets/media/height-backdrop-600.jpg 600w, /assets/media/height-backdrop-1030.jpg 1030w, /assets/media/height-backdrop-1200.jpg 1200w, /assets/media/height-backdrop-2060.jpg 2060w" sizes="(max-width: 809px) 600px, 1030px" width="2060" height="1374" alt="" loading="lazy" decoding="async">
+        </picture>
+        <div class="window">
+          <video muted loop playsinline preload="none" poster="/assets/media/height-subtasks-poster.webp" aria-label="Height suggesting a list of subtasks for a task, which the user reviews and creates." data-autoplay>
+          <source src="/assets/media/height-subtasks.mp4" type="video/mp4">
+        </video>
+        </div>
+      </figure>
+      <p>While we were building these features, we felt the need for the app to show its work, to avoid surprises, and to build trust in the automations. We started with the idea of a drawer, and explored the concept of a log showing the live activity. But it felt artificial, and nobody was going to keep the drawer open at all times. So we scrapped it.</p>
+      <figure class="card tint fig-scanning" style="--h: 256px" aria-label="Activity log exploration">
+        <div class="window">
+          <video muted loop playsinline preload="none" poster="/assets/media/height-scanning-poster.webp" aria-label="A dark Height panel logging live activity while it analyzes 27 messages." data-autoplay>
+          <source src="/assets/media/height-scanning.mp4" type="video/mp4">
+        </video>
+        </div>
+      </figure>
+      <p>What we kept was the idea that Height was scanning data before taking action. It also made a lot of sense to make Height, the app, the main character. To give it life, we gave it the distinct look of a monochrome multiplayer cursor. We then derived this logic to all activities where AI was involved.</p>
+      <p>In the example below, Height appears to auto-fill the teams values based on the task name.</p>
+      <figure class="card tint fig-autofill" style="--h: 278px" aria-label="Auto-filled task fields">
+        <div class="dark-app">
+          <video muted loop playsinline preload="none" poster="/assets/media/height-autofill-poster.webp" aria-label="The Height cursor filling in the Teams column of a task list based on each task name." data-autoplay>
+          <source src="/assets/media/height-autofill.mp4" type="video/mp4">
+        </video>
+        </div>
+      </figure>
+      <h2>A new UI foundation</h2>
+      <p>Another key part of the 2.0 app was the UI refresh. While 1.0 had a good foundation, we took the opportunity to modernize our design system. On top of a visual refresh, we used the opportunity to fix usability issues: we introduced a second font size, lighter text color, and redesigned all our icons to make them clearer and more playful.</p>
+      <figure class="card tint fig-foundation" style="--h: 512px" aria-label="Height 2.0 design system">
+        <picture>
+          <source type="image/avif" srcset="/assets/media/height-discard-dialog-339.avif 339w, /assets/media/height-discard-dialog-678.avif 678w" sizes="339px">
+          <source type="image/webp" srcset="/assets/media/height-discard-dialog-339.webp 339w, /assets/media/height-discard-dialog-678.webp 678w" sizes="339px">
+          <img class="buttons" src="/assets/media/height-discard-dialog-678.png" srcset="/assets/media/height-discard-dialog-339.png 339w, /assets/media/height-discard-dialog-678.png 678w" sizes="339px" width="678" height="320" alt="A Discard your edits dialog with Cancel and Discard edits buttons." loading="lazy" decoding="async">
+        </picture>
+        <div class="window">
+          <picture>
+          <source type="image/avif" srcset="/assets/media/height-sidebar-1196.avif 1196w, /assets/media/height-sidebar-2392.avif 2392w" sizes="1196px">
+          <source type="image/webp" srcset="/assets/media/height-sidebar-1196.webp 1196w, /assets/media/height-sidebar-2392.webp 2392w" sizes="1196px">
+          <img src="/assets/media/height-sidebar-2392.png" srcset="/assets/media/height-sidebar-1196.png 1196w, /assets/media/height-sidebar-2392.png 2392w" sizes="1196px" width="2392" height="1362" alt="The Height 2.0 app with its redesigned sidebar and icons." loading="lazy" decoding="async">
+        </picture>
+        </div>
+        <picture>
+          <source type="image/avif" srcset="/assets/media/height-buttons-180.avif 180w, /assets/media/height-buttons-360.avif 360w" sizes="180px">
+          <source type="image/webp" srcset="/assets/media/height-buttons-180.webp 180w, /assets/media/height-buttons-360.webp 360w" sizes="180px">
+          <img class="dialog" src="/assets/media/height-buttons-360.png" srcset="/assets/media/height-buttons-180.png 180w, /assets/media/height-buttons-360.png 360w" sizes="180px" width="360" height="200" alt="Primary and secondary buttons in their regular, compact and icon-only sizes." loading="lazy" decoding="async">
+        </picture>
+        <picture>
+          <source type="image/avif" srcset="/assets/media/height-menu-269.avif 269w, /assets/media/height-menu-538.avif 538w" sizes="269px">
+          <source type="image/webp" srcset="/assets/media/height-menu-269.webp 269w, /assets/media/height-menu-538.webp 538w" sizes="269px">
+          <img class="menu" src="/assets/media/height-menu-538.png" srcset="/assets/media/height-menu-269.png 269w, /assets/media/height-menu-538.png 538w" sizes="269px" width="538" height="822" alt="A task context menu with actions such as Copy task link, Duplicate task, Snooze and Move to Trash." loading="lazy" decoding="async">
+        </picture>
+      </figure>
+      <figure class="card fig-app-icons" style="--h: 188px" aria-label="Height app icons">
+        <picture>
+          <source type="image/avif" srcset="/assets/media/height-backdrop-600.avif 600w, /assets/media/height-backdrop-1030.avif 1030w, /assets/media/height-backdrop-1200.avif 1200w, /assets/media/height-backdrop-2060.avif 2060w" sizes="(max-width: 809px) 600px, 1030px">
+          <source type="image/webp" srcset="/assets/media/height-backdrop-600.webp 600w, /assets/media/height-backdrop-1030.webp 1030w, /assets/media/height-backdrop-1200.webp 1200w, /assets/media/height-backdrop-2060.webp 2060w" sizes="(max-width: 809px) 600px, 1030px">
+          <img class="backdrop" src="/assets/media/height-backdrop-1030.jpg" srcset="/assets/media/height-backdrop-600.jpg 600w, /assets/media/height-backdrop-1030.jpg 1030w, /assets/media/height-backdrop-1200.jpg 1200w, /assets/media/height-backdrop-2060.jpg 2060w" sizes="(max-width: 809px) 600px, 1030px" width="2060" height="1374" alt="" loading="lazy" decoding="async">
+        </picture>
+        <picture>
+          <source type="image/avif" srcset="/assets/media/height-app-icons-365.avif 365w, /assets/media/height-app-icons-730.avif 730w" sizes="365px">
+          <source type="image/webp" srcset="/assets/media/height-app-icons-365.webp 365w, /assets/media/height-app-icons-730.webp 730w" sizes="365px">
+          <img class="icons" src="/assets/media/height-app-icons-730.png" srcset="/assets/media/height-app-icons-365.png 365w, /assets/media/height-app-icons-730.png 730w" sizes="365px" width="730" height="524" alt="The previous Height app icon, a lightning bolt, next to the new interlinked Height logo." loading="lazy" decoding="async">
+        </picture>
+      </figure>
+      <p>To prepare for the 2.0 launch, we also rebranded to a more meaningful logo, as the zap didn't specifically remind people of Height. The project was carried out by our web designer, with input from the entire team.</p>
+      <h2>Simple, not bland</h2>
+      <p>In the process of giving Height a unique feel, we took a look at customization. While the app needed to be usable and approachable out of the box, we studied ways for people to tailor the app to their personal preferences. While many of these ideas haven't shipped, they've definitely informed our work.</p>
+      <figure class="card fig-customization" style="--h: 687px; --hm: 359px" aria-label="Customization explorations">
+        <picture>
+          <source type="image/avif" srcset="/assets/media/height-backdrop-600.avif 600w, /assets/media/height-backdrop-1030.avif 1030w, /assets/media/height-backdrop-1200.avif 1200w, /assets/media/height-backdrop-2060.avif 2060w" sizes="(max-width: 809px) 600px, 1030px">
+          <source type="image/webp" srcset="/assets/media/height-backdrop-600.webp 600w, /assets/media/height-backdrop-1030.webp 1030w, /assets/media/height-backdrop-1200.webp 1200w, /assets/media/height-backdrop-2060.webp 2060w" sizes="(max-width: 809px) 600px, 1030px">
+          <img class="backdrop" src="/assets/media/height-backdrop-1030.jpg" srcset="/assets/media/height-backdrop-600.jpg 600w, /assets/media/height-backdrop-1030.jpg 1030w, /assets/media/height-backdrop-1200.jpg 1200w, /assets/media/height-backdrop-2060.jpg 2060w" sizes="(max-width: 809px) 600px, 1030px" width="2060" height="1374" alt="" loading="lazy" decoding="async">
+        </picture>
+        <div class="window">
+          <video muted loop playsinline preload="none" poster="/assets/media/height-customization-poster.webp" aria-label="Exploring sidebar colors and backgrounds to personalize the Height app." data-autoplay>
+          <source src="/assets/media/height-customization.mp4" type="video/mp4">
+        </video>
+        </div>
+      </figure>
+      <h2>Final thoughts</h2>
+      <p>After a beta phase during the summer, followed by a lot of iterations, we launched the 2.0 app at the end of 2024, with billboards in San Francisco.</p>
+      <p>After a few months, it was clear that the concept of autonomous project management was resonating well. On the product side, we worked on simplifying some of the concepts we introduced with the new app, to get users to their aha moment faster.</p>
+    </article>
+  </main>
+
+  <nav class="dock" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/height/" aria-current="page">Height</a>
+    <a href="/double/">Double</a>
+    <a href="/microsoft/">Microsoft</a>
+  </nav>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Microsoft: Scaling design impact · Christophe Lamperti</title>
+  <meta name="description" content="From Sunrise Calendar to Outlook Mobile: merging email and calendar, building the best mobile email experience, and scaling design at Microsoft.">
+  <link rel="canonical" href="https://lamperti.me/microsoft/">
+  <meta name="theme-color" content="#fdfdfd">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Christophe Lamperti">
+  <meta property="og:title" content="Microsoft: Scaling design impact · Christophe Lamperti">
+  <meta property="og:description" content="From Sunrise Calendar to Outlook Mobile: merging email and calendar, building the best mobile email experience, and scaling design at Microsoft.">
+  <meta property="og:url" content="https://lamperti.me/microsoft/">
+  <meta property="og:image" content="https://lamperti.me/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Microsoft: Scaling design impact · Christophe Lamperti">
+  <meta name="twitter:description" content="From Sunrise Calendar to Outlook Mobile: merging email and calendar, building the best mobile email experience, and scaling design at Microsoft.">
+  <meta name="twitter:image" content="https://lamperti.me/og.png">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="intro">
+      <div>
+        <h1>Microsoft</h1>
+        <p class="tagline">Scaling design impact</p>
+      </div>
+      <picture>
+          <source type="image/avif" srcset="/assets/media/microsoft-logo-48.avif 48w, /assets/media/microsoft-logo-96.avif 96w" sizes="48px">
+          <source type="image/webp" srcset="/assets/media/microsoft-logo-48.webp 48w, /assets/media/microsoft-logo-96.webp 96w" sizes="48px">
+          <img class="logo" src="/assets/media/microsoft-logo-96.png" srcset="/assets/media/microsoft-logo-48.png 48w, /assets/media/microsoft-logo-96.png 96w" sizes="48px" width="96" height="96" alt="Outlook app icon" fetchpriority="high" decoding="async">
+        </picture>
+    </header>
+
+    <article class="prose">
+      <p>I joined Sunrise Calendar as the 2nd employee in 2013, with the idea to build a better calendar app on iOS, Android, and web. As a software engineer working on the iOS app, I was able to design, prototype, build, and iterate on features on my own.</p>
+      <p>In 2015, Microsoft acquired the company for $100M. At the same time, they also acquired Acompli, a popular email app on iOS and Android. A few months later, the two apps were merged to become Outlook Mobile.</p>
+      <figure class="card fig-outlook" style="--h: 378px; --hm: 176px" aria-label="Outlook Mobile">
+        <div class="pair">
+          <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-inbox-111.avif 111w, /assets/media/outlook-inbox-155.avif 155w, /assets/media/outlook-inbox-222.avif 222w, /assets/media/outlook-inbox-276.avif 276w, /assets/media/outlook-inbox-310.avif 310w, /assets/media/outlook-inbox-552.avif 552w" sizes="(max-width: 809px) 111px, 276px">
+          <source type="image/webp" srcset="/assets/media/outlook-inbox-111.webp 111w, /assets/media/outlook-inbox-155.webp 155w, /assets/media/outlook-inbox-222.webp 222w, /assets/media/outlook-inbox-276.webp 276w, /assets/media/outlook-inbox-310.webp 310w, /assets/media/outlook-inbox-552.webp 552w" sizes="(max-width: 809px) 111px, 276px">
+          <img class="top" src="/assets/media/outlook-inbox-155.png" srcset="/assets/media/outlook-inbox-111.png 111w, /assets/media/outlook-inbox-155.png 155w, /assets/media/outlook-inbox-222.png 222w, /assets/media/outlook-inbox-276.png 276w, /assets/media/outlook-inbox-310.png 310w, /assets/media/outlook-inbox-552.png 552w" sizes="(max-width: 809px) 111px, 276px" width="552" height="1131" alt="Outlook for iOS showing All Inboxes with the Focused and Other tabs." loading="lazy" decoding="async">
+        </picture>
+          <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-calendar-111.avif 111w, /assets/media/outlook-calendar-155.avif 155w, /assets/media/outlook-calendar-222.avif 222w, /assets/media/outlook-calendar-276.avif 276w, /assets/media/outlook-calendar-310.avif 310w, /assets/media/outlook-calendar-552.avif 552w" sizes="(max-width: 809px) 111px, 276px">
+          <source type="image/webp" srcset="/assets/media/outlook-calendar-111.webp 111w, /assets/media/outlook-calendar-155.webp 155w, /assets/media/outlook-calendar-222.webp 222w, /assets/media/outlook-calendar-276.webp 276w, /assets/media/outlook-calendar-310.webp 310w, /assets/media/outlook-calendar-552.webp 552w" sizes="(max-width: 809px) 111px, 276px">
+          <img class="bottom" src="/assets/media/outlook-calendar-155.png" srcset="/assets/media/outlook-calendar-111.png 111w, /assets/media/outlook-calendar-155.png 155w, /assets/media/outlook-calendar-222.png 222w, /assets/media/outlook-calendar-276.png 276w, /assets/media/outlook-calendar-310.png 310w, /assets/media/outlook-calendar-552.png 552w" sizes="(max-width: 809px) 111px, 276px" width="552" height="1131" alt="The Outlook for iOS calendar in agenda view with a month strip." loading="lazy" decoding="async">
+        </picture>
+        </div>
+      </figure>
+      <p>At the time, the challenges were twofold:</p>
+      <ol>
+        <li>Create a native mobile-first app of an historically complex app on desktop, for a much wider audience, while respecting the platforms and their guidelines.</li>
+        <li>Integrate with Microsoft culturally, while helping them transition their software building culture from a Windows-centric world to an agile multi-platform one.</li>
+      </ol>
+      <h2>Merging email and calendar</h2>
+      <p>In 2015, Outlook only existed on desktop and web. Our first challenge was to merge our acquired apps into a new product that belonged to the Microsoft ecosystem. From there, we talked to users, and iterated to create the best mobile email experience. With success, came a lot of requests to integrate with us, which we also had to adapt to.</p>
+      <p>While both iOS and Android had their stock calendar and email apps, we took the strategic direction to keep Outlook a single app, because that's what people were used to, and because downloading one app is easier than two.</p>
+      <p>We started by adapting the navigation of the Acompli app to focus it on the most used features: email and calendar. We also developed a mobile design language that reflected Microsoft's identity while ensuring that users felt at home on their iOS or Android devices.</p>
+      <figure class="card tint" style="--h: 378px; --hm: 292px" aria-label="Early Outlook Mobile">
+        <div class="phones" style="--pw: 179px; --pwm: 131px; --ratio: 1280 / 2272">
+          <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-merge-1-131.avif 131w, /assets/media/outlook-merge-1-179.avif 179w, /assets/media/outlook-merge-1-262.avif 262w, /assets/media/outlook-merge-1-358.avif 358w" sizes="(max-width: 809px) 131px, 179px">
+          <source type="image/webp" srcset="/assets/media/outlook-merge-1-131.webp 131w, /assets/media/outlook-merge-1-179.webp 179w, /assets/media/outlook-merge-1-262.webp 262w, /assets/media/outlook-merge-1-358.webp 358w" sizes="(max-width: 809px) 131px, 179px">
+          <img class="phone" src="/assets/media/outlook-merge-1-179.png" srcset="/assets/media/outlook-merge-1-131.png 131w, /assets/media/outlook-merge-1-179.png 179w, /assets/media/outlook-merge-1-262.png 262w, /assets/media/outlook-merge-1-358.png 358w" sizes="(max-width: 809px) 131px, 179px" width="358" height="635" alt="An early Outlook for iOS email thread, in French, with replies from several people." loading="lazy" decoding="async">
+        </picture>
+          <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-merge-2-131.avif 131w, /assets/media/outlook-merge-2-179.avif 179w, /assets/media/outlook-merge-2-262.avif 262w, /assets/media/outlook-merge-2-358.avif 358w" sizes="(max-width: 809px) 131px, 179px">
+          <source type="image/webp" srcset="/assets/media/outlook-merge-2-131.webp 131w, /assets/media/outlook-merge-2-179.webp 179w, /assets/media/outlook-merge-2-262.webp 262w, /assets/media/outlook-merge-2-358.webp 358w" sizes="(max-width: 809px) 131px, 179px">
+          <img class="phone" src="/assets/media/outlook-merge-2-179.png" srcset="/assets/media/outlook-merge-2-131.png 131w, /assets/media/outlook-merge-2-179.png 179w, /assets/media/outlook-merge-2-262.png 262w, /assets/media/outlook-merge-2-358.png 358w" sizes="(max-width: 809px) 131px, 179px" width="358" height="635" alt="An early Outlook for iOS conversation about a brunch, with a Reply to All box." loading="lazy" decoding="async">
+        </picture>
+        </div>
+      </figure>
+      <h2>Building the best mobile email experience</h2>
+      <p>Early in the adventure, our user research team embarked on a six-month trip to ask various people around the world how they felt about using an email and calendar app on mobile. What we learnt is that fewer and fewer people wanted to use them. In China for example, most tasks historically accomplished in these apps now happened in WeChat.</p>
+      <p>We also learnt that only 20% of users were inbox zero, which revealed a bias in our team.</p>
+      <p>Based on these learnings, we decided to make our app feel more chat-like, without losing what makes email powerful: group emails by conversation, optimize for long reads, keep email as the universal standard for digital communication.</p>
+      <p>We redesigned the email views, including the reply box, shipped it to a beta train (still thousands of users), and quickly had to iterate following feedback. We also improved the sidebar to make multiple inboxes easier to navigate. And Design initiated a change to auto-detect the email provider in the onboarding, a huge point of friction.</p>
+      <figure class="card tint" style="--h: 378px; --hm: 224px" aria-label="Redesigned email views on iOS">
+        <div class="phones" style="--pw: 179px; --pwm: 92px; --ratio: 1280 / 2272">
+          <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-email-1-179.avif 179w, /assets/media/outlook-email-1-358.avif 358w" sizes="(max-width: 809px) 92px, 179px">
+          <source type="image/webp" srcset="/assets/media/outlook-email-1-179.webp 179w, /assets/media/outlook-email-1-358.webp 358w" sizes="(max-width: 809px) 92px, 179px">
+          <img class="phone" src="/assets/media/outlook-email-1-358.png" srcset="/assets/media/outlook-email-1-179.png 179w, /assets/media/outlook-email-1-358.png 358w" sizes="(max-width: 809px) 92px, 179px" width="358" height="635" alt="The Outlook for iOS sidebar listing accounts and folders." loading="lazy" decoding="async">
+        </picture>
+          <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-email-2-179.avif 179w, /assets/media/outlook-email-2-358.avif 358w" sizes="(max-width: 809px) 92px, 179px">
+          <source type="image/webp" srcset="/assets/media/outlook-email-2-179.webp 179w, /assets/media/outlook-email-2-358.webp 358w" sizes="(max-width: 809px) 92px, 179px">
+          <img class="phone" src="/assets/media/outlook-email-2-358.png" srcset="/assets/media/outlook-email-2-179.png 179w, /assets/media/outlook-email-2-358.png 358w" sizes="(max-width: 809px) 92px, 179px" width="358" height="635" alt="The redesigned Outlook for iOS inbox with Focused and Other tabs." loading="lazy" decoding="async">
+        </picture>
+          <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-email-3-179.avif 179w, /assets/media/outlook-email-3-358.avif 358w" sizes="(max-width: 809px) 92px, 179px">
+          <source type="image/webp" srcset="/assets/media/outlook-email-3-179.webp 179w, /assets/media/outlook-email-3-358.webp 358w" sizes="(max-width: 809px) 92px, 179px">
+          <img class="phone" src="/assets/media/outlook-email-3-358.png" srcset="/assets/media/outlook-email-3-179.png 179w, /assets/media/outlook-email-3-358.png 358w" sizes="(max-width: 809px) 92px, 179px" width="358" height="635" alt="The redesigned reply box in an Outlook for iOS conversation." loading="lazy" decoding="async">
+        </picture>
+        </div>
+      </figure>
+      <figure class="card tint" style="--h: 378px; --hm: 224px" aria-label="Redesigned email views on Android">
+        <div class="phones" style="--pw: 179px; --pwm: 92px; --ratio: 1280 / 2272">
+          <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-android-1-179.avif 179w, /assets/media/outlook-android-1-358.avif 358w" sizes="(max-width: 809px) 92px, 179px">
+          <source type="image/webp" srcset="/assets/media/outlook-android-1-179.webp 179w, /assets/media/outlook-android-1-358.webp 358w" sizes="(max-width: 809px) 92px, 179px">
+          <img class="phone" src="/assets/media/outlook-android-1-358.png" srcset="/assets/media/outlook-android-1-179.png 179w, /assets/media/outlook-android-1-358.png 358w" sizes="(max-width: 809px) 92px, 179px" width="358" height="636" alt="The Outlook for Android sidebar with accounts and folders." loading="lazy" decoding="async">
+        </picture>
+          <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-android-2-179.avif 179w, /assets/media/outlook-android-2-358.avif 358w" sizes="(max-width: 809px) 92px, 179px">
+          <source type="image/webp" srcset="/assets/media/outlook-android-2-179.webp 179w, /assets/media/outlook-android-2-358.webp 358w" sizes="(max-width: 809px) 92px, 179px">
+          <img class="phone" src="/assets/media/outlook-android-2-358.png" srcset="/assets/media/outlook-android-2-179.png 179w, /assets/media/outlook-android-2-358.png 358w" sizes="(max-width: 809px) 92px, 179px" width="358" height="636" alt="The Outlook for Android inbox with Focused and Other tabs." loading="lazy" decoding="async">
+        </picture>
+          <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-android-3-179.avif 179w, /assets/media/outlook-android-3-358.avif 358w" sizes="(max-width: 809px) 92px, 179px">
+          <source type="image/webp" srcset="/assets/media/outlook-android-3-179.webp 179w, /assets/media/outlook-android-3-358.webp 358w" sizes="(max-width: 809px) 92px, 179px">
+          <img class="phone" src="/assets/media/outlook-android-3-358.png" srcset="/assets/media/outlook-android-3-179.png 179w, /assets/media/outlook-android-3-358.png 358w" sizes="(max-width: 809px) 92px, 179px" width="358" height="636" alt="The Outlook for Android reply box with suggested replies above the keyboard." loading="lazy" decoding="async">
+        </picture>
+        </div>
+      </figure>
+      <h2>The hub</h2>
+      <p>Because of its popularity, it was decided in 2017 that Outlook Mobile would become a hub for people to experience Microsoft apps on Mobile. Advantage: suddenly a lot of features that didn't make sense as standalone apps (e.g. Office Lens) wanted to integrate with us. Drawback: the same thing.</p>
+      <p>We had to spend a lot of time to convince other teams to adapt to the platform when designing, and create our own guidelines of what it meant to integrate in our app. We also had to be the guardians of the experience, to keep the experience simple and intuitive.</p>
+      <p>We integrated with LinkedIn, added a better search into our app, and made it a destination to surface multiple types of information: events, emails, files, etc. It also gave us a way to resurface files and contacts that were made less visible in the new navigation.</p>
+      <figure class="card tint" style="--h: 378px; --hm: 224px" aria-label="Search in Outlook Mobile">
+        <div class="phones" style="--pw: 179px; --pwm: 92px; --ratio: 1280 / 2272">
+          <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-hub-1-179.avif 179w, /assets/media/outlook-hub-1-358.avif 358w" sizes="(max-width: 809px) 92px, 179px">
+          <source type="image/webp" srcset="/assets/media/outlook-hub-1-179.webp 179w, /assets/media/outlook-hub-1-358.webp 358w" sizes="(max-width: 809px) 92px, 179px">
+          <img class="phone" src="/assets/media/outlook-hub-1-358.png" srcset="/assets/media/outlook-hub-1-179.png 179w, /assets/media/outlook-hub-1-358.png 358w" sizes="(max-width: 809px) 92px, 179px" width="358" height="635" alt="The new Outlook search tab welcoming the user, above a row of frequent contacts." loading="lazy" decoding="async">
+        </picture>
+          <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-hub-2-179.avif 179w, /assets/media/outlook-hub-2-358.avif 358w" sizes="(max-width: 809px) 92px, 179px">
+          <source type="image/webp" srcset="/assets/media/outlook-hub-2-179.webp 179w, /assets/media/outlook-hub-2-358.webp 358w" sizes="(max-width: 809px) 92px, 179px">
+          <img class="phone" src="/assets/media/outlook-hub-2-358.png" srcset="/assets/media/outlook-hub-2-179.png 179w, /assets/media/outlook-hub-2-358.png 358w" sizes="(max-width: 809px) 92px, 179px" width="358" height="635" alt="Search results for a contact, showing their profile and related emails with attachments." loading="lazy" decoding="async">
+        </picture>
+          <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-hub-3-179.avif 179w, /assets/media/outlook-hub-3-358.avif 358w" sizes="(max-width: 809px) 92px, 179px">
+          <source type="image/webp" srcset="/assets/media/outlook-hub-3-179.webp 179w, /assets/media/outlook-hub-3-358.webp 358w" sizes="(max-width: 809px) 92px, 179px">
+          <img class="phone" src="/assets/media/outlook-hub-3-358.png" srcset="/assets/media/outlook-hub-3-179.png 179w, /assets/media/outlook-hub-3-358.png 358w" sizes="(max-width: 809px) 92px, 179px" width="358" height="635" alt="The search tab showing contacts, an upcoming flight and recent files." loading="lazy" decoding="async">
+        </picture>
+        </div>
+      </figure>
+      <h2>iOS 11</h2>
+      <p>With the release of the iPhone X and iOS 11, we made our app more distinct visually (we adopted a blue header), leading the way to create a coherent Outlook identity across platforms. We also came up with the Focused / Other visual switch for this signature feature that come from Acompli. It eventually became a branded element across all Microsoft apps.</p>
+      <figure class="card fig-ios11" style="--h: 378px; --hm: 232px" aria-label="Outlook for iOS 11">
+        <div class="phones" style="--pw: 155px; --pwm: 84px; --ratio: 1149 / 2355">
+          <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-inbox-111.avif 111w, /assets/media/outlook-inbox-155.avif 155w, /assets/media/outlook-inbox-222.avif 222w, /assets/media/outlook-inbox-276.avif 276w, /assets/media/outlook-inbox-310.avif 310w, /assets/media/outlook-inbox-552.avif 552w" sizes="(max-width: 809px) 84px, 155px">
+          <source type="image/webp" srcset="/assets/media/outlook-inbox-111.webp 111w, /assets/media/outlook-inbox-155.webp 155w, /assets/media/outlook-inbox-222.webp 222w, /assets/media/outlook-inbox-276.webp 276w, /assets/media/outlook-inbox-310.webp 310w, /assets/media/outlook-inbox-552.webp 552w" sizes="(max-width: 809px) 84px, 155px">
+          <img src="/assets/media/outlook-inbox-155.png" srcset="/assets/media/outlook-inbox-111.png 111w, /assets/media/outlook-inbox-155.png 155w, /assets/media/outlook-inbox-222.png 222w, /assets/media/outlook-inbox-276.png 276w, /assets/media/outlook-inbox-310.png 310w, /assets/media/outlook-inbox-552.png 552w" sizes="(max-width: 809px) 84px, 155px" width="552" height="1131" alt="Outlook for iPhone X with the blue header and the Focused and Other switch." loading="lazy" decoding="async">
+        </picture>
+          <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-ios11-search-155.avif 155w, /assets/media/outlook-ios11-search-310.avif 310w" sizes="(max-width: 809px) 84px, 155px">
+          <source type="image/webp" srcset="/assets/media/outlook-ios11-search-155.webp 155w, /assets/media/outlook-ios11-search-310.webp 310w" sizes="(max-width: 809px) 84px, 155px">
+          <img src="/assets/media/outlook-ios11-search-310.png" srcset="/assets/media/outlook-ios11-search-155.png 155w, /assets/media/outlook-ios11-search-310.png 310w" sizes="(max-width: 809px) 84px, 155px" width="310" height="635" alt="The search tab with the blue header on iPhone X." loading="lazy" decoding="async">
+        </picture>
+          <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-calendar-111.avif 111w, /assets/media/outlook-calendar-155.avif 155w, /assets/media/outlook-calendar-222.avif 222w, /assets/media/outlook-calendar-276.avif 276w, /assets/media/outlook-calendar-310.avif 310w, /assets/media/outlook-calendar-552.avif 552w" sizes="(max-width: 809px) 84px, 155px">
+          <source type="image/webp" srcset="/assets/media/outlook-calendar-111.webp 111w, /assets/media/outlook-calendar-155.webp 155w, /assets/media/outlook-calendar-222.webp 222w, /assets/media/outlook-calendar-276.webp 276w, /assets/media/outlook-calendar-310.webp 310w, /assets/media/outlook-calendar-552.webp 552w" sizes="(max-width: 809px) 84px, 155px">
+          <img src="/assets/media/outlook-calendar-155.png" srcset="/assets/media/outlook-calendar-111.png 111w, /assets/media/outlook-calendar-155.png 155w, /assets/media/outlook-calendar-222.png 222w, /assets/media/outlook-calendar-276.png 276w, /assets/media/outlook-calendar-310.png 310w, /assets/media/outlook-calendar-552.png 552w" sizes="(max-width: 809px) 84px, 155px" width="552" height="1131" alt="The calendar with the blue header on iPhone X." loading="lazy" decoding="async">
+        </picture>
+        </div>
+      </figure>
+      <h2>Scaling design</h2>
+      <p>Coming from a mobile-centric world, we all used Sketch, and worked in design sprints. As we scaled Outlook Mobile, streamlining work between engineers, designers, and product managers became a necessity. So we invested significant energy into building and maintaining a UI kit for iOS and Android. This also gave us a concrete tool to convince other teams to build a coherent app identity between mobile, desktop and web, while respecting the specificities and expectations of users on each platform.</p>
+      <figure class="card light fig-kit" style="--h: 520px; --hm: 464px" aria-label="Outlook Mobile UI kit">
+        <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-kit-screens-524.avif 524w, /assets/media/outlook-kit-screens-605.avif 605w, /assets/media/outlook-kit-screens-1048.avif 1048w, /assets/media/outlook-kit-screens-1210.avif 1210w" sizes="(max-width: 809px) 524px, 605px">
+          <source type="image/webp" srcset="/assets/media/outlook-kit-screens-524.webp 524w, /assets/media/outlook-kit-screens-605.webp 605w, /assets/media/outlook-kit-screens-1048.webp 1048w, /assets/media/outlook-kit-screens-1210.webp 1210w" sizes="(max-width: 809px) 524px, 605px">
+          <img class="screens" src="/assets/media/outlook-kit-screens-605.png" srcset="/assets/media/outlook-kit-screens-524.png 524w, /assets/media/outlook-kit-screens-605.png 605w, /assets/media/outlook-kit-screens-1048.png 1048w, /assets/media/outlook-kit-screens-1210.png 1210w" sizes="(max-width: 809px) 524px, 605px" width="1210" height="838" alt="UI kit pages documenting typography styles, avatars and button states." loading="lazy" decoding="async">
+        </picture>
+        <picture>
+          <source type="image/avif" srcset="/assets/media/outlook-kit-components-740.avif 740w, /assets/media/outlook-kit-components-1480.avif 1480w" sizes="740px">
+          <source type="image/webp" srcset="/assets/media/outlook-kit-components-740.webp 740w, /assets/media/outlook-kit-components-1480.webp 1480w" sizes="740px">
+          <img class="components" src="/assets/media/outlook-kit-components-1480.png" srcset="/assets/media/outlook-kit-components-740.png 740w, /assets/media/outlook-kit-components-1480.png 1480w" sizes="740px" width="1480" height="532" alt="UI kit pages with list cells, switches and form components." loading="lazy" decoding="async">
+        </picture>
+      </figure>
+      <h2>Final thoughts</h2>
+      <p>Looking back, I think our biggest accomplishment is to have created a team culture where product, engineering, and design had an equal voice in the development process, and where designers were brought in as early as possible. It took a lot of determination and patience to show that this way of working brought results. It became easier when other teams saw the speed at which we released features, and the love from users.</p>
+      <p>Strategically, we wanted people to feel something about the app. Why do people love it? Why do people dislike it? How do we increase the former and reduce the latter? We always saw it as a better problem than having a majority of users not care about the app.</p>
+      <p>When I left, we had 100M+ monthly users, and were rated 4.8 stars in the iOS App Store.</p>
+    </article>
+  </main>
+
+  <nav class="dock" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/height/">Height</a>
+    <a href="/double/">Double</a>
+    <a href="/microsoft/" aria-current="page">Microsoft</a>
+  </nav>
+</body>
+</html>

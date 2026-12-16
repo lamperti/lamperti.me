@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Double: Building a new category · Christophe Lamperti</title>
+  <meta name="description" content="Building Double, an app and dashboard to delegate to a human assistant: the executive app, the assistant dashboard, and a pivot to operations.">
+  <link rel="canonical" href="https://lamperti.me/double/">
+  <meta name="theme-color" content="#fdfdfd">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Christophe Lamperti">
+  <meta property="og:title" content="Double: Building a new category · Christophe Lamperti">
+  <meta property="og:description" content="Building Double, an app and dashboard to delegate to a human assistant: the executive app, the assistant dashboard, and a pivot to operations.">
+  <meta property="og:url" content="https://lamperti.me/double/">
+  <meta property="og:image" content="https://lamperti.me/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Double: Building a new category · Christophe Lamperti">
+  <meta name="twitter:description" content="Building Double, an app and dashboard to delegate to a human assistant: the executive app, the assistant dashboard, and a pivot to operations.">
+  <meta name="twitter:image" content="https://lamperti.me/og.png">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="intro">
+      <div>
+        <h1>Double</h1>
+        <p class="tagline">Building a new category</p>
+      </div>
+      <picture>
+          <source type="image/avif" srcset="/assets/media/double-logo-48.avif 48w, /assets/media/double-logo-96.avif 96w" sizes="48px">
+          <source type="image/webp" srcset="/assets/media/double-logo-48.webp 48w, /assets/media/double-logo-96.webp 96w" sizes="48px">
+          <img class="logo" src="/assets/media/double-logo-96.png" srcset="/assets/media/double-logo-48.png 48w, /assets/media/double-logo-96.png 96w" sizes="48px" width="96" height="96" alt="Double app icon" fetchpriority="high" decoding="async">
+        </picture>
+    </header>
+
+    <article class="prose">
+      <p>We started Double in 2018 with the ambitious goal to give people two hours of time back every day, by democratizing access and tools to delegate to a human assistant. Initial research revealed two barriers: finding a great assistant, and building the relationship. We raised a $2M seed round, then later a $8.5M series A to solve this problem.</p>
+      <p>As Head of Product, my role was to evaluate and prioritize product ideas, then ensure that we were iterating and getting insights fast enough to reach a product market fit. I also led the design side and worked with another designer on a daily basis.</p>
+      <h2>The core experience</h2>
+      <p>After talking to dozens of executives and assistants, it was clear that not all executives were ready to use a new app, while assistants needed the guidance and access to their executives. We knew that the most streamlined experience would require both assistant and executive to use our tools.</p>
+      <p>So we built an iOS app for executives, a web dashboard for assistants, and provided fallbacks for key features like ratings over email.</p>
+      <h2>Executive app</h2>
+      <p>To make the app worth it for executives, delegation needed to be faster than it would be over text or call, while providing more overall value than the existing messaging apps.</p>
+      <figure class="card fig-exec" style="--h: 378px; --hm: 320px" aria-label="Double executive app">
+        <div class="phones" style="--pw: 155px; --pwm: 127px; --ratio: 1149 / 2355">
+          <picture>
+          <source type="image/avif" srcset="/assets/media/double-home-127.avif 127w, /assets/media/double-home-155.avif 155w, /assets/media/double-home-254.avif 254w, /assets/media/double-home-310.avif 310w" sizes="(max-width: 809px) 127px, 155px">
+          <source type="image/webp" srcset="/assets/media/double-home-127.webp 127w, /assets/media/double-home-155.webp 155w, /assets/media/double-home-254.webp 254w, /assets/media/double-home-310.webp 310w" sizes="(max-width: 809px) 127px, 155px">
+          <img src="/assets/media/double-home-155.png" srcset="/assets/media/double-home-127.png 127w, /assets/media/double-home-155.png 155w, /assets/media/double-home-254.png 254w, /assets/media/double-home-310.png 310w" sizes="(max-width: 809px) 127px, 155px" width="310" height="635" alt="Double iOS home screen with tasks that need attention, latest updates and projects." loading="lazy" decoding="async">
+        </picture>
+          <picture>
+          <source type="image/avif" srcset="/assets/media/double-chat-127.avif 127w, /assets/media/double-chat-155.avif 155w, /assets/media/double-chat-254.avif 254w, /assets/media/double-chat-310.avif 310w" sizes="(max-width: 809px) 127px, 155px">
+          <source type="image/webp" srcset="/assets/media/double-chat-127.webp 127w, /assets/media/double-chat-155.webp 155w, /assets/media/double-chat-254.webp 254w, /assets/media/double-chat-310.webp 310w" sizes="(max-width: 809px) 127px, 155px">
+          <img src="/assets/media/double-chat-155.png" srcset="/assets/media/double-chat-127.png 127w, /assets/media/double-chat-155.png 155w, /assets/media/double-chat-254.png 254w, /assets/media/double-chat-310.png 310w" sizes="(max-width: 809px) 127px, 155px" width="310" height="635" alt="A task conversation in Double where the executive asks their assistant to book a flight to Paris." loading="lazy" decoding="async">
+        </picture>
+        </div>
+      </figure>
+      <p>We focused the app on voice input, with a live transcript on the assistant side. Each task had a conversation, and executives were only notified of important questions. We also asked them to rate how their week went. This flow required a lot of iterations to find the right tone of voice, balance the need for feedback, and the additional work required by executives.</p>
+      <figure class="card fig-voice" style="--h: 378px; --hm: 168px" aria-label="Voice input and weekly rating">
+        <div class="pair">
+          <picture>
+          <source type="image/avif" srcset="/assets/media/double-voice-111.avif 111w, /assets/media/double-voice-222.avif 222w, /assets/media/double-voice-276.avif 276w, /assets/media/double-voice-552.avif 552w" sizes="(max-width: 809px) 111px, 276px">
+          <source type="image/webp" srcset="/assets/media/double-voice-111.webp 111w, /assets/media/double-voice-222.webp 222w, /assets/media/double-voice-276.webp 276w, /assets/media/double-voice-552.webp 552w" sizes="(max-width: 809px) 111px, 276px">
+          <img class="bottom" src="/assets/media/double-voice-222.png" srcset="/assets/media/double-voice-111.png 111w, /assets/media/double-voice-222.png 222w, /assets/media/double-voice-276.png 276w, /assets/media/double-voice-552.png 552w" sizes="(max-width: 809px) 111px, 276px" width="552" height="1131" alt="Recording a voice message in a Double task, with its live transcript." loading="lazy" decoding="async">
+        </picture>
+          <picture>
+          <source type="image/avif" srcset="/assets/media/double-rating-111.avif 111w, /assets/media/double-rating-222.avif 222w, /assets/media/double-rating-276.avif 276w, /assets/media/double-rating-552.avif 552w" sizes="(max-width: 809px) 111px, 276px">
+          <source type="image/webp" srcset="/assets/media/double-rating-111.webp 111w, /assets/media/double-rating-222.webp 222w, /assets/media/double-rating-276.webp 276w, /assets/media/double-rating-552.webp 552w" sizes="(max-width: 809px) 111px, 276px">
+          <img class="top" src="/assets/media/double-rating-222.png" srcset="/assets/media/double-rating-111.png 111w, /assets/media/double-rating-222.png 222w, /assets/media/double-rating-276.png 276w, /assets/media/double-rating-552.png 552w" sizes="(max-width: 809px) 111px, 276px" width="552" height="1131" alt="The weekly rating screen, asking which qualities of the assistant to congratulate." loading="lazy" decoding="async">
+        </picture>
+        </div>
+      </figure>
+      <h2>Assistant dashboard</h2>
+      <p>Most assistants had between 3 and 5 part-time clients, so the need to streamline all their tools was high. Since they primarily worked from their desktop, we built a web app that allowed them to quickly switch between profiles, while notifying them of urgent messages.</p>
+      <figure class="card tint" style="--h: 420px; --hm: 220px" aria-label="Double assistant dashboard">
+        <div class="window centered-window">
+          <picture>
+          <source type="image/avif" srcset="/assets/media/double-dashboard-262.avif 262w, /assets/media/double-dashboard-524.avif 524w, /assets/media/double-dashboard-592.avif 592w, /assets/media/double-dashboard-1184.avif 1184w" sizes="(max-width: 809px) 262px, 592px">
+          <source type="image/webp" srcset="/assets/media/double-dashboard-262.webp 262w, /assets/media/double-dashboard-524.webp 524w, /assets/media/double-dashboard-592.webp 592w, /assets/media/double-dashboard-1184.webp 1184w" sizes="(max-width: 809px) 262px, 592px">
+          <img src="/assets/media/double-dashboard-524.png" srcset="/assets/media/double-dashboard-262.png 262w, /assets/media/double-dashboard-524.png 524w, /assets/media/double-dashboard-592.png 592w, /assets/media/double-dashboard-1184.png 1184w" sizes="(max-width: 809px) 262px, 592px" width="1184" height="719" alt="The Double assistant dashboard with a client list, their tasks, and a chat with the executive." loading="lazy" decoding="async">
+        </picture>
+        </div>
+      </figure>
+      <h2>What we learned</h2>
+      <p>Once we had resolved our biggest feature gaps, 50% of executives and 95% of assistants used the apps regularly. While the apps were loved by those who used it, it wasn't enough.</p>
+      <p>In our interviews with assistants, we understood that some of them were struggling with the expertise required by some tasks. They needed more guidance, and more coaching.</p>
+      <p>As we scaled the company to onboard hundreds of clients, key operational challenges also emerged: vetting, transitioning assistants, and matching clients were highly time consuming.</p>
+      <h2>Focusing on operations</h2>
+      <p>With these learnings, in 2021 we decided to re-focus our product energy on supporting operations. To scale the process of vetting, matching, onboarding, and coaching assistants, we invested massively in our assistant dashboard.</p>
+      <p>In our interviews with assistants and our Operations team, assistants told us they wanted more control on the number and profiles of executives they worked with. As a result, we added a matching catalog to their dashboard, to let them see new anonymized profiles of new executives joining the platform.</p>
+      <figure class="card tint" style="--h: 420px; --hm: 220px" aria-label="Matching catalog">
+        <div class="window centered-window">
+          <picture>
+          <source type="image/avif" srcset="/assets/media/double-matching-262.avif 262w, /assets/media/double-matching-524.avif 524w, /assets/media/double-matching-592.avif 592w, /assets/media/double-matching-1184.avif 1184w" sizes="(max-width: 809px) 262px, 592px">
+          <source type="image/webp" srcset="/assets/media/double-matching-262.webp 262w, /assets/media/double-matching-524.webp 524w, /assets/media/double-matching-592.webp 592w, /assets/media/double-matching-1184.webp 1184w" sizes="(max-width: 809px) 262px, 592px">
+          <img src="/assets/media/double-matching-524.png" srcset="/assets/media/double-matching-262.png 262w, /assets/media/double-matching-524.png 524w, /assets/media/double-matching-592.png 592w, /assets/media/double-matching-1184.png 1184w" sizes="(max-width: 809px) 262px, 592px" width="1184" height="719" alt="The matching catalog in the assistant dashboard, listing anonymized executive profiles with their needs and availability." loading="lazy" decoding="async">
+        </picture>
+        </div>
+      </figure>
+      <p>Another big challenge was transitions: when an assistant stopped working with a client, or when they took take time away, ensuring a smooth continuity of service for the executive was both a selling point, and a highly manual process. To solve this, we partially automated our transition process, and improved our executives profile in the assistant dashboard.</p>
+      <figure class="card tint" style="--h: 420px; --hm: 220px" aria-label="Executive profile in the assistant dashboard">
+        <div class="window centered-window">
+          <video muted loop playsinline preload="none" poster="/assets/media/double-transitions-poster.webp" aria-label="Browsing an executive profile in the assistant dashboard during a transition between assistants." data-autoplay>
+          <source src="/assets/media/double-transitions.mp4" type="video/mp4">
+        </video>
+        </div>
+      </figure>
+      <h2>Final thoughts</h2>
+      <p>After this product pivot, it became clear to me that the path forward was to become an operations company with support from product. ChatGPT also opened new opportunities to save assistants time, and that is what the team focused on after my departure.</p>
+      <p>We started the company under the assumption that a general purpose AI agent able to work on a wide variety of administrative tasks wouldn't be a reality for some time. The last two years have definitely challenged this assumption.</p>
+    </article>
+  </main>
+
+  <nav class="dock" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/height/">Height</a>
+    <a href="/double/" aria-current="page">Double</a>
+    <a href="/microsoft/">Microsoft</a>
+  </nav>
+</body>
+</html>

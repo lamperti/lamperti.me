@@ -1,0 +1,6 @@
+# Framer archive: large, and contains Framer's own runtime code. Kept locally, not published.
+_archive/
+tools/node_modules/
+tools/media-manifest.json
+.claude/
+.DS_Store

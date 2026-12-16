@@ -1,0 +1,10 @@
+{
+  "name": "lamperti-me-tools",
+  "private": true,
+  "type": "module",
+  "description": "One-off media optimization and visual comparison scripts. Not needed to deploy.",
+  "devDependencies": {
+    "sharp": "^0.34.0",
+    "playwright": "^1.66.0"
+  }
+}
