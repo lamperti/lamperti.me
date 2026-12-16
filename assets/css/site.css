@@ -161,6 +161,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .contact .pill { background: none; }
 .contact .sep { width: 0.5px; height: 12px; margin: 0 4px; background: rgba(0, 0, 0, 0.16); }
+/* On phones the contact pill moves under the tagline, so the tagline keeps its two lines. */
+@media (max-width: 809px) {
+  .intro:has(.contact) { flex-direction: column; gap: 16px; }
+}
 .pill.is-copied { color: var(--secondary); }
 
 /* ---------- Case study prose ---------- */
