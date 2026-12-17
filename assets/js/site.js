@@ -4,6 +4,9 @@
 (() => {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // iOS Safari applies :active (the press state) only when a touch listener exists.
+  document.addEventListener('touchstart', () => {}, { passive: true });
+
   // Email pill: copy the address and show "Copied" for one second.
   document.querySelectorAll('[data-copy]').forEach((el) => {
     const label = el.textContent;

@@ -181,6 +181,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   font-family: var(--font-medium); font-weight: var(--medium);
 }
 .pill:hover { color: var(--text); }
+.pill { transition: transform 0.45s var(--spring); }
 /* On phones Email's text sits on the name's baseline (16px name in 20px, 14px text after 4px padding). */
 @media (max-width: 809px) {
   .intro > .pill { margin-top: -4px; }
@@ -292,7 +293,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   padding: 14px 16px;
   border-radius: 40px;
   background-color: rgba(0, 0, 0, 0);
-  transition: background-color 0.6s var(--spring);
+  transition: background-color 0.6s var(--spring), transform 0.45s var(--spring);
 }
 a.row:hover { background-color: var(--fill-hover); }
 
@@ -407,7 +408,7 @@ a.row.is-armed .confirm { opacity: 1; transform: none; pointer-events: auto; }
   font-family: var(--font-medium); font-weight: var(--medium);
   color: var(--secondary);
   white-space: nowrap;
-  transition: color 0.45s var(--spring);
+  transition: color 0.45s var(--spring), transform 0.45s var(--spring);
 }
 .dock a:hover,
 .dock a[aria-current="page"] { color: var(--text); }
@@ -815,7 +816,12 @@ html.has-preview { overflow: hidden; }
 @keyframes vt-fade-out { to { opacity: 0; } }
 
 /* ---------- Motion preferences ---------- */
+/* Press: links sink a little while held (quick in), then spring back on release. */
+a.row:active { transform: scale(0.98); transition: background-color 0.6s var(--spring), transform 0.1s ease-out; }
+.pill:active { transform: scale(0.96); transition: transform 0.1s ease-out; }
+.dock a:active { transform: scale(0.96); transition: color 0.45s var(--spring), transform 0.1s ease-out; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; }
-  .card[data-preview]:hover, .hero:hover .screen { transform: none; }
+  .card[data-preview]:hover, .hero:hover .screen, a.row:active, .pill:active, .dock a:active { transform: none; }
 }
