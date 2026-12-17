@@ -40,7 +40,7 @@
   --shadow-window: var(--contact), 0 10px 24px -10px light-dark(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.6));
   --shadow-window-lifted: var(--contact), 0 22px 40px -14px light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.7));
   /* the hairline draws the edge, so the light contact stays faint; on dark the shadow does the lifting */
-  --shadow-float: 0 0.5px 1px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.6)), 0 12px 32px -8px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.7));
+  --shadow-float: 0 0.5px 1px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.3)), 0 12px 32px -8px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.36));
   --shadow-dark: 0 0.5px 1px rgba(0, 0, 0, 0.6), 0 1px 3px -1px rgba(0, 0, 0, 0.4), 0 14px 32px -10px rgba(0, 0, 0, 0.55);
 
   /* Framer spring (bounce 0.2) sampled as a CSS easing. Durations: 0.3s → 0.45s, 0.4s → 0.6s, 1.5s → 2.2s. */
@@ -64,7 +64,7 @@
   .theme-dark {
     --bg: #161616; --text: #ededed; --secondary: #a0a0a0; --surface: #242424;
     --fill-selected: rgba(255, 255, 255, 0.08);
-    --shadow-float: 0 0.5px 1px rgba(0, 0, 0, 0.6), 0 12px 32px -8px rgba(0, 0, 0, 0.7);
+    --shadow-float: 0 0.5px 1px rgba(0, 0, 0, 0.3), 0 12px 32px -8px rgba(0, 0, 0, 0.36);
   }
   .theme-dark { --hairline-dock: rgba(255, 255, 255, 0.16); }
 }
@@ -194,7 +194,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .contact .sep { width: 0.5px; height: 12px; margin: 0 4px; background: var(--sep); }
 /* On phones the two links become two pills stacked in the right column, so the tagline keeps its two lines. */
 @media (max-width: 809px) {
-  .contact { flex-direction: column; align-items: flex-end; gap: 6px; background: none; }
+  /* -4px: Email's text sits on the name's baseline (16px name in 20px, 14px text after 4px padding). */
+  .contact { flex-direction: column; align-items: flex-end; gap: 6px; margin-top: -4px; background: none; }
   .contact .pill { background: var(--fill); }
   .contact .sep { display: none; }
 }
@@ -257,7 +258,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   top: 80px;
   width: 740px;
   height: 340px;
-  border-radius: 8px;
+  border-radius: 10px; /* the screenshots have 10px corners baked in: a smaller clip shows the card through */
   overflow: hidden;
   box-shadow: var(--shadow-window);
   transition: transform 0.45s var(--spring), box-shadow 0.45s var(--spring);
@@ -422,6 +423,25 @@ a.row:hover { background-color: var(--fill-hover); }
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+/* Icon-only dock with a pointer (narrow desktop windows): the name shows above the icon on hover. */
+@media (max-width: 809px) and (hover: hover) {
+  .dock:has(a + a) a { position: relative; }
+  .dock:has(a + a) a:hover .label {
+    left: 50%;
+    bottom: calc(100% + 14px);
+    width: auto;
+    height: auto;
+    padding: 4px 10px;
+    overflow: visible;
+    clip-path: none;
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow: var(--shadow-float), 0 0 0 0.5px var(--hairline-dock);
+    color: var(--text);
+    transform: translateX(-50%);
+    pointer-events: none;
   }
 }
 
