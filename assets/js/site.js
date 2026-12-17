@@ -7,20 +7,27 @@
   // iOS Safari applies :active (the press state) only when a touch listener exists.
   document.addEventListener('touchstart', () => {}, { passive: true });
 
-  // Email pill: copy the address. "Email" rolls up and away, a check draws itself in front of
-  // "Copied", and the pill widens to fit; after a moment it all rolls back.
+  // Email pill: hovering rolls "Email" up and away to reveal the address; a click copies it,
+  // and a check draws itself in front of "Copied". The pill's width follows each label.
   document.querySelectorAll('[data-copy]').forEach((el) => {
     if (!navigator.clipboard) return; // the mailto: link does the job
     const label = el.textContent;
-    el.innerHTML = `<span class="pill-roll"><span class="pill-a">${label}</span><span class="pill-b" aria-hidden="true"><svg class="check" viewBox="0 0 12 12"><path d="M2.5 6.4 5 8.8 9.5 3.4"/></svg>Copied</span></span>`;
+    el.innerHTML = `<span class="pill-roll"><span class="pill-a">${label}</span><span class="pill-h" aria-hidden="true">${el.dataset.copy}</span><span class="pill-b" aria-hidden="true"><svg class="check" viewBox="0 0 12 12"><path d="M2.5 6.4 5 8.8 9.5 3.4"/></svg>Copied</span></span>`;
     const status = document.createElement('span');
     status.className = 'visually-hidden';
     status.setAttribute('role', 'status');
     el.after(status);
-    const [a, b] = el.querySelectorAll('.pill-a, .pill-b');
-    // The pill's width follows the visible label, so it can animate between the two.
-    const fit = () => { el.style.width = `${(el.classList.contains('is-copied') ? b : a).offsetWidth + 20}px`; };
+    const [a, h, b] = el.querySelectorAll('.pill-a, .pill-h, .pill-b');
+    const fit = () => {
+      const shown = el.classList.contains('is-copied') ? b : el.classList.contains('is-open') ? h : a;
+      el.style.width = `${shown.offsetWidth + 20}px`;
+    };
     document.fonts.ready.then(fit);
+    const reveal = (on) => { el.classList.toggle('is-open', on); fit(); };
+    el.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') reveal(true); });
+    el.addEventListener('pointerleave', () => reveal(false));
+    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) reveal(true); });
+    el.addEventListener('blur', () => reveal(false));
     let timer;
     el.addEventListener('click', async (event) => {
       event.preventDefault();

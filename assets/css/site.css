@@ -186,13 +186,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (max-width: 809px) {
   .intro > .pill { margin-top: -4px; }
 }
-/* Copy feedback (site.js): the two labels share one cell; "Email" rolls up and out, "Copied"
-   rolls in from below with its check drawn, while the pill's width follows. */
+/* Email pill states (site.js): the labels share one cell and roll vertically, "Email" at rest,
+   the address on hover, "Copied" with its check after a click; the pill's width follows. */
 .pill:has(.pill-roll) { overflow: hidden; transition: transform 0.45s var(--spring), width 0.45s var(--spring); }
 .pill-roll { display: grid; }
-.pill-a, .pill-b { grid-area: 1 / 1; justify-self: start; transition: transform 0.45s var(--spring), opacity 0.2s; }
-.pill-b { display: flex; align-items: center; gap: 4px; color: var(--text); opacity: 0; transform: translateY(100%); }
-.pill.is-copied .pill-a { opacity: 0; transform: translateY(-100%); }
+.pill-a, .pill-h, .pill-b { grid-area: 1 / 1; justify-self: start; white-space: nowrap; transition: transform 0.45s var(--spring), opacity 0.2s; }
+.pill-h, .pill-b { opacity: 0; transform: translateY(100%); }
+.pill-h { color: var(--text); }
+.pill-b { display: flex; align-items: center; gap: 4px; color: var(--text); }
+.pill.is-open .pill-a { opacity: 0; transform: translateY(-100%); }
+.pill.is-open .pill-h { opacity: 1; transform: none; }
+.pill.is-copied .pill-a,
+.pill.is-copied .pill-h { opacity: 0; transform: translateY(-100%); }
 .pill.is-copied .pill-b { opacity: 1; transform: none; }
 .pill .check { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .pill .check path { stroke-dasharray: 12; stroke-dashoffset: 12; transition: stroke-dashoffset 0.3s ease-out; }
