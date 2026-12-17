@@ -160,7 +160,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 
 .intro .tagline {
-  margin-top: 8px;
+  margin-top: 0; /* name and tagline read as one block on the 20px rhythm */
   font-size: 14px;
   line-height: 20px;
   color: var(--muted);
