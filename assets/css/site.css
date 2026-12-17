@@ -21,7 +21,6 @@
   --hairline-card: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.06));
   --hairline-screen: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
   --hairline-dock: light-dark(rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.16));
-  --sep: light-dark(rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.16));
   --swatch-edge: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
   --scrim: light-dark(rgba(240, 240, 240, 0.75), rgba(22, 22, 22, 0.8));
   --hero: linear-gradient(135deg, light-dark(#f5f5f5, #1f1f1f), light-dark(#f0f0f0, #1b1b1b));
@@ -55,7 +54,7 @@
     --bg: #fdfdfd; --text: #242424; --secondary: #767676; --muted: #8f8f8f; --line: rgba(0, 0, 0, 0.06);
     --card: #f9f9f9; --card-tint: #f0f0f0; --surface: #fdfdfd;
     --fill: rgba(0, 0, 0, 0.03); --fill-hover: rgba(0, 0, 0, 0.02); --fill-selected: rgba(0, 0, 0, 0.05); --edge: rgba(0, 0, 0, 0.12);
-    --hairline-card: rgba(0, 0, 0, 0.06); --hairline-screen: rgba(0, 0, 0, 0.1); --hairline-dock: rgba(0, 0, 0, 0.14); --sep: rgba(0, 0, 0, 0.16); --swatch-edge: rgba(0, 0, 0, 0.06); --scrim: rgba(240, 240, 240, 0.75); --hero: linear-gradient(135deg, #f5f5f5, #f0f0f0); --hero-dark: linear-gradient(135deg, #525252, #4d4d4d);
+    --hairline-card: rgba(0, 0, 0, 0.06); --hairline-screen: rgba(0, 0, 0, 0.1); --hairline-dock: rgba(0, 0, 0, 0.14); --swatch-edge: rgba(0, 0, 0, 0.06); --scrim: rgba(240, 240, 240, 0.75); --hero: linear-gradient(135deg, #f5f5f5, #f0f0f0); --hero-dark: linear-gradient(135deg, #525252, #4d4d4d);
     --contact: 0 0.5px 1px rgba(0, 0, 0, 0.08), 0 1px 2px -0.5px rgba(0, 0, 0, 0.06);
     --shadow-window: var(--contact), 0 10px 24px -10px rgba(0, 0, 0, 0.16);
     --shadow-window-lifted: var(--contact), 0 22px 40px -14px rgba(0, 0, 0, 0.2);
@@ -182,22 +181,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   font-family: var(--font-medium); font-weight: var(--medium);
 }
 .pill:hover { color: var(--text); }
-/* Email and LinkedIn share one pill, split by a hairline. */
-.contact {
-  flex: none;
-  display: flex;
-  align-items: center;
-  border-radius: 24px;
-  background: var(--fill);
-}
-.contact .pill { background: none; }
-.contact .sep { width: 0.5px; height: 12px; margin: 0 4px; background: var(--sep); }
-/* On phones the two links become two pills stacked in the right column, so the tagline keeps its two lines. */
+/* On phones Email's text sits on the name's baseline (16px name in 20px, 14px text after 4px padding). */
 @media (max-width: 809px) {
-  /* -4px: Email's text sits on the name's baseline (16px name in 20px, 14px text after 4px padding). */
-  .contact { flex-direction: column; align-items: flex-end; gap: 6px; margin-top: -4px; background: none; }
-  .contact .pill { background: var(--fill); }
-  .contact .sep { display: none; }
+  .intro > .pill { margin-top: -4px; }
 }
 .pill.is-copied { color: var(--secondary); }
 
