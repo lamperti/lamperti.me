@@ -128,6 +128,64 @@
     });
   }
 
+  // Reading ring, on case studies: the Back to home outline fills with the study's color as
+  // the page scrolls. The path starts at the top center and runs clockwise around the pill.
+  const dock = document.querySelector('.accented .dock');
+  if (dock) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const ring = document.createElementNS(ns, 'svg');
+    ring.classList.add('ring');
+    ring.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('pathLength', '1');
+    ring.append(path);
+    dock.append(ring);
+    const shape = () => {
+      const w = dock.offsetWidth; const h = dock.offsetHeight; const s = 0.75; const r = h / 2 - s;
+      ring.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      path.setAttribute('d', `M ${w / 2} ${s} H ${w - h / 2} A ${r} ${r} 0 0 1 ${w - h / 2} ${h - s} H ${h / 2} A ${r} ${r} 0 0 1 ${h / 2} ${s} Z`);
+    };
+    let queued = false;
+    const progress = () => {
+      queued = false;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      ring.style.setProperty('--p', max > 0 ? Math.min(1, Math.max(0, scrollY / max)).toFixed(4) : 1);
+    };
+    shape(); progress();
+    document.fonts.ready.then(shape);
+    addEventListener('resize', () => { shape(); progress(); });
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(progress); } }, { passive: true });
+  }
+
+  // Back on a page with rows, the row of the page just left glows for a moment.
+  addEventListener('pagehide', () => sessionStorage.setItem('from', location.pathname));
+  addEventListener('pageshow', () => {
+    const from = sessionStorage.getItem('from');
+    sessionStorage.removeItem('from');
+    const row = from && from !== location.pathname && document.querySelector(`a.row[href="${from}"]`);
+    if (!row) return;
+    row.classList.add('is-return');
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => row.classList.remove('is-return'), 500)));
+  });
+
+  // Home: hovering a row tints the page with a breath of its color.
+  const tintRows = document.querySelectorAll('.rows a.row');
+  if (tintRows.length && matchMedia('(hover: hover)').matches) {
+    const root = document.documentElement;
+    tintRows.forEach((row) => {
+      const color = row.querySelector('.swatch')?.style.getPropertyValue('--swatch');
+      if (!color) return;
+      row.addEventListener('pointerenter', () => { root.style.setProperty('--tint', color); root.classList.add('is-tinted'); });
+      row.addEventListener('pointerleave', () => root.classList.remove('is-tinted'));
+    });
+  }
+
+  // G shows a grid overlay: the column and an 8px rhythm.
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'g' || event.metaKey || event.ctrlKey || event.altKey || event.target.closest('input, textarea, select, [contenteditable]')) return;
+    document.documentElement.classList.toggle('show-grid');
+  });
+
   // Home screenshot: a click switches it between light and dark mode.
   const hero = document.querySelector('.hero');
   if (hero) {
@@ -143,6 +201,18 @@
     const warm = () => hero.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
     hero.addEventListener('pointerenter', warm, { once: true });
     hero.addEventListener('focus', warm, { once: true });
+    // The screenshot leans toward the pointer, up to 2 degrees each way.
+    const screen = hero.querySelector('.screen');
+    if (matchMedia('(hover: hover)').matches && !reduceMotion) {
+      hero.addEventListener('pointermove', (event) => {
+        const box = hero.getBoundingClientRect();
+        const x = (event.clientX - box.left) / box.width - 0.5;
+        const y = (event.clientY - box.top) / box.height - 0.5;
+        screen.style.setProperty('--ry', `${(x * 4).toFixed(2)}deg`);
+        screen.style.setProperty('--rx', `${(-y * 4).toFixed(2)}deg`);
+      });
+      hero.addEventListener('pointerleave', () => { screen.style.removeProperty('--rx'); screen.style.removeProperty('--ry'); });
+    }
     hero.addEventListener('click', () => {
       hero.setAttribute('aria-pressed', String(hero.getAttribute('aria-pressed') !== 'true'));
       label();

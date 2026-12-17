@@ -75,6 +75,7 @@ html {
   /* Set on html too, not only body: Safari iOS paints unrendered areas (toolbar resize, fast
      scroll, the blur band under the dock) with the root color, which was white on dark pages. */
   background: var(--bg);
+  transition: background-color 0.6s ease-out;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -83,6 +84,7 @@ body {
   margin: 0;
   -webkit-tap-highlight-color: transparent;
   background: var(--bg);
+  transition: background-color 0.6s ease-out;
   color: var(--text);
   font-family: var(--font);
   font-size: 16px;
@@ -267,6 +269,37 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .prose li + li { margin-top: 8px; }
 
+
+/* Home: hovering a row lets the page take on a breath of its color (site.js sets --tint). */
+html.is-tinted,
+html.is-tinted body { background-color: color-mix(in srgb, var(--tint) 5%, var(--bg)); }
+
+/* Case studies: a soft wash of the study's color at the top of the page. */
+body.accented {
+  background:
+    radial-gradient(ellipse 80% 360px at 50% 0, color-mix(in srgb, var(--accent) 12%, transparent), transparent)
+    no-repeat,
+    var(--bg);
+}
+
+/* G toggles a grid overlay: the column edges and an 8px rhythm, in the page's color. */
+html.show-grid body::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 100;
+  width: var(--column);
+  transform: translateX(-50%);
+  border-inline: 1px solid color-mix(in srgb, var(--accent, #1a98ff) 45%, transparent);
+  background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--accent, #1a98ff) 12%, transparent) 0 1px, transparent 1px 8px);
+  pointer-events: none;
+}
+@media (max-width: 809px) {
+  html.show-grid body::after { left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
+}
+
 /* ---------- Home: hero ---------- */
 /* A button: hovering slides the screenshot, clicking switches it between light and dark mode. */
 .hero {
@@ -304,7 +337,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (hover: hover) {
   .hero .screen { will-change: transform; }
   .hero .screen::before { will-change: opacity; } /* layers kept: no repaint when the hover starts or ends */
-  .hero:hover .screen { transform: translate(-16px, -16px); }
+  .hero { perspective: 1600px; }
+  /* --rx and --ry: the screenshot leans up to 2 degrees toward the pointer (site.js). */
+  .hero:hover .screen { transform: translate(-16px, -16px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
   .hero:hover .screen::before { opacity: 1; }
 }
 .hero picture { position: absolute; inset: 0; border-radius: inherit; }
@@ -359,6 +394,15 @@ a.row:hover { background-color: var(--fill-hover); }
   background: var(--swatch);
   box-shadow: inset 0 0 0 1px var(--swatch-edge);
 }
+.row .swatch { transition: transform 0.45s var(--spring); }
+/* Hover: the dot lights up, a little larger. */
+@media (hover: hover) {
+  a.row:hover .swatch { transform: scale(1.25); }
+}
+a.row.is-armed .swatch { transform: scale(1.25); }
+/* Back on the home page, the row of the study just left glows for a moment (site.js). */
+a.row.is-return { background-color: var(--fill-selected); transition-duration: 0s; }
+
 /* Dark mode: a thin edge in the swatch's own color, lightened, so the dots keep their painted look. */
 @supports (color: light-dark(#000, #fff)) {
   @media (prefers-color-scheme: dark) {
@@ -446,6 +490,17 @@ a.row.is-armed .go .external { color: var(--secondary); }
 }
 .dock a:hover { color: var(--text); }
 .dock .ic { width: 18px; height: 18px; flex: none; }
+
+/* Reading ring (site.js): the button's outline fills with the study's color as you read. */
+.dock .ring { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.dock .ring path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: calc(1 - var(--p, 0));
+}
 
 /* On phones: 16px above a browser toolbar; where the page reaches the screen edge (browsers
    that hide their toolbar), 21pt above it like an iOS tab bar, clear of the home indicator.
@@ -818,4 +873,22 @@ a.row:active { transform: scale(0.98); transition: background-color 0.6s var(--s
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; }
   .card[data-preview]:hover, .hero:hover .screen, a.row:active, .pill:active, .dock a:active { transform: none; }
+}
+
+/* ---------- Print ---------- */
+/* A case study prints as a clean document: light, no floating controls, images kept whole. */
+@media print {
+  @page { margin: 16mm 18mm; }
+  :root, .theme-dark { color-scheme: light; }
+  html, body, body.accented { background: #fff; }
+  .dock, .fade, .title-home, .pv-toggles, .pv-pills, .next, .contact, .intro > .pill { display: none !important; }
+  .page { padding: 0; }
+  .page > * { width: auto; margin-left: 0; margin-right: 0; }
+  .rows { margin-left: 0; margin-right: 0; }
+  .row { padding-left: 0; padding-right: 0; }
+  .card, .hero, picture, video, .rows li { break-inside: avoid; }
+  .prose h2 { break-after: avoid; }
+  .card, .hero .screen, .window { box-shadow: none; }
+  .fade-images main img:not(.is-loaded) { opacity: 1; }
+  .row .go { display: none; }
 }
