@@ -1,5 +1,5 @@
 // lamperti.me: the only script. Copies the email address, asks before leaving the
-// site on touch screens, plays videos while they are on screen, activates the CarOS prototypes when half visible,
+// site, plays videos while they are on screen, activates the CarOS prototypes when half visible,
 // switches the home screenshot to dark mode, and opens full-screen previews.
 (() => {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -7,22 +7,34 @@
   // iOS Safari applies :active (the press state) only when a touch listener exists.
   document.addEventListener('touchstart', () => {}, { passive: true });
 
-  // Email pill: copy the address and show "Copied" for one second.
+  // Email pill: copy the address. "Email" rolls up and away, a check draws itself in front of
+  // "Copied", and the pill widens to fit; after a moment it all rolls back.
   document.querySelectorAll('[data-copy]').forEach((el) => {
+    if (!navigator.clipboard) return; // the mailto: link does the job
     const label = el.textContent;
+    el.innerHTML = `<span class="pill-roll"><span class="pill-a">${label}</span><span class="pill-b" aria-hidden="true"><svg class="check" viewBox="0 0 12 12"><path d="M2.5 6.4 5 8.8 9.5 3.4"/></svg>Copied</span></span>`;
+    const status = document.createElement('span');
+    status.className = 'visually-hidden';
+    status.setAttribute('role', 'status');
+    el.after(status);
+    const [a, b] = el.querySelectorAll('.pill-a, .pill-b');
+    // The pill's width follows the visible label, so it can animate between the two.
+    const fit = () => { el.style.width = `${(el.classList.contains('is-copied') ? b : a).offsetWidth + 20}px`; };
+    document.fonts.ready.then(fit);
     let timer;
     el.addEventListener('click', async (event) => {
-      if (!navigator.clipboard) return; // falls back to the mailto: link
       event.preventDefault();
       try {
         await navigator.clipboard.writeText(el.dataset.copy);
-        el.textContent = 'Copied';
         el.classList.add('is-copied');
+        fit();
+        status.textContent = 'Email address copied';
         clearTimeout(timer);
         timer = setTimeout(() => {
-          el.textContent = label;
           el.classList.remove('is-copied');
-        }, 1000);
+          fit();
+          status.textContent = '';
+        }, 1600);
       } catch {
         location.href = el.href;
       }
@@ -66,27 +78,24 @@
   }
   if (reduceMotion) protos.forEach((p) => { const v = p.querySelector('video'); if (v) v.controls = true; });
 
-  // External rows on touch screens: the first tap shows "Open <site>" above the row,
-  // a second tap opens it. Tapping anywhere else puts the row back.
-  const touch = matchMedia('(hover: none)');
-  const outbound = document.querySelectorAll('a.row[target="_blank"]');
+  // External rows: the first click or tap arms the row (its arrow grows into "Open <site>"),
+  // the second opens the site. Elsewhere, Escape or leaving the row puts it back. Keyboard and
+  // modified clicks (new tab, new window) open straight away: they are already deliberate.
   const disarm = () => document.querySelectorAll('.row.is-armed').forEach((a) => a.classList.remove('is-armed'));
+  const outbound = document.querySelectorAll('a.row[target="_blank"]');
   outbound.forEach((a) => {
-    const bubble = document.createElement('span');
-    bubble.className = 'confirm';
-    bubble.setAttribute('aria-hidden', 'true');
-    bubble.textContent = `Open ${new URL(a.href).hostname.replace(/^www\./, '')}`;
-    bubble.append(a.querySelector('.external').cloneNode(true));
-    a.append(bubble);
     a.addEventListener('click', (event) => {
-      if (!touch.matches || a.classList.contains('is-armed')) return;
+      const deliberate = event.detail === 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+      if (deliberate || a.classList.contains('is-armed')) { disarm(); return; }
       event.preventDefault();
       disarm();
       a.classList.add('is-armed');
     });
+    a.addEventListener('mouseleave', () => a.classList.remove('is-armed'));
   });
   if (outbound.length) {
     document.addEventListener('click', (event) => { if (!event.target.closest('.row.is-armed')) disarm(); });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') disarm(); });
     addEventListener('pageshow', disarm); // coming back from the other tab or the app
   }
 
@@ -101,6 +110,10 @@
     };
     label();
     pageDark.addEventListener('change', label);
+    // Decode the hidden screenshot ahead of the click, so the switch is instant.
+    const warm = () => hero.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
+    hero.addEventListener('pointerenter', warm, { once: true });
+    hero.addEventListener('focus', warm, { once: true });
     hero.addEventListener('click', () => {
       hero.setAttribute('aria-pressed', String(hero.getAttribute('aria-pressed') !== 'true'));
       label();
@@ -133,6 +146,22 @@
   const previewMain = () => frame.querySelector('.pv-window, .pv-fixed, .pv-phones');
   let current = null;
 
+  // Hovering or focusing a card builds its preview ahead of the click: the images start loading
+  // and decoding, and the click shows nodes that are ready instead of a fresh, empty clone.
+  const prepared = new Map();
+  const prepare = (card) => {
+    if (!desktop.matches || prepared.has(card)) return;
+    // importNode, not cloneNode: a template's content is inert, its images would not load.
+    const content = document.importNode(document.getElementById(card.dataset.preview).content, true);
+    content.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; img.decode().catch(() => {}); });
+    prepared.set(card, content);
+  };
+  const take = (card) => {
+    const content = prepared.get(card) || document.importNode(document.getElementById(card.dataset.preview).content, true);
+    prepared.delete(card);
+    return content;
+  };
+
   const open = (card) => {
     if (!desktop.matches || dialog.open) return;
     current = card;
@@ -141,7 +170,7 @@
     from.style.viewTransitionName = 'preview';
     morph(() => {
       from.style.viewTransitionName = '';
-      frame.replaceChildren(document.getElementById(card.dataset.preview).content.cloneNode(true));
+      frame.replaceChildren(take(card));
       document.documentElement.classList.add('has-preview');
       dialog.showModal();
       to = visual(previewMain());
@@ -194,6 +223,8 @@
   setInteractive();
   desktop.addEventListener('change', () => { setInteractive(); if (!desktop.matches && dialog.open) dialog.close(); });
   cards.forEach((card) => {
+    card.addEventListener('pointerenter', () => prepare(card));
+    card.addEventListener('focus', () => prepare(card));
     card.addEventListener('click', () => open(card));
     card.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(card); }
