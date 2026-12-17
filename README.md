@@ -52,9 +52,9 @@ Requires Node 20+ and ffmpeg. Images are resized and converted; videos are copie
 - Hover on media cards that open a preview: scale 1.01, spring (bounce 0.2, 0.4s), zoom-in cursor.
 - Previews: open and close instantly, light gray backdrop (rgb 240 at 75%) with a 32px blur, a click anywhere closes. Windows are at most 1120px wide and 80% of the viewport tall. The Height app preview has 2.0/1.0 and Inbox/Spreadsheet toggles.
 - Home screenshot: slides 16px up and left on hover (spring, bounce 0.2, 0.3s); a click switches it to dark mode.
-- Hover on dock items and experience rows: color or background, spring (bounce 0.2, 0.3s and 0.4s).
+- Hover on the Back to home button and experience rows: color or background, spring (bounce 0.2, 0.3s and 0.4s).
 - Email pill: copies the address and shows "Copied" for 1s (falls back to `mailto:` without JS).
 - CarOS prototypes: fade in and play when 50% visible, fade out and pause when not (spring, bounce 0.2, 1.5s).
-- Dock: fixed, 32px from the bottom, with a progressive blur band behind it on the home page.
+- Back to home: a floating button on every case study and the 404, 32px from the bottom (phones: 16px above the browser toolbar, or 21pt above the screen edge, with a progressive blur band behind it). The home page has none: its list is the index.
 
 Springs are sampled into a CSS `linear()` easing (`--spring` in `site.css`).

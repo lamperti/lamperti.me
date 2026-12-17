@@ -381,7 +381,7 @@ a.row.is-armed .confirm { opacity: 1; transform: none; pointer-events: auto; }
   .page > .next { width: auto; margin-left: calc(var(--gutter) - 16px); margin-right: calc(var(--gutter) - 16px); }
 }
 
-/* ---------- Dock (floating navigation) ---------- */
+/* ---------- Dock: the floating "Back to home" button of every case study ---------- */
 .dock {
   position: fixed;
   left: 50%;
@@ -389,7 +389,6 @@ a.row.is-armed .confirm { opacity: 1; transform: none; pointer-events: auto; }
   z-index: 10;
   transform: translateX(-50%);
   display: flex;
-  gap: 2px;
   padding: 6px;
   border-radius: 80px;
   background: var(--surface);
@@ -410,62 +409,15 @@ a.row.is-armed .confirm { opacity: 1; transform: none; pointer-events: auto; }
   white-space: nowrap;
   transition: color 0.45s var(--spring), transform 0.45s var(--spring);
 }
-.dock a:hover,
-.dock a[aria-current="page"] { color: var(--text); }
-.dock a[aria-current="page"] { background: var(--fill-selected); }
-
-/* Dock icons: monochrome at rest (they follow the text color), brand color on hover and on the current page. */
+.dock a:hover { color: var(--text); }
 .dock .ic { width: 18px; height: 18px; flex: none; }
-.dock .glyph { display: grid; place-items: center; }
-.dock .glyph > * { grid-area: 1 / 1; width: var(--size); height: var(--size); transition: opacity 0.25s; }
-.dock .height { --size: 17px; --mask: url(/assets/media/dock-height-mask.png); }
-.dock .double { --size: 16px; --mask: url(/assets/media/dock-double-mask.png); }
-.dock .mono,
-.dock .double .color {
-  background: currentColor;
-  -webkit-mask: var(--mask) center / contain no-repeat;
-  mask: var(--mask) center / contain no-repeat;
-}
-.dock .double .color { background: #6a4bff; }
-.dock .color { opacity: 0; object-fit: contain; }
-.dock a:is(:hover, [aria-current="page"]) .color { opacity: 1; }
-.dock a:is(:hover, [aria-current="page"]) .mono { opacity: 0; }
 
-/* Outlook, drawn in SVG: gradients of the text color at rest, Outlook blues on hover. */
-.ol stop { stop-color: currentColor; transition: stop-color 0.25s, stop-opacity 0.25s; }
-.ol .f1 { stop-opacity: 1; }
-.ol .f2 { stop-opacity: 0.7; }
-.ol .b1 { stop-opacity: 0.5; }
-.ol .b2 { stop-opacity: 0.25; }
-.ol .flap { stroke: var(--surface); }
-.dock a:is(:hover, [aria-current="page"]) .ol stop { stop-opacity: 1; }
-.dock a:is(:hover, [aria-current="page"]) .ol .f1 { stop-color: #1490df; }
-.dock a:is(:hover, [aria-current="page"]) .ol .f2 { stop-color: #0352a3; }
-.dock a:is(:hover, [aria-current="page"]) .ol .b1 { stop-color: #8cd4f8; }
-.dock a:is(:hover, [aria-current="page"]) .ol .b2 { stop-color: #2f9de6; }
-
-/* On phones the dock sits lower and tighter: 44px tall like on desktop, names kept at 13px with 16px icons. */
+/* On phones: 16px above a browser toolbar; where the page reaches the screen edge (browsers
+   that hide their toolbar), 21pt above it like an iOS tab bar, clear of the home indicator.
+   Needs viewport-fit=cover, which only reports the insets. */
 @media (max-width: 809px) {
-  /* 16px above a browser toolbar; where the page reaches the screen edge (browsers that hide
-     their toolbar), the dock sits where an iOS tab bar does, 21pt above the edge, clear of the
-     home indicator. Needs viewport-fit=cover, which only reports the insets. */
   .dock { bottom: max(16px, calc(env(safe-area-inset-bottom) - 13px)); width: max-content; }
-  .dock:has(a + a) { padding: 4px; gap: 0; }
-  .dock:has(a + a) a { height: 36px; padding: 0 10px 0 8px; gap: 5px; font-size: 13px; }
-  .dock:has(a + a) .ic { width: 16px; height: 16px; }
-  .dock:has(a + a) .height { --size: 15px; }
-  .dock:has(a + a) .double { --size: 14px; }
 }
-/* Narrow phones (iPhone SE, mini): tighter item padding so the four names still fit. */
-@media (max-width: 389px) {
-  .dock:has(a + a) a { padding: 0 8px 0 7px; gap: 4px; }
-}
-/* 320px phones: icons only, the names stay for screen readers. */
-@media (max-width: 349px) {
-  .dock:has(a + a) a { width: 36px; padding: 0; justify-content: center; }
-  .dock:has(a + a) .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-
 
 /* Progressive blur band under the dock, case studies on phones only (where the dock sits over
    the reading text): 8 stacked backdrop blurs, each masked to a slice. */
