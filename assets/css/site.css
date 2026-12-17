@@ -440,6 +440,12 @@ a.row:hover { background-color: var(--fill-hover); }
   z-index: 9;
   pointer-events: none;
 }
+/* Case studies have the band on phones only, where the dock sits over the reading text. */
+.fade.phone-only { display: none; }
+@media (max-width: 809px) {
+  .fade.phone-only { display: block; }
+  .fade { height: 92px; } /* the dock is 16px lower on phones */
+}
 .fade > * { position: absolute; inset: 0; }
 .fade .contrast { background: linear-gradient(rgba(0, 0, 0, 0), var(--text)); opacity: 0.02; }
 .fade .soften { background: linear-gradient(transparent, var(--bg)); opacity: 0.5; }
