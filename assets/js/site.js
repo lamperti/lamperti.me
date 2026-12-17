@@ -4,6 +4,16 @@
 (() => {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Images fade in once decoded instead of painting in bands. Those already there when the
+  // script runs show at once; the class on <html> keeps pages without JS untouched.
+  document.documentElement.classList.add('fade-images');
+  document.querySelectorAll('main img').forEach((img) => {
+    const show = () => img.classList.add('is-loaded');
+    if (img.complete) { show(); return; }
+    img.addEventListener('load', () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(show), { once: true });
+    img.addEventListener('error', show, { once: true });
+  });
+
   // iOS Safari applies :active (the press state) only when a touch listener exists.
   document.addEventListener('touchstart', () => {}, { passive: true });
 
@@ -104,6 +114,18 @@
     document.addEventListener('click', (event) => { if (!event.target.closest('.row.is-armed')) disarm(); });
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape') disarm(); });
     addEventListener('pageshow', disarm); // coming back from the other tab or the app
+  }
+
+  // Keyboard, on case studies: left and right arrows go to the previous and next case study,
+  // Escape goes home. Ignored with modifier keys, in fields, and while a preview is open.
+  if (document.querySelector('.title-home, .next')) {
+    document.addEventListener('keydown', (event) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      if (event.target.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
+      const go = { ArrowLeft: 'a[rel="prev"]', ArrowRight: 'a[rel="next"]', Escape: '.title-home' }[event.key];
+      const link = go && document.querySelector(go);
+      if (link) location.href = link.href;
+    });
   }
 
   // Home screenshot: a click switches it between light and dark mode.

@@ -101,7 +101,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   clip-path: inset(50%); white-space: nowrap;
 }
 
-:focus-visible { outline: 2px solid #1a98ff; outline-offset: 2px; }
+/* Images fade in once decoded (site.js marks them), over the card color behind them. */
+.fade-images main img { transition: opacity 0.4s ease-out; }
+.fade-images main img:not(.is-loaded) { opacity: 0; }
+
+:focus-visible { outline: 2px solid var(--accent, #1a98ff); outline-offset: 2px; }
+/* Case studies carry their home dot's color (--accent on <body>): text selection takes a tint of it. */
+.accented ::selection { background: color-mix(in srgb, var(--accent) 26%, transparent); }
 
 /* Hairline borders drawn inside the box, on top of the content (as Framer does). */
 .hairline::after,
@@ -786,6 +792,11 @@ html.has-preview { overflow: hidden; }
 /* A card morphs into its preview and back. Browsers without support open it instantly. */
 /* No overshoot, and no additive cross-fade (the default plus-lighter blend washes light areas out):
    the incoming image fades in over the outgoing one, which stays opaque underneath. */
+/* Between pages: a home row's dot grows into the case study's app icon and its name becomes
+   the title; the rest of the page fades. Back home, the same path in reverse. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
 ::view-transition-group(*) { animation-duration: 0.42s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
 ::view-transition-old(*),
 ::view-transition-new(*) { mix-blend-mode: normal; }
