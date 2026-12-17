@@ -412,36 +412,23 @@ a.row:hover { background-color: var(--fill-hover); }
 .dock a:is(:hover, [aria-current="page"]) .ol .b1 { stop-color: #8cd4f8; }
 .dock a:is(:hover, [aria-current="page"]) .ol .b2 { stop-color: #2f9de6; }
 
-/* On phones the full dock shows icons only (names stay for screen readers); a single link keeps its name. */
+/* On phones the dock sits lower and tighter: 44px tall like on desktop, names kept at 13px with 16px icons. */
 @media (max-width: 809px) {
-  .dock:has(a + a) a { width: 44px; height: 44px; padding: 0; justify-content: center; }
-  .dock:has(a + a) .label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+  .dock { bottom: 16px; width: max-content; }
+  .dock:has(a + a) { padding: 4px; gap: 0; }
+  .dock:has(a + a) a { height: 36px; padding: 0 10px 0 8px; gap: 5px; font-size: 13px; }
+  .dock:has(a + a) .ic { width: 16px; height: 16px; }
+  .dock:has(a + a) .height { --size: 15px; }
+  .dock:has(a + a) .double { --size: 14px; }
 }
-/* Icon-only dock with a pointer (narrow desktop windows): the name shows above the icon on hover. */
-@media (max-width: 809px) and (hover: hover) {
-  .dock:has(a + a) a { position: relative; }
-  .dock:has(a + a) a:hover .label {
-    left: 50%;
-    bottom: calc(100% + 14px);
-    width: auto;
-    height: auto;
-    padding: 4px 10px;
-    overflow: visible;
-    clip-path: none;
-    border-radius: 24px;
-    background: var(--surface);
-    box-shadow: var(--shadow-float), 0 0 0 0.5px var(--hairline-dock);
-    color: var(--text);
-    transform: translateX(-50%);
-    pointer-events: none;
-  }
+/* Narrow phones (iPhone SE, mini): tighter item padding so the four names still fit. */
+@media (max-width: 389px) {
+  .dock:has(a + a) a { padding: 0 8px 0 7px; gap: 4px; }
+}
+/* 320px phones: icons only, the names stay for screen readers. */
+@media (max-width: 349px) {
+  .dock:has(a + a) a { width: 36px; padding: 0; justify-content: center; }
+  .dock:has(a + a) .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 
