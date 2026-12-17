@@ -1,5 +1,5 @@
-// lamperti.me: the only script. Copies the email address, plays videos while
-// they are on screen, activates the CarOS prototypes when half visible,
+// lamperti.me: the only script. Copies the email address, asks before leaving the
+// site on touch screens, plays videos while they are on screen, activates the CarOS prototypes when half visible,
 // switches the home screenshot to dark mode, and opens full-screen previews.
 (() => {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -62,6 +62,30 @@
     protos.forEach((p) => setActive(p, true));
   }
   if (reduceMotion) protos.forEach((p) => { const v = p.querySelector('video'); if (v) v.controls = true; });
+
+  // External rows on touch screens: the first tap shows "Open <site>" above the row,
+  // a second tap opens it. Tapping anywhere else puts the row back.
+  const touch = matchMedia('(hover: none)');
+  const outbound = document.querySelectorAll('a.row[target="_blank"]');
+  const disarm = () => document.querySelectorAll('.row.is-armed').forEach((a) => a.classList.remove('is-armed'));
+  outbound.forEach((a) => {
+    const bubble = document.createElement('span');
+    bubble.className = 'confirm';
+    bubble.setAttribute('aria-hidden', 'true');
+    bubble.textContent = `Open ${new URL(a.href).hostname.replace(/^www\./, '')}`;
+    bubble.append(a.querySelector('.external').cloneNode(true));
+    a.append(bubble);
+    a.addEventListener('click', (event) => {
+      if (!touch.matches || a.classList.contains('is-armed')) return;
+      event.preventDefault();
+      disarm();
+      a.classList.add('is-armed');
+    });
+  });
+  if (outbound.length) {
+    document.addEventListener('click', (event) => { if (!event.target.closest('.row.is-armed')) disarm(); });
+    addEventListener('pageshow', disarm); // coming back from the other tab or the app
+  }
 
   // Home screenshot: a click switches it between light and dark mode.
   const hero = document.querySelector('.hero');
