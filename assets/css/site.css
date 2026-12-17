@@ -356,6 +356,13 @@ a.row:hover { background-color: var(--fill-hover); }
 }
 .section-label + .rows { margin-top: 10px; }
 
+/* End of a case study: the next one, drawn as a home row (case studies loop). */
+.page > .next { width: calc(var(--column) + 32px); margin-top: 80px; font-size: 14px; line-height: 20px; }
+.next .row .years { color: var(--secondary); }
+@media (max-width: 809px) {
+  .page > .next { width: auto; margin-left: calc(var(--gutter) - 16px); margin-right: calc(var(--gutter) - 16px); }
+}
+
 /* ---------- Dock (floating navigation) ---------- */
 .dock {
   position: fixed;
