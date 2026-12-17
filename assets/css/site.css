@@ -464,19 +464,18 @@ a.row.is-armed .confirm { opacity: 1; transform: none; pointer-events: auto; }
 }
 
 
-/* Progressive blur band under the dock: 8 stacked backdrop blurs, each masked to a slice. */
+/* Progressive blur band under the dock, case studies on phones only (where the dock sits over
+   the reading text): 8 stacked backdrop blurs, each masked to a slice. */
 .fade {
+  display: none;
   position: fixed;
   inset: auto 0 0 0;
-  height: 108px;
+  height: 92px;
   z-index: 9;
   pointer-events: none;
 }
-/* Case studies have the band on phones only, where the dock sits over the reading text. */
-.fade.phone-only { display: none; }
 @media (max-width: 809px) {
-  .fade.phone-only { display: block; }
-  .fade { height: 92px; } /* the dock is 16px lower on phones */
+  .fade { display: block; }
 }
 .fade > * { position: absolute; inset: 0; }
 .fade .contrast { background: linear-gradient(rgba(0, 0, 0, 0), var(--text)); opacity: 0.02; }
