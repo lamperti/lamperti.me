@@ -166,6 +166,26 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   color: var(--muted);
 }
 
+/* Case study title: on hover, a back arrow slides in before the name and the whole title
+   links home. Pointer devices only; on phones Back to home is at the bottom. */
+.title-home { display: none; }
+@media (hover: hover) {
+  .intro .title { position: relative; }
+  .title-home { position: absolute; inset: 0; z-index: 1; display: block; color: var(--secondary); }
+  .title-home svg {
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 16px;
+    height: 16px;
+    opacity: 0;
+    transform: translateX(6px);
+    transition: opacity 0.2s, transform 0.45s var(--spring);
+  }
+  .intro h1 { transition: transform 0.45s var(--spring); }
+  .title:has(.title-home:is(:hover, :focus-visible)) h1 { transform: translateX(22px); }
+  .title-home:is(:hover, :focus-visible) svg { opacity: 1; transform: none; }
+}
 .intro .logo { width: 48px; height: 48px; flex: none; }
 
 /* Email pill: copies the address on click (falls back to mailto: without JS). */
