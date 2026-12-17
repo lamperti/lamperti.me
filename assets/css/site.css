@@ -318,6 +318,12 @@ a.row:hover { background-color: var(--fill-hover); }
   background: var(--swatch);
   box-shadow: inset 0 0 0 1px var(--swatch-edge);
 }
+/* Dark mode: a thin edge in the swatch's own color, lightened, so the dots keep their painted look. */
+@supports (color: light-dark(#000, #fff)) {
+  @media (prefers-color-scheme: dark) {
+    :root:not(.theme-dark) .row .swatch { box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--swatch), #fff 30%); }
+  }
+}
 .row .company { margin-left: 10px; font-family: var(--font-medium); font-weight: var(--medium); white-space: nowrap; }
 /* External link: on hover the years give way to an arrow at the right edge. */
 .row .years:has(.external) { position: relative; }
