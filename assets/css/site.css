@@ -137,7 +137,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 
 @media (max-width: 809px) {
-  .page { padding-top: 40px; }
+  .page { padding-top: max(40px, calc(env(safe-area-inset-top) + 16px)); } /* below the status bar where the page reaches the top */
   .page > * {
     width: auto;
     margin-left: var(--gutter);
@@ -446,7 +446,10 @@ a.row.is-armed .confirm { opacity: 1; transform: none; pointer-events: auto; }
 
 /* On phones the dock sits lower and tighter: 44px tall like on desktop, names kept at 13px with 16px icons. */
 @media (max-width: 809px) {
-  .dock { bottom: 16px; width: max-content; }
+  /* 16px above a browser toolbar; where the page reaches the screen edge (browsers that hide
+     their toolbar), the dock sits where an iOS tab bar does, 21pt above the edge, clear of the
+     home indicator. Needs viewport-fit=cover, which only reports the insets. */
+  .dock { bottom: max(16px, calc(env(safe-area-inset-bottom) - 13px)); width: max-content; }
   .dock:has(a + a) { padding: 4px; gap: 0; }
   .dock:has(a + a) a { height: 36px; padding: 0 10px 0 8px; gap: 5px; font-size: 13px; }
   .dock:has(a + a) .ic { width: 16px; height: 16px; }
@@ -475,7 +478,7 @@ a.row.is-armed .confirm { opacity: 1; transform: none; pointer-events: auto; }
   pointer-events: none;
 }
 @media (max-width: 809px) {
-  .fade { display: block; }
+  .fade { display: block; height: calc(max(16px, calc(env(safe-area-inset-bottom) - 13px)) + 76px); } /* dock, plus 32px above it */
 }
 .fade > * { position: absolute; inset: 0; }
 .fade .contrast { background: linear-gradient(rgba(0, 0, 0, 0), var(--text)); opacity: 0.02; }
