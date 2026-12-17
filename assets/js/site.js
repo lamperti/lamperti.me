@@ -66,10 +66,17 @@
   // Home screenshot: a click switches it between light and dark mode.
   const hero = document.querySelector('.hero');
   if (hero) {
+    // The screenshot starts in the page's own mode; pressed shows the other one.
+    const pageDark = matchMedia('(prefers-color-scheme: dark)');
+    const label = () => {
+      const showsDark = (hero.getAttribute('aria-pressed') === 'true') !== pageDark.matches;
+      hero.setAttribute('aria-label', `Show the Height screenshot in ${showsDark ? 'light' : 'dark'} mode`);
+    };
+    label();
+    pageDark.addEventListener('change', label);
     hero.addEventListener('click', () => {
-      const dark = hero.getAttribute('aria-pressed') !== 'true';
-      hero.setAttribute('aria-pressed', String(dark));
-      hero.setAttribute('aria-label', `Show the Height screenshot in ${dark ? 'light' : 'dark'} mode`);
+      hero.setAttribute('aria-pressed', String(hero.getAttribute('aria-pressed') !== 'true'));
+      label();
     });
   }
 

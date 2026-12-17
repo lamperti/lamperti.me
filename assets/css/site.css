@@ -2,14 +2,30 @@
    Values measured from the original Framer site (December 2026). */
 
 /* ---------- Tokens ---------- */
+/* Light and dark follow the system appearance (Auto switches at sunset); CarOS is always dark.
+   Each color token holds both values with light-dark(), resolved by the element's color-scheme. */
 :root {
-  --bg: #fdfdfd;
-  --text: #242424;
-  --secondary: #767676; /* dock, Email, preview toggles */
-  --muted: #8f8f8f; /* tagline, roles, years: kept light on purpose */
-  --line: rgba(0, 0, 0, 0.06);
-  --card: #f9f9f9;
-  --card-tint: #f0f0f0;
+  color-scheme: light dark;
+  --bg: light-dark(#fdfdfd, #161616);
+  --text: light-dark(#242424, #ededed);
+  --secondary: light-dark(#767676, #a0a0a0); /* dock, Email, preview toggles */
+  --muted: #8f8f8f; /* tagline, roles, years: kept quiet on purpose */
+  --line: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
+  --card: light-dark(#f9f9f9, #1c1c1c);
+  --card-tint: light-dark(#f0f0f0, #1f1f1f);
+  --surface: light-dark(#fdfdfd, #242424); /* raised: dock, preview toggles */
+  --fill: light-dark(rgba(0, 0, 0, 0.03), rgba(255, 255, 255, 0.06)); /* pills */
+  --fill-hover: light-dark(rgba(0, 0, 0, 0.02), rgba(255, 255, 255, 0.03));
+  --fill-selected: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08));
+  --edge: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.1));
+  --hairline-card: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.06));
+  --hairline-screen: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+  --hairline-dock: light-dark(rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.16));
+  --sep: light-dark(rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.16));
+  --swatch-edge: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
+  --scrim: light-dark(rgba(240, 240, 240, 0.75), rgba(22, 22, 22, 0.8));
+  --hero: linear-gradient(135deg, light-dark(#f5f5f5, #1f1f1f), light-dark(#f0f0f0, #1b1b1b));
+  --hero-dark: linear-gradient(135deg, light-dark(#525252, #2a2a2a), light-dark(#4d4d4d, #262626));
 
   /* Framer's exact font stacks, so the text resolves to the same font as the original on every device. */
   --font: ".SFNSText", "SFProText-Regular", "SFUIText-Regular", ".SFUIText", "-apple-system", "BlinkMacSystemFont", system-ui, sans-serif;
@@ -20,20 +36,37 @@
   --gutter: 24px;
 
   /* Shadows: a tight contact shadow that seats the object, plus a soft ambient one that lifts it. */
-  --contact: 0 0.5px 1px rgba(0, 0, 0, 0.08), 0 1px 2px -0.5px rgba(0, 0, 0, 0.06);
-  --shadow-window: var(--contact), 0 10px 24px -10px rgba(0, 0, 0, 0.16);
-  --shadow-window-lifted: var(--contact), 0 22px 40px -14px rgba(0, 0, 0, 0.2);
-  --shadow-float: 0 0.5px 1px rgba(0, 0, 0, 0.04), 0 12px 32px -8px rgba(0, 0, 0, 0.14); /* the hairline draws the edge, so the contact stays faint */
+  --contact: 0 0.5px 1px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.5)), 0 1px 2px -0.5px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.4));
+  --shadow-window: var(--contact), 0 10px 24px -10px light-dark(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.6));
+  --shadow-window-lifted: var(--contact), 0 22px 40px -14px light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.7));
+  /* the hairline draws the edge, so the light contact stays faint; on dark the shadow does the lifting */
+  --shadow-float: 0 0.5px 1px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.6)), 0 12px 32px -8px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.7));
   --shadow-dark: 0 0.5px 1px rgba(0, 0, 0, 0.6), 0 1px 3px -1px rgba(0, 0, 0, 0.4), 0 14px 32px -10px rgba(0, 0, 0, 0.55);
 
   /* Framer spring (bounce 0.2) sampled as a CSS easing. Durations: 0.3s → 0.45s, 0.4s → 0.6s, 1.5s → 2.2s. */
   --spring: linear(0, 0.053, 0.176, 0.325, 0.474, 0.61, 0.724, 0.815, 0.884, 0.934, 0.969, 0.991, 1.005, 1.012, 1.015, 1.015, 1.014, 1.011, 1.009, 1.007, 1.005, 1.004, 1.002, 1.001, 1.001, 1, 1, 1, 1, 1, 1);
 }
 
-.theme-dark {
-  --bg: #161616;
-  --text: #ededed;
-  color-scheme: dark;
+.theme-dark { color-scheme: dark; }
+
+/* Browsers without light-dark() (Safari before 17.5) stay in light; CarOS stays dark. */
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    --bg: #fdfdfd; --text: #242424; --secondary: #767676; --muted: #8f8f8f; --line: rgba(0, 0, 0, 0.06);
+    --card: #f9f9f9; --card-tint: #f0f0f0; --surface: #fdfdfd;
+    --fill: rgba(0, 0, 0, 0.03); --fill-hover: rgba(0, 0, 0, 0.02); --fill-selected: rgba(0, 0, 0, 0.05); --edge: rgba(0, 0, 0, 0.12);
+    --hairline-card: rgba(0, 0, 0, 0.06); --hairline-screen: rgba(0, 0, 0, 0.1); --hairline-dock: rgba(0, 0, 0, 0.14); --sep: rgba(0, 0, 0, 0.16); --swatch-edge: rgba(0, 0, 0, 0.06); --scrim: rgba(240, 240, 240, 0.75); --hero: linear-gradient(135deg, #f5f5f5, #f0f0f0); --hero-dark: linear-gradient(135deg, #525252, #4d4d4d);
+    --contact: 0 0.5px 1px rgba(0, 0, 0, 0.08), 0 1px 2px -0.5px rgba(0, 0, 0, 0.06);
+    --shadow-window: var(--contact), 0 10px 24px -10px rgba(0, 0, 0, 0.16);
+    --shadow-window-lifted: var(--contact), 0 22px 40px -14px rgba(0, 0, 0, 0.2);
+    --shadow-float: 0 0.5px 1px rgba(0, 0, 0, 0.04), 0 12px 32px -8px rgba(0, 0, 0, 0.14);
+  }
+  .theme-dark {
+    --bg: #161616; --text: #ededed; --secondary: #a0a0a0; --surface: #242424;
+    --fill-selected: rgba(255, 255, 255, 0.08);
+    --shadow-float: 0 0.5px 1px rgba(0, 0, 0, 0.6), 0 12px 32px -8px rgba(0, 0, 0, 0.7);
+  }
+  .theme-dark { --hairline-dock: rgba(255, 255, 255, 0.16); }
 }
 
 /* ---------- Base ---------- */
@@ -82,21 +115,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   position: absolute;
   inset: 0;
   z-index: 3;
-  border: 0.5px solid var(--hairline, rgba(0, 0, 0, 0.12));
+  border: 0.5px solid var(--hairline, var(--edge));
   border-radius: inherit;
   pointer-events: none;
 }
-.card, .hero { --hairline: rgba(0, 0, 0, 0.06); }
-.hero .screen { --hairline: rgba(0, 0, 0, 0.1); }
-.window { --hairline: rgba(0, 0, 0, 0.12); }
-.dock { --hairline: rgba(0, 0, 0, 0.14); }
-/* On a dark page the dock sits one step lighter than the page, so it reads as a raised surface. */
-.theme-dark .dock {
-  --hairline: rgba(255, 255, 255, 0.16);
-  background: #242424;
-  box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.6), 0 12px 32px -8px rgba(0, 0, 0, 0.7);
-}
-.theme-dark .dock a[aria-current="page"] { background: rgba(255, 255, 255, 0.08); }
+.card, .hero { --hairline: var(--hairline-card); }
+.hero .screen { --hairline: var(--hairline-screen); }
+.window { --hairline: var(--edge); }
+/* On dark the dock sits one step lighter than the page (--surface), so it reads as a raised surface. */
+.dock { --hairline: var(--hairline-dock); }
 
 /* ---------- Page column ---------- */
 /* main spans the viewport so wide CarOS prototypes are clipped to it; its children form the column. */
@@ -148,7 +175,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   display: inline-block;
   padding: 4px 10px;
   border-radius: 24px;
-  background: rgba(0, 0, 0, 0.03);
+  background: var(--fill);
   color: var(--secondary);
   font-size: 14px;
   line-height: 20px;
@@ -161,14 +188,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   display: flex;
   align-items: center;
   border-radius: 24px;
-  background: rgba(0, 0, 0, 0.03);
+  background: var(--fill);
 }
 .contact .pill { background: none; }
-.contact .sep { width: 0.5px; height: 12px; margin: 0 4px; background: rgba(0, 0, 0, 0.16); }
+.contact .sep { width: 0.5px; height: 12px; margin: 0 4px; background: var(--sep); }
 /* On phones the two links become two pills stacked in the right column, so the tagline keeps its two lines. */
 @media (max-width: 809px) {
   .contact { flex-direction: column; align-items: flex-end; gap: 6px; background: none; }
-  .contact .pill { background: rgba(0, 0, 0, 0.03); }
+  .contact .pill { background: var(--fill); }
   .contact .sep { display: none; }
 }
 .pill.is-copied { color: var(--secondary); }
@@ -220,10 +247,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   margin-top: 56px;
   overflow: hidden;
   border-radius: 12px;
-  background: linear-gradient(135deg, #f5f5f5 0%, #f0f0f0 100%);
+  background: var(--hero);
   text-align: left;
 }
-.hero[aria-pressed="true"] { background: linear-gradient(135deg, #525252 0%, #4d4d4d 100%); }
+.hero[aria-pressed="true"] { background: var(--hero-dark); }
 .hero .screen {
   position: absolute;
   left: 80px;
@@ -243,6 +270,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hero .dark,
 .hero[aria-pressed="true"] .light { opacity: 0; }
 .hero[aria-pressed="true"] .dark { opacity: 1; }
+/* In dark mode the screenshot starts dark too; a click shows the light one. */
+@supports (color: light-dark(#000, #fff)) {
+  @media (prefers-color-scheme: dark) {
+    .hero { background: var(--hero-dark); }
+    .hero[aria-pressed="true"] { background: var(--hero); }
+    .hero .light, .hero[aria-pressed="true"] .dark { opacity: 0; }
+    .hero .dark, .hero[aria-pressed="true"] .light { opacity: 1; }
+  }
+}
 
 @media (max-width: 809px) {
   /* A button does not stretch like a block: give it the column width explicitly. */
@@ -271,7 +307,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   background-color: rgba(0, 0, 0, 0);
   transition: background-color 0.6s var(--spring);
 }
-a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
+a.row:hover { background-color: var(--fill-hover); }
 
 .row .swatch {
   flex: none;
@@ -279,7 +315,7 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
   height: 16px;
   border-radius: 50%;
   background: var(--swatch);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  box-shadow: inset 0 0 0 1px var(--swatch-edge);
 }
 .row .company { margin-left: 10px; font-family: var(--font-medium); font-weight: var(--medium); white-space: nowrap; }
 /* External link: on hover the years give way to an arrow at the right edge. */
@@ -324,7 +360,7 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
   gap: 2px;
   padding: 6px;
   border-radius: 80px;
-  background: var(--bg);
+  background: var(--surface);
   box-shadow: var(--shadow-float);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
@@ -344,7 +380,7 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
 }
 .dock a:hover,
 .dock a[aria-current="page"] { color: var(--text); }
-.dock a[aria-current="page"] { background: rgba(0, 0, 0, 0.05); }
+.dock a[aria-current="page"] { background: var(--fill-selected); }
 
 /* Dock icons: monochrome at rest (they follow the text color), brand color on hover and on the current page. */
 .dock .ic { width: 18px; height: 18px; flex: none; }
@@ -369,7 +405,7 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
 .ol .f2 { stop-opacity: 0.7; }
 .ol .b1 { stop-opacity: 0.5; }
 .ol .b2 { stop-opacity: 0.25; }
-.ol .flap { stroke: var(--bg); }
+.ol .flap { stroke: var(--surface); }
 .dock a:is(:hover, [aria-current="page"]) .ol stop { stop-opacity: 1; }
 .dock a:is(:hover, [aria-current="page"]) .ol .f1 { stop-color: #1490df; }
 .dock a:is(:hover, [aria-current="page"]) .ol .f2 { stop-color: #0352a3; }
@@ -389,8 +425,6 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
   }
 }
 
-.theme-dark .dock a { color: #a0a0a0; }
-.theme-dark .dock a:hover { color: var(--text); }
 
 /* Progressive blur band under the dock: 8 stacked backdrop blurs, each masked to a slice. */
 .fade {
@@ -402,7 +436,7 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
 }
 .fade > * { position: absolute; inset: 0; }
 .fade .contrast { background: linear-gradient(rgba(0, 0, 0, 0), var(--text)); opacity: 0.02; }
-.fade .soften { background: linear-gradient(rgba(255, 255, 255, 0), var(--bg)); opacity: 0.5; }
+.fade .soften { background: linear-gradient(transparent, var(--bg)); opacity: 0.5; }
 .fade .b1 { --b: 0.0625px; --m: transparent 0%, #000 12.5%, #000 25%, transparent 37.5%; }
 .fade .b2 { --b: 0.125px; --m: transparent 12.5%, #000 25%, #000 37.5%, transparent 50%; }
 .fade .b3 { --b: 0.25px; --m: transparent 25%, #000 37.5%, #000 50%, transparent 62.5%; }
@@ -450,6 +484,16 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
 /* Blurred app wallpaper used behind some Height windows. */
 .card .backdrop { inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.7; }
 
+/* Dark mode for media made on white: the wallpaper becomes a faint texture, and the Copilot
+   animation (drawn on white) is inverted onto the card color, hues kept. */
+@supports (color: light-dark(#000, #fff)) {
+  @media (prefers-color-scheme: dark) {
+    :root:not(.theme-dark) .card .backdrop { opacity: 0.12; }
+    :root:not(.theme-dark) .card.white { background: var(--card); }
+    :root:not(.theme-dark) .card.white video { filter: invert(0.89) hue-rotate(180deg); }
+  }
+}
+
 /* A macOS-like app window with the standard shadow. */
 .window {
   overflow: hidden;
@@ -463,7 +507,7 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
 .phone {
   border-radius: 2px;
   box-shadow: var(--shadow-window);
-  outline: 0.5px solid rgba(0, 0, 0, 0.12);
+  outline: 0.5px solid var(--edge);
   outline-offset: -0.5px;
 }
 
@@ -639,7 +683,7 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
   padding: 0;
   border: 0;
   color: var(--text);
-  background: rgba(240, 240, 240, 0.75);
+  background: var(--scrim);
   -webkit-backdrop-filter: blur(32px);
   backdrop-filter: blur(32px);
   cursor: zoom-out;
@@ -688,7 +732,7 @@ html.has-preview { overflow: hidden; }
   display: flex;
   padding: 4px;
   border-radius: 80px;
-  background: var(--bg);
+  background: var(--surface);
   box-shadow: var(--shadow-float);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
@@ -706,7 +750,7 @@ html.has-preview { overflow: hidden; }
 }
 .pv-pills button:hover,
 .pv-pills button[aria-pressed="true"] { color: var(--text); }
-.pv-pills button[aria-pressed="true"] { background-color: rgba(0, 0, 0, 0.05); }
+.pv-pills button[aria-pressed="true"] { background-color: var(--fill-selected); }
 
 /* ---------- 404 ---------- */
 .inline-link { text-decoration: underline; text-underline-offset: 3px; }
