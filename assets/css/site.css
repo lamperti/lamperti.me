@@ -49,6 +49,7 @@ html {
 
 body {
   margin: 0;
+  -webkit-tap-highlight-color: transparent;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
@@ -174,6 +175,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* ---------- Case study prose ---------- */
 .prose { margin-top: 40px; }
+/* No word left alone on the last line of a paragraph. */
+.prose p, .prose li { text-wrap: pretty; }
 .prose > * + * { margin-top: 8px; }
 .prose > h2 { margin-top: 40px; }
 .prose > h2 + * { margin-top: 8px; }
@@ -253,6 +256,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   margin: 40px -16px 0;
   padding: 0;
   display: grid;
+  /* minmax(0, 1fr): the column follows the page width instead of the widest row. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   font-size: 14px;
   line-height: 20px;
@@ -296,7 +301,7 @@ a.row:hover { background-color: rgba(0, 0, 0, 0.02); }
   a.row:hover .when { opacity: 0; }
   a.row:hover .external { opacity: 1; transform: none; }
 }
-.row .role { margin-left: 6px; color: var(--muted); white-space: nowrap; }
+.row .role { min-width: 0; margin-left: 6px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .rule { flex: 1; min-width: 0; height: 1px; margin: 0 10px; background: var(--line); }
 .row .years { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
