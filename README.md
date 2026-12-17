@@ -55,6 +55,6 @@ Requires Node 20+ and ffmpeg. Images are resized and converted; videos are copie
 - Hover on the Back to home button and experience rows: color or background, spring (bounce 0.2, 0.3s and 0.4s).
 - Email pill: copies the address and shows "Copied" for 1s (falls back to `mailto:` without JS).
 - CarOS prototypes: fade in and play when 50% visible, fade out and pause when not (spring, bounce 0.2, 1.5s).
-- Back to home: a floating button on every case study and the 404, 32px from the bottom (phones: 16px above the browser toolbar, or 21pt above the screen edge, with a progressive blur band behind it). The home page has none: its list is the index.
+- Back to home: a floating button on every case study and the 404, 32px from the bottom (phones: 16px above the browser toolbar, or 21pt above the screen edge, with a progressive blur band behind it on every size). The home page has none: its list is the index.
 
 Springs are sampled into a CSS `linear()` easing (`--spring` in `site.css`).

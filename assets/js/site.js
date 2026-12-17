@@ -7,12 +7,12 @@
   // iOS Safari applies :active (the press state) only when a touch listener exists.
   document.addEventListener('touchstart', () => {}, { passive: true });
 
-  // Email pill: hovering rolls "Email" up and away to reveal the address; a click copies it,
+  // Email pill: hovering rolls "Email" up and away to "Copy"; a click copies the address,
   // and a check draws itself in front of "Copied". The pill's width follows each label.
   document.querySelectorAll('[data-copy]').forEach((el) => {
     if (!navigator.clipboard) return; // the mailto: link does the job
     const label = el.textContent;
-    el.innerHTML = `<span class="pill-roll"><span class="pill-a">${label}</span><span class="pill-h" aria-hidden="true">${el.dataset.copy}</span><span class="pill-b" aria-hidden="true"><svg class="check" viewBox="0 0 12 12"><path d="M2.5 6.4 5 8.8 9.5 3.4"/></svg>Copied</span></span>`;
+    el.innerHTML = `<span class="pill-roll"><span class="pill-a">${label}</span><span class="pill-h" aria-hidden="true">Copy</span><span class="pill-b" aria-hidden="true"><svg class="check" viewBox="0 0 12 12"><path d="M2.5 6.4 5 8.8 9.5 3.4"/></svg>Copied</span></span>`;
     const status = document.createElement('span');
     status.className = 'visually-hidden';
     status.setAttribute('role', 'status');

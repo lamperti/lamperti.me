@@ -187,7 +187,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .intro > .pill { margin-top: -4px; }
 }
 /* Email pill states (site.js): the labels share one cell and roll vertically, "Email" at rest,
-   the address on hover, "Copied" with its check after a click; the pill's width follows. */
+   "Copy" on hover, "Copied" with its check after a click; the pill's width follows. */
 .pill:has(.pill-roll) { overflow: hidden; transition: transform 0.45s var(--spring), width 0.45s var(--spring); }
 .pill-roll { display: grid; }
 .pill-a, .pill-h, .pill-b { grid-area: 1 / 1; justify-self: start; white-space: nowrap; transition: transform 0.45s var(--spring), opacity 0.2s; }
@@ -428,18 +428,17 @@ a.row.is-armed .go .external { color: var(--secondary); }
   .dock { bottom: max(16px, calc(env(safe-area-inset-bottom) - 13px)); width: max-content; }
 }
 
-/* Progressive blur band under the dock, case studies on phones only (where the dock sits over
-   the reading text): 8 stacked backdrop blurs, each masked to a slice. */
+/* Progressive blur band under the Back to home button, on case studies and the 404: 8 stacked
+   backdrop blurs, each masked to a slice. 108px: the button (44px, 32px from the bottom) plus 32px. */
 .fade {
-  display: none;
   position: fixed;
   inset: auto 0 0 0;
-  height: 92px;
+  height: 108px;
   z-index: 9;
   pointer-events: none;
 }
 @media (max-width: 809px) {
-  .fade { display: block; height: calc(max(16px, calc(env(safe-area-inset-bottom) - 13px)) + 76px); } /* dock, plus 32px above it */
+  .fade { height: calc(max(16px, calc(env(safe-area-inset-bottom) - 13px)) + 76px); } /* follows the button */
 }
 .fade > * { position: absolute; inset: 0; }
 .fade .contrast { background: linear-gradient(rgba(0, 0, 0, 0), var(--text)); opacity: 0.02; }
