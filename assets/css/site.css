@@ -542,10 +542,10 @@ a.row.is-returned { transition: background-color 0.3s ease-out; }
 a.row.is-armed { background-color: var(--fill-hover); }
 a.row.is-armed .when { grid-template-columns: 0fr; opacity: 0; }
 a.row.is-armed :is(.go-label, .go-arrow) { grid-template-columns: 1fr; opacity: 1; }
-/* The capsule: a size down from the row (13px on 14px), its arrow smaller still, with room to
-   breathe. The negative margin keeps the row height. */
-a.row.is-armed .go { margin: -3px 0; padding: 4px 10px 4px 12px; background-color: var(--fill-selected); color: var(--text); font-size: 13px; line-height: 18px; }
-a.row.is-armed .go .external { width: 12px; height: 12px; margin-left: 5px; color: var(--secondary); }
+/* Armed: plain text in the row's own size, no capsule (the whole row is the button), and a
+   smaller arrow with room to breathe. */
+a.row.is-armed .go { color: var(--text); }
+a.row.is-armed .go .external { width: 12px; height: 12px; margin-left: 4px; color: var(--secondary); }
 .row .role { min-width: 0; margin-left: 6px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .rule { flex: 1; min-width: 0; height: 1px; margin: 0 10px; background: var(--line); }
 .row .years { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
