@@ -290,14 +290,9 @@ body.accented {
   background-size: 80px, auto;
   background-blend-mode: soft-light, normal;
 }
-/* Phones: the status bar is drawn in one flat page color, so the wash starts plain at the top
-   edge (no seam under the status bar), peaks behind the title and is gone before the text. */
+/* Phones: no wash. Browsers paint the status bar in one flat color, which would cut it. */
 @media (max-width: 809px) {
-  body.accented {
-    background-image:
-      var(--grain),
-      linear-gradient(transparent, color-mix(in srgb, var(--accent) 6%, transparent) 32px, transparent 260px);
-  }
+  body.accented { background: var(--bg); }
 }
 
 /* Layout grid (G, or the small grid button): the real layout, one 672px column on an 8px
