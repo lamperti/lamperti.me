@@ -325,11 +325,11 @@
     });
   }
 
-  // Full-screen previews, desktop only: a card with data-preview opens the content of its
-  // <template> in a dialog. A click anywhere closes it, except on the toggle buttons.
+  // Full-screen previews: a card with data-preview opens the content of its <template> in a
+  // dialog. A click anywhere closes it, except on the toggle buttons. On phones the preview is
+  // the same, zoomed down to fit the screen when it is wider or taller.
   const cards = document.querySelectorAll('.card[data-preview]');
   if (!cards.length || !window.HTMLDialogElement) return;
-  const desktop = matchMedia('(min-width: 810px)');
   const dialog = document.createElement('dialog');
   dialog.className = 'preview';
   dialog.autofocus = true; // focus the dialog itself on open, not its first toggle button
@@ -355,7 +355,7 @@
   // and decoding, and the click shows nodes that are ready instead of a fresh, empty clone.
   const prepared = new Map();
   const prepare = (card) => {
-    if (!desktop.matches || prepared.has(card)) return;
+    if (prepared.has(card)) return;
     // importNode, not cloneNode: a template's content is inert, its images would not load.
     const content = document.importNode(document.getElementById(card.dataset.preview).content, true);
     content.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; img.decode().catch(() => {}); });
@@ -367,8 +367,19 @@
     return content;
   };
 
+  // Zooms the preview down (CSS zoom, so layout and the morph see the real size) when it is
+  // wider or taller than the frame: phones, small windows.
+  const fit = () => {
+    const el = frame.firstElementChild;
+    if (!el) return;
+    el.style.zoom = '';
+    // Phones scroll sideways on small screens: only one phone has to fit.
+    const width = el.matches('.pv-phones') ? Math.max(...[...el.children].map((c) => c.offsetWidth)) : el.scrollWidth;
+    const scale = Math.min(1, frame.clientWidth / width, (frame.clientHeight - 32) / el.offsetHeight);
+    if (scale < 1) el.style.zoom = scale.toFixed(3);
+  };
   const open = (card) => {
-    if (!desktop.matches || dialog.open) return;
+    if (dialog.open) return;
     current = card;
     const from = visual(card);
     let to = null;
@@ -378,6 +389,7 @@
       frame.replaceChildren(take(card));
       document.documentElement.classList.add('has-preview');
       dialog.showModal();
+      fit();
       to = visual(previewMain());
       to.style.viewTransitionName = 'preview';
       // Safari ignores autoplay on content cloned from a template: start the videos explicitly.
@@ -414,19 +426,12 @@
     });
   });
 
-  const setInteractive = () => cards.forEach((card) => {
-    if (desktop.matches) {
-      card.setAttribute('role', 'button');
-      card.tabIndex = 0;
-      card.setAttribute('aria-haspopup', 'dialog');
-    } else {
-      card.removeAttribute('role');
-      card.removeAttribute('tabindex');
-      card.removeAttribute('aria-haspopup');
-    }
+  cards.forEach((card) => {
+    card.setAttribute('role', 'button');
+    card.tabIndex = 0;
+    card.setAttribute('aria-haspopup', 'dialog');
   });
-  setInteractive();
-  desktop.addEventListener('change', () => { setInteractive(); if (!desktop.matches && dialog.open) dialog.close(); });
+  addEventListener('resize', () => { if (dialog.open) fit(); });
   cards.forEach((card) => {
     card.addEventListener('pointerenter', () => prepare(card));
     card.addEventListener('focus', () => prepare(card));
