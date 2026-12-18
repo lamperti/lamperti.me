@@ -79,7 +79,9 @@
     videos.forEach(play);
   }
 
-  // CarOS prototypes: fade in and play when at least half visible, fade out and pause otherwise.
+  // CarOS prototypes: fade in and play when at least half their height is on screen, fade out
+  // and pause otherwise. Height, not area: on phones the stage is far wider than the screen, so
+  // half its area is never visible.
   const protos = document.querySelectorAll('.proto');
   const setActive = (el, active) => {
     el.classList.toggle('is-active', active);
@@ -90,8 +92,10 @@
   };
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
-      entries.forEach(({ target, intersectionRatio }) => setActive(target, intersectionRatio >= 0.5));
-    }, { threshold: [0, 0.5] });
+      entries.forEach(({ target, intersectionRect, boundingClientRect }) => {
+        setActive(target, intersectionRect.height >= boundingClientRect.height * 0.5);
+      });
+    }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
     protos.forEach((p) => io.observe(p));
   } else {
     protos.forEach((p) => setActive(p, true));
