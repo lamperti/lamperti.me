@@ -441,7 +441,7 @@ a.row.is-returned { transition: background-color 0.3s ease-out; }
   transition: background-color 0.45s var(--spring), padding 0.45s var(--spring), color 0.2s;
 }
 .row .go-label > span { white-space: nowrap; }
-.row .external { display: block; width: 16px; height: 16px; }
+.row .external { display: block; width: 16px; height: 16px; transition: width 0.45s var(--spring), height 0.45s var(--spring), margin 0.45s var(--spring); }
 @media (hover: hover) {
   a.row:hover .when { grid-template-columns: 0fr; opacity: 0; }
   a.row:hover .go-arrow { grid-template-columns: 1fr; opacity: 1; }
@@ -449,8 +449,10 @@ a.row.is-returned { transition: background-color 0.3s ease-out; }
 a.row.is-armed { background-color: var(--fill-hover); }
 a.row.is-armed .when { grid-template-columns: 0fr; opacity: 0; }
 a.row.is-armed :is(.go-label, .go-arrow) { grid-template-columns: 1fr; opacity: 1; }
-a.row.is-armed .go { margin: -2px 0; padding: 2px 6px 2px 10px; background-color: var(--fill-selected); color: var(--text); }
-a.row.is-armed .go .external { color: var(--secondary); }
+/* The capsule: a size down from the row (13px on 14px), its arrow smaller still, with room to
+   breathe. The negative margin keeps the row height. */
+a.row.is-armed .go { margin: -3px 0; padding: 4px 10px 4px 12px; background-color: var(--fill-selected); color: var(--text); font-size: 13px; line-height: 18px; }
+a.row.is-armed .go .external { width: 12px; height: 12px; margin-left: 5px; color: var(--secondary); }
 .row .role { min-width: 0; margin-left: 6px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .rule { flex: 1; min-width: 0; height: 1px; margin: 0 10px; background: var(--line); }
 .row .years { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
