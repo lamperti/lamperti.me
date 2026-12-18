@@ -518,13 +518,13 @@ a.row.is-returned { transition: background-color 0.3s ease-out; }
    "Open copilot.money", and a second one opens the site (see site.js).
    Folding uses grid columns going between 0fr and 1fr, which animate where width cannot. */
 .row .years:has(.go) { display: flex; flex: none; align-items: center; }
-.row :is(.when, .go-label, .go-arrow) {
+.row :is(.when, .go-arrow) {
   display: grid;
   grid-template-columns: 1fr;
   transition: grid-template-columns 0.45s var(--spring), opacity 0.2s;
 }
-.row :is(.when, .go-label, .go-arrow) > * { min-width: 0; overflow: hidden; }
-.row :is(.go-label, .go-arrow) { grid-template-columns: 0fr; opacity: 0; }
+.row :is(.when, .go-arrow) > * { min-width: 0; overflow: hidden; }
+.row .go-arrow { grid-template-columns: 0fr; opacity: 0; }
 .row .go {
   display: flex;
   align-items: center;
@@ -533,19 +533,34 @@ a.row.is-returned { transition: background-color 0.3s ease-out; }
   color: var(--secondary);
   transition: background-color 0.45s var(--spring), padding 0.45s var(--spring), color 0.2s;
 }
-.row .go-label > span { white-space: nowrap; }
 .row .external { display: block; width: 16px; height: 16px; transition: width 0.45s var(--spring), height 0.45s var(--spring), margin 0.45s var(--spring); }
 @media (hover: hover) {
   a.row:hover .when { grid-template-columns: 0fr; opacity: 0; }
   a.row:hover .go-arrow { grid-template-columns: 1fr; opacity: 1; }
 }
+/* Armed (first click or tap): role, rule and years fade out and "Open <site>" fades in at the
+   row's end, at row size, no capsule (the whole row is the button). Opacity only: nothing is
+   laid out again, so it stays smooth on phones. */
+a.row:has(.go-open) { position: relative; }
+.row :is(.role, .years) { transition: opacity 0.2s ease-out; }
+.row .go-open {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+  white-space: nowrap;
+  opacity: 0;
+  translate: 0 -50%;
+  pointer-events: none;
+  transition: opacity 0.2s ease-out;
+}
+.row .go-open .external { width: 12px; height: 12px; color: var(--secondary); }
 a.row.is-armed { background-color: var(--fill-hover); }
-a.row.is-armed .when { grid-template-columns: 0fr; opacity: 0; }
-a.row.is-armed :is(.go-label, .go-arrow) { grid-template-columns: 1fr; opacity: 1; }
-/* Armed: plain text in the row's own size, no capsule (the whole row is the button), and a
-   smaller arrow with room to breathe. */
-a.row.is-armed .go { color: var(--text); }
-a.row.is-armed .go .external { width: 12px; height: 12px; margin-left: 4px; color: var(--secondary); }
+a.row.is-armed :is(.role, .rule, .years) { opacity: 0; }
+a.row.is-armed .go-open { opacity: 1; transition-delay: 0.06s; }
 .row .role { min-width: 0; margin-left: 6px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .rule { flex: 1; min-width: 0; height: 1px; margin: 0 10px; background: var(--line); }
 .row .years { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
