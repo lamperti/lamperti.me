@@ -988,7 +988,8 @@ a.row:active { transform: scale(0.98); transition: background-color 0.6s var(--s
   @page { margin: 16mm 18mm; }
   :root, .theme-dark { color-scheme: light; }
   html, body, body.accented { background: #fff; }
-  .dock, .fade, .title-home, .pv-toggles, .pv-pills, .next, .contact, .intro > .pill { display: none !important; }
+  .dock, .fade, .title-home, .pv-toggles, .pv-pills, .next, .contact, .intro > .pill, .grid-toggle, .layout-switch, .specs { display: none !important; }
+  html.show-grid body::after { display: none; }
   .page { padding: 0; }
   .page > * { width: auto; margin-left: 0; margin-right: 0; }
   .rows { margin-left: 0; margin-right: 0; }
