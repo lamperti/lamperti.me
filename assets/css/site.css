@@ -538,9 +538,9 @@ a.row.is-returned { transition: background-color 0.3s ease-out; }
   a.row:hover .when { grid-template-columns: 0fr; opacity: 0; }
   a.row:hover .go-arrow { grid-template-columns: 1fr; opacity: 1; }
 }
-/* Armed (first click or tap): role, rule and years fade out and "Open <site>" fades in at the
-   row's end, at row size, no capsule (the whole row is the button). Opacity only: nothing is
-   laid out again, so it stays smooth on phones. */
+/* Armed (first click or tap): the years give way to "Open <site>" at the row's end, at row
+   size, no capsule (the whole row is the button), and the rule shortens to meet it. Transform
+   and opacity only, nothing laid out again: smooth on phones. site.js measures --rule-keep. */
 a.row:has(.go-open) { position: relative; }
 .row :is(.role, .years) { transition: opacity 0.2s ease-out; }
 .row .go-open {
@@ -559,7 +559,10 @@ a.row:has(.go-open) { position: relative; }
 }
 .row .go-open .external { width: 12px; height: 12px; color: var(--secondary); }
 a.row.is-armed { background-color: var(--fill-hover); }
-a.row.is-armed :is(.role, .rule, .years) { opacity: 0; }
+.row .rule { clip-path: inset(0 0 0 0); transition: opacity 0.3s, clip-path 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+a.row.is-armed .years { opacity: 0; }
+a.row.is-armed .rule { clip-path: inset(0 max(0px, calc(100% - var(--rule-keep, 0px))) 0 0); }
+a.row.is-armed.is-tight .role { opacity: 0; }
 a.row.is-armed .go-open { opacity: 1; transition-delay: 0.06s; }
 .row .role { min-width: 0; margin-left: 6px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .rule { flex: 1; min-width: 0; height: 1px; margin: 0 10px; background: var(--line); }
@@ -585,7 +588,6 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .note p { margin: 0; padding: 0 16px 16px 42px; color: var(--secondary); text-wrap: pretty; }
 .note a { white-space: nowrap; color: var(--text); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
 .note a:hover { text-decoration-color: currentColor; }
-.row .rule { transition: opacity 0.3s; }
 .row[aria-expanded="true"] .rule { opacity: 0; } /* open, the note below takes its place */
 /* Layout B: the note sits under the role, on column 3, like the next cell of the table. */
 @media (min-width: 810px) {

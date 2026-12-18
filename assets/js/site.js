@@ -107,7 +107,7 @@
     row.addEventListener('click', () => row.setAttribute('aria-expanded', String(row.getAttribute('aria-expanded') !== 'true')));
   });
 
-  // External rows: the first click or tap arms the row (its arrow grows into "Open <site>"),
+  // External rows: the first click or tap arms the row (its years give way to "Open <site>"),
   // the second opens the site. Elsewhere, Escape or leaving the row puts it back. Keyboard and
   // modified clicks (new tab, new window) open straight away: they are already deliberate.
   const disarm = () => document.querySelectorAll('.row.is-armed').forEach((a) => a.classList.remove('is-armed'));
@@ -118,6 +118,14 @@
       if (deliberate || a.classList.contains('is-armed')) { disarm(); return; }
       event.preventDefault();
       disarm();
+      // Measured before arming: the rule is clipped (no layout) to end 10px before the
+      // "Open <site>" label; where the label would reach the role (phones), the role steps aside.
+      // Its left edge never moves, so the cut holds whatever the hover does to its length.
+      const label = a.querySelector('.go-open').getBoundingClientRect();
+      const rule = a.querySelector('.rule').getBoundingClientRect();
+      const role = a.querySelector('.role').getBoundingClientRect();
+      a.style.setProperty('--rule-keep', `${Math.max(0, label.left - 10 - rule.left).toFixed(1)}px`);
+      a.classList.toggle('is-tight', label.left - 10 < role.right);
       a.classList.add('is-armed');
     });
     a.addEventListener('mouseleave', () => a.classList.remove('is-armed'));
