@@ -28,12 +28,19 @@
     status.setAttribute('role', 'status');
     el.after(status);
     const [a, h, b] = el.querySelectorAll('.pill-a, .pill-h, .pill-b');
-    const fit = () => {
-      const shown = el.classList.contains('is-copied') ? b : el.classList.contains('is-open') ? h : a;
-      el.style.width = `${shown.offsetWidth + 20}px`;
+    // set(): measure first, then set the delays, then switch the state, so every transition
+    // starts with its delay (a state switched before measuring would start without it).
+    const set = (open, copied) => {
+      const to = (copied ? b : open ? h : a).offsetWidth + 20;
+      const from = el.getBoundingClientRect().width;
+      el.style.setProperty('--rd', to > from + 2 ? '0.18s' : '0s'); // widen, then roll
+      el.style.setProperty('--wd', to < from - 2 ? '0.18s' : '0s'); // roll, then narrow
+      el.classList.toggle('is-open', open);
+      el.classList.toggle('is-copied', copied);
+      el.style.width = `${to}px`;
     };
-    document.fonts.ready.then(fit);
-    const reveal = (on) => { el.classList.toggle('is-open', on); fit(); };
+    document.fonts.ready.then(() => set(false, false));
+    const reveal = (on) => set(on, el.classList.contains('is-copied'));
     el.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') reveal(true); });
     el.addEventListener('pointerleave', () => reveal(false));
     el.addEventListener('focus', () => { if (el.matches(':focus-visible')) reveal(true); });
@@ -43,13 +50,11 @@
       event.preventDefault();
       try {
         await navigator.clipboard.writeText(el.dataset.copy);
-        el.classList.add('is-copied');
-        fit();
+        set(el.classList.contains('is-open'), true);
         status.textContent = 'Email address copied';
         clearTimeout(timer);
         timer = setTimeout(() => {
-          el.classList.remove('is-copied');
-          fit();
+          set(el.classList.contains('is-open'), false);
           status.textContent = '';
         }, 1600);
       } catch {
