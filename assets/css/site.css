@@ -319,7 +319,7 @@ html.show-grid body::after {
   top: 80px;
   width: 740px;
   height: 340px;
-  border-radius: 10px; /* the screenshots have 10px corners baked in: a smaller clip shows the card through */
+  border-radius: 12px; /* the screenshots have ~11px corners baked in, with a light halo: 12px clips it off */
   box-shadow: var(--shadow-window);
   transition: transform 0.45s var(--spring);
 }
@@ -338,7 +338,7 @@ html.show-grid body::after {
   .hero .screen { will-change: transform; }
   .hero .screen::before { will-change: opacity; } /* layers kept: no repaint when the hover starts or ends */
   .hero { perspective: 1600px; }
-  /* --rx and --ry: the screenshot leans up to 2 degrees toward the pointer (site.js). */
+  /* --rx and --ry: the screenshot leans up to 3 degrees toward the pointer (site.js). */
   .hero:hover .screen { transform: translate(-16px, -16px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
   .hero:hover .screen::before { opacity: 1; }
 }

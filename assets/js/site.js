@@ -204,15 +204,15 @@
     const warm = () => hero.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
     hero.addEventListener('pointerenter', warm, { once: true });
     hero.addEventListener('focus', warm, { once: true });
-    // The screenshot leans toward the pointer, up to 2 degrees each way.
+    // The screenshot leans toward the pointer, up to 3 degrees each way.
     const screen = hero.querySelector('.screen');
     if (matchMedia('(hover: hover)').matches && !reduceMotion) {
       hero.addEventListener('pointermove', (event) => {
         const box = hero.getBoundingClientRect();
         const x = (event.clientX - box.left) / box.width - 0.5;
         const y = (event.clientY - box.top) / box.height - 0.5;
-        screen.style.setProperty('--ry', `${(x * 4).toFixed(2)}deg`);
-        screen.style.setProperty('--rx', `${(-y * 4).toFixed(2)}deg`);
+        screen.style.setProperty('--ry', `${(x * 6).toFixed(2)}deg`);
+        screen.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`);
       });
       hero.addEventListener('pointerleave', () => { screen.style.removeProperty('--rx'); screen.style.removeProperty('--ry'); });
     }
