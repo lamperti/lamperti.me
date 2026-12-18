@@ -165,7 +165,10 @@
     const row = from && from !== location.pathname && document.querySelector(`a.row[href="${from}"]`);
     if (!row) return;
     row.classList.add('is-return');
-    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => row.classList.remove('is-return'), 500)));
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
+      row.classList.replace('is-return', 'is-returned');
+      setTimeout(() => row.classList.remove('is-returned'), 400);
+    }, 200)));
   });
 
   // Home: hovering a row tints the page with a breath of its color.
