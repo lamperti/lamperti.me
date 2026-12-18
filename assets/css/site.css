@@ -218,25 +218,28 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (max-width: 809px) {
   .intro > .pill { margin-top: -4px; }
 }
-/* Email pill states (site.js): the labels share one cell and roll vertically, "Email" at rest,
-   "Copy" on hover, "Copied" with its check after a click; the pill's width follows. */
-/* The pill keeps its right edge: labels are set against it, so as the pill opens or closes on
-   the left, text only ever moves vertically (left-set labels slid sideways, a diagonal). */
-.pill:has(.pill-roll) { overflow: hidden; transition: transform 0.45s var(--spring), width 0.45s var(--spring); }
-.pill-roll { display: grid; }
-.pill-roll { justify-content: end; }
-.pill-a, .pill-h, .pill-b { grid-area: 1 / 1; justify-self: end; white-space: nowrap; transition: transform 0.45s var(--spring), opacity 0.2s; }
-.pill-h, .pill-b { opacity: 0; transform: translateY(100%); }
-.pill-h { color: var(--text); }
-.pill-b { display: flex; align-items: center; gap: 4px; color: var(--text); }
-.pill.is-open .pill-a { opacity: 0; transform: translateY(-100%); }
-.pill.is-open .pill-h { opacity: 1; transform: none; }
-.pill.is-copied .pill-a,
-.pill.is-copied .pill-h { opacity: 0; transform: translateY(-100%); }
-.pill.is-copied .pill-b { opacity: 1; transform: none; }
-.pill .check { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* Email pill states (site.js): "Email" at rest, "Copy" on hover, "Copied" after a click. The
+   pill morphs: its width follows the label, which changes with a short fade in place, and on
+   copy a check opens in on the left and draws itself. Text never travels. The pill keeps its
+   right edge, so the label is set against it. */
+.pill:has(.pill-t) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  transition: transform 0.45s var(--spring), width 0.45s var(--spring);
+}
+.pill-t { white-space: nowrap; transition: opacity 0.12s ease-out; }
+.pill-t.is-swapping { opacity: 0; }
+.pill.is-open .pill-t, .pill.is-copied .pill-t { color: var(--text); }
+.pill-ghost { position: absolute; visibility: hidden; white-space: nowrap; }
+.pill-check { display: grid; grid-template-columns: 0fr; transition: grid-template-columns 0.45s var(--spring); }
+.pill-check > span { min-width: 0; overflow: hidden; }
+.pill.is-copied .pill-check { grid-template-columns: 1fr; }
+.pill .check { display: block; width: 12px; height: 12px; margin-right: 4px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; color: var(--text); }
 .pill .check path { stroke-dasharray: 12; stroke-dashoffset: 12; transition: stroke-dashoffset 0.3s ease-out; }
-.pill.is-copied .check path { stroke-dashoffset: 0; transition-delay: 0.12s; }
+.pill.is-copied .check path { stroke-dashoffset: 0; transition-delay: 0.15s; }
 
 /* ---------- Case study prose ---------- */
 .prose { margin-top: 40px; }

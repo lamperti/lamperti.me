@@ -17,22 +17,30 @@
   // iOS Safari applies :active (the press state) only when a touch listener exists.
   document.addEventListener('touchstart', () => {}, { passive: true });
 
-  // Email pill: hovering rolls "Email" up and away to "Copy"; a click copies the address,
-  // and a check draws itself in front of "Copied". The pill's width follows each label.
+  // Email pill: hovering turns "Email" into "Copy"; a click copies the address, and "Copied"
+  // gains a check that draws itself. The pill morphs to each label's width; the text swaps
+  // with a short fade in place, never sliding or rolling.
   document.querySelectorAll('[data-copy]').forEach((el) => {
     if (!navigator.clipboard) return; // the mailto: link does the job
     const label = el.textContent;
-    el.innerHTML = `<span class="pill-roll"><span class="pill-a">${label}</span><span class="pill-h" aria-hidden="true">Copy</span><span class="pill-b" aria-hidden="true"><svg class="check" viewBox="0 0 12 12"><path d="M2.5 6.4 5 8.8 9.5 3.4"/></svg>Copied</span></span>`;
+    el.innerHTML = `<span class="pill-check" aria-hidden="true"><span><svg class="check" viewBox="0 0 12 12"><path d="M2.5 6.4 5 8.8 9.5 3.4"/></svg></span></span><span class="pill-t">${label}</span><span class="pill-ghost" aria-hidden="true"></span>`;
     const status = document.createElement('span');
     status.className = 'visually-hidden';
     status.setAttribute('role', 'status');
     el.after(status);
-    const [a, h, b] = el.querySelectorAll('.pill-a, .pill-h, .pill-b');
+    const text = el.querySelector('.pill-t');
+    const ghost = el.querySelector('.pill-ghost');
+    let swap;
     const set = (open, copied) => {
-      const to = (copied ? b : open ? h : a).offsetWidth + 20;
+      const next = copied ? 'Copied' : open ? 'Copy' : label;
+      ghost.textContent = next;
+      el.style.width = `${ghost.offsetWidth + (copied ? 16 : 0) + 20}px`;
       el.classList.toggle('is-open', open);
       el.classList.toggle('is-copied', copied);
-      el.style.width = `${to}px`;
+      clearTimeout(swap);
+      if (text.textContent === next) { text.classList.remove('is-swapping'); return; }
+      text.classList.add('is-swapping');
+      swap = setTimeout(() => { text.textContent = next; text.classList.remove('is-swapping'); }, 120);
     };
     document.fonts.ready.then(() => set(false, false));
     const reveal = (on) => set(on, el.classList.contains('is-copied'));
