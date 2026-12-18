@@ -349,10 +349,9 @@
     ? [...root.querySelectorAll('video, img:not(.backdrop)')].find((el) => el.getClientRects().length) || root
     : null);
   const previewMain = () => frame.querySelector('.pv-window, .pv-fixed, .pv-phones');
-  // On phones cards crop their images harder, so the card itself travels (already cropped)
-  // instead of its whole image, which would spill out of the frame mid-morph.
+  // On phones the card crops its image harder than the preview shows it, so no morph can be
+  // clean: the preview simply fades and grows in (CSS), and fades out before closing.
   const phone = matchMedia('(max-width: 809px)');
-  const cardVisual = (card) => (phone.matches ? card : visual(card));
   let byKeyboard = false;
   let current = null;
 
@@ -386,7 +385,17 @@
   const open = (card) => {
     if (dialog.open) return;
     current = card;
-    const from = cardVisual(card);
+    if (phone.matches) {
+      frame.replaceChildren(take(card));
+      document.documentElement.classList.add('has-preview');
+      dialog.showModal();
+      fit();
+      frame.querySelectorAll('video').forEach((v) => {
+        if (reduceMotion) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; } else play(v);
+      });
+      return;
+    }
+    const from = visual(card);
     let to = null;
     from.style.viewTransitionName = 'preview';
     morph(() => {
@@ -404,9 +413,15 @@
     }).finally(() => { if (to) to.style.viewTransitionName = ''; });
   };
   const close = () => {
-    if (!dialog.open) return;
+    if (!dialog.open || dialog.classList.contains('is-closing')) return;
+    if (phone.matches) {
+      if (reduceMotion) { dialog.close(); return; }
+      dialog.classList.add('is-closing');
+      setTimeout(() => { dialog.classList.remove('is-closing'); dialog.close(); }, 180);
+      return;
+    }
     const from = visual(previewMain());
-    const to = current && cardVisual(current);
+    const to = current && visual(current);
     if (from) from.style.viewTransitionName = 'preview';
     morph(() => {
       if (from) from.style.viewTransitionName = '';

@@ -1000,7 +1000,16 @@ html.has-preview { overflow: hidden; }
   .pv-phones { gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .pv-phones::-webkit-scrollbar { display: none; }
   .pv-phones picture { margin: 0; scroll-snap-align: center; }
+  /* No morph on phones: the preview fades in as it grows from 96%, and fades out to close. */
+  @media (prefers-reduced-motion: no-preference) {
+    .preview[open] { animation: pv-fade 0.22s ease-out; }
+    .preview[open] .preview-frame { animation: pv-grow 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .preview.is-closing { opacity: 0; transition: opacity 0.18s ease-in; }
+    .preview.is-closing .preview-frame { transform: scale(0.98); transition: transform 0.18s ease-in; }
+  }
 }
+@keyframes pv-fade { from { opacity: 0; } }
+@keyframes pv-grow { from { transform: scale(0.96); } }
 
 /* A card morphs into its preview and back. Browsers without support open it instantly. */
 /* No overshoot, and no additive cross-fade (the default plus-lighter blend washes light areas out):
