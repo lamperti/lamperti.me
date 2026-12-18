@@ -219,7 +219,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .intro > .pill { margin-top: -4px; }
 }
 /* Email pill states (site.js): "Email" at rest, "Copy" on hover, "Copied" after a click. The
-   pill morphs: its width follows the label, which changes with a short fade in place, and on
+   pill morphs: its width follows the label, which cross-dissolves in place, and on
    copy a check opens in on the left and draws itself. Text never travels. The pill keeps its
    right edge, so the label is set against it. */
 .pill:has(.pill-t) {
@@ -230,8 +230,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   overflow: hidden;
   transition: transform 0.45s var(--spring), width 0.45s var(--spring);
 }
-.pill-t { white-space: nowrap; transition: opacity 0.12s ease-out; }
-.pill-t.is-swapping { opacity: 0; }
+/* Labels cross-dissolve: the old word blurs out while the new one blurs in on top of it,
+   both set against the right edge. Never both gone at once, so nothing blinks. */
+.pill-t { display: grid; }
+.pill-t > span { grid-area: 1 / 1; justify-self: end; white-space: nowrap; transition: opacity 0.28s ease-out, filter 0.28s ease-out; }
+.pill-t > .is-out, .pill-t > .is-in { opacity: 0; filter: blur(3px); }
 .pill.is-open .pill-t, .pill.is-copied .pill-t { color: var(--text); }
 .pill-ghost { position: absolute; visibility: hidden; white-space: nowrap; }
 .pill-check { display: grid; grid-template-columns: 0fr; transition: grid-template-columns 0.45s var(--spring); }

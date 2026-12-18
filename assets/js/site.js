@@ -19,28 +19,32 @@
 
   // Email pill: hovering turns "Email" into "Copy"; a click copies the address, and "Copied"
   // gains a check that draws itself. The pill morphs to each label's width; the text swaps
-  // with a short fade in place, never sliding or rolling.
+  // by cross-dissolving in place, never sliding, rolling or blinking.
   document.querySelectorAll('[data-copy]').forEach((el) => {
     if (!navigator.clipboard) return; // the mailto: link does the job
     const label = el.textContent;
-    el.innerHTML = `<span class="pill-check" aria-hidden="true"><span><svg class="check" viewBox="0 0 12 12"><path d="M2.5 6.4 5 8.8 9.5 3.4"/></svg></span></span><span class="pill-t">${label}</span><span class="pill-ghost" aria-hidden="true"></span>`;
+    el.innerHTML = `<span class="pill-check" aria-hidden="true"><span><svg class="check" viewBox="0 0 12 12"><path d="M2.5 6.4 5 8.8 9.5 3.4"/></svg></span></span><span class="pill-t"><span>${label}</span></span><span class="pill-ghost" aria-hidden="true"></span>`;
     const status = document.createElement('span');
     status.className = 'visually-hidden';
     status.setAttribute('role', 'status');
     el.after(status);
     const text = el.querySelector('.pill-t');
     const ghost = el.querySelector('.pill-ghost');
-    let swap;
     const set = (open, copied) => {
       const next = copied ? 'Copied' : open ? 'Copy' : label;
       ghost.textContent = next;
       el.style.width = `${ghost.offsetWidth + (copied ? 16 : 0) + 20}px`;
       el.classList.toggle('is-open', open);
       el.classList.toggle('is-copied', copied);
-      clearTimeout(swap);
-      if (text.textContent === next) { text.classList.remove('is-swapping'); return; }
-      text.classList.add('is-swapping');
-      swap = setTimeout(() => { text.textContent = next; text.classList.remove('is-swapping'); }, 120);
+      const current = text.querySelector('span:not(.is-out)');
+      if (current.textContent === next) return;
+      current.classList.add('is-out');
+      setTimeout(() => current.remove(), 300);
+      const incoming = document.createElement('span');
+      incoming.className = 'is-in';
+      incoming.textContent = next;
+      text.append(incoming);
+      requestAnimationFrame(() => requestAnimationFrame(() => incoming.classList.remove('is-in')));
     };
     document.fonts.ready.then(() => set(false, false));
     const reveal = (on) => set(on, el.classList.contains('is-copied'));
