@@ -291,8 +291,10 @@ body.accented {
   background-blend-mode: soft-light, normal;
 }
 
-/* G toggles a grid overlay: the column edges and an 8px rhythm, in the page's color. */
+/* Layout grid (G, or the small grid button): the real layout, one 672px column on an 8px
+   rhythm, with redline labels for the actual gaps between blocks (site.js). */
 html.show-grid body::after {
+  --line: color-mix(in srgb, var(--accent, #1a98ff) 45%, transparent);
   content: "";
   position: fixed;
   top: 0;
@@ -301,12 +303,75 @@ html.show-grid body::after {
   z-index: 100;
   width: var(--column);
   transform: translateX(-50%);
-  border-inline: 1px solid color-mix(in srgb, var(--accent, #1a98ff) 45%, transparent);
   background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--accent, #1a98ff) 12%, transparent) 0 1px, transparent 1px 8px);
+  box-shadow: -1px 0 var(--line), 1px 0 var(--line);
   pointer-events: none;
 }
 @media (max-width: 809px) {
   html.show-grid body::after { left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
+}
+
+/* Layout B, on trial (?layout=b): a modular grid of 6 columns and 24px gutters (4 and 16px on
+   phones). Home rows set their roles on column 3, like a table; the home screenshot starts on
+   column 2. --gc is one column, as a share of the column box. */
+html.layout-b { --gn: 6; --gg: 24px; }
+@media (max-width: 809px) { html.layout-b { --gn: 4; --gg: 16px; } }
+html.layout-b.show-grid body::after {
+  --gc: calc((100% - (var(--gn) - 1) * var(--gg)) / var(--gn));
+  background:
+    repeating-linear-gradient(to bottom, color-mix(in srgb, var(--accent, #1a98ff) 12%, transparent) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(to right,
+      color-mix(in srgb, var(--accent, #1a98ff) 7%, transparent) 0 var(--gc),
+      transparent var(--gc) calc(var(--gc) + var(--gg)));
+}
+html.layout-b .row .company { flex: none; width: calc(2 * (100% - (var(--gn) - 1) * var(--gg)) / var(--gn) + 2 * var(--gg) - 26px); overflow: hidden; text-overflow: ellipsis; }
+html.layout-b .row .role { margin-left: 0; }
+@media (min-width: 810px) {
+  html.layout-b .hero .screen { left: calc((var(--column) - 5 * var(--gg)) / 6 + var(--gg)); }
+}
+.specs { position: absolute; top: 0; left: 0; z-index: 101; width: 100%; pointer-events: none; }
+.specs > * { position: absolute; }
+.spec-gap { width: 1px; background: var(--accent, #1a98ff); }
+.spec-gap::before,
+.spec-gap::after { content: ""; position: absolute; left: -3px; width: 7px; height: 1px; background: inherit; }
+.spec-gap::before { top: 0; }
+.spec-gap::after { bottom: 0; }
+.spec-label {
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--accent, #1a98ff);
+  color: #fff;
+  font: 500 10px/16px var(--font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.spec-label.is-top { position: fixed; top: 8px; }
+.grid-toggle {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 102;
+  display: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-dock, 0 1px 3px rgba(0, 0, 0, 0.1));
+  color: var(--secondary);
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.2s, color 0.2s, transform 0.45s var(--spring);
+}
+.grid-toggle::after { content: ""; position: absolute; inset: 0; border: 0.5px solid var(--hairline-dock, var(--edge)); border-radius: inherit; }
+.grid-toggle svg { width: 16px; height: 16px; }
+.grid-toggle:hover, .grid-toggle[aria-pressed="true"] { opacity: 1; }
+.grid-toggle[aria-pressed="true"] { color: var(--accent, #1a98ff); }
+.grid-toggle:active { transform: scale(0.92); }
+@media (hover: hover) and (min-width: 810px) {
+  .grid-toggle { display: grid; }
 }
 
 /* ---------- Home: hero ---------- */

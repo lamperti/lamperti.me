@@ -183,10 +183,73 @@
     });
   }
 
-  // G shows a grid overlay: the column and an 8px rhythm.
+  // Layout B, on trial: ?layout=b turns it on for the visit, ?layout=a back off.
+  const layoutParam = new URLSearchParams(location.search).get('layout');
+  if (layoutParam) sessionStorage.setItem('layout', layoutParam);
+  document.documentElement.classList.toggle('layout-b', sessionStorage.getItem('layout') === 'b');
+
+  // Layout grid: G or the small button shows the column, the 8px rhythm and redline labels
+  // measuring the real gaps between blocks, like a Figma spec.
+  const gridButton = document.createElement('button');
+  gridButton.type = 'button';
+  gridButton.className = 'grid-toggle';
+  gridButton.title = 'Layout grid (G)';
+  gridButton.setAttribute('aria-label', 'Show the layout grid');
+  gridButton.setAttribute('aria-pressed', 'false');
+  gridButton.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h11v11h-11zM6.17 2.5v11M9.83 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
+  document.body.append(gridButton);
+  let specs = null;
+  const drawSpecs = () => {
+    specs?.remove();
+    specs = document.createElement('div');
+    specs.className = 'specs';
+    specs.setAttribute('aria-hidden', 'true');
+    const label = (text, css, extra = '') => {
+      const el = document.createElement('span');
+      el.className = `spec-label ${extra}`;
+      el.textContent = text;
+      Object.assign(el.style, css);
+      specs.append(el);
+    };
+    const page = document.querySelector('.page');
+    const box = page.firstElementChild.getBoundingClientRect();
+    label(`${Math.round(box.width)}`, { left: `${box.left + box.width / 2}px`, transform: 'translateX(-50%)' }, 'is-top');
+    if (document.documentElement.classList.contains('layout-b')) {
+      const narrow = innerWidth < 810; const n = narrow ? 4 : 6; const g = narrow ? 16 : 24;
+      const col = (box.width - (n - 1) * g) / n;
+      label(`${Math.round(col)}`, { left: `${box.left + col / 2}px`, transform: 'translateX(-50%)' }, 'is-top');
+      label(`${g}`, { left: `${box.left + col + g / 2}px`, transform: 'translateX(-50%)' }, 'is-top');
+    }
+    // Blocks in reading order: the page's children, and the children of its prose and sections.
+    const blocks = [...page.children]
+      .flatMap((el) => (el.matches('.prose, section') ? [...el.children] : [el]))
+      .filter((el) => el.getClientRects().length && getComputedStyle(el).position !== 'absolute');
+    const x = box.left + scrollX - 12;
+    for (let k = 1; k < blocks.length; k++) {
+      const a = blocks[k - 1].getBoundingClientRect(); const b = blocks[k].getBoundingClientRect();
+      const gap = Math.round(b.top - a.bottom);
+      if (gap < 4) continue;
+      const top = a.bottom + scrollY;
+      const line = document.createElement('span');
+      line.className = 'spec-gap';
+      Object.assign(line.style, { left: `${x}px`, top: `${top}px`, height: `${gap}px` });
+      specs.append(line);
+      label(`${gap}`, { left: `${x - 6}px`, top: `${top + gap / 2 - 8}px`, transform: 'translateX(-100%)' });
+    }
+    document.body.append(specs);
+  };
+  const setGrid = (on) => {
+    document.documentElement.classList.toggle('show-grid', on);
+    gridButton.setAttribute('aria-pressed', String(on));
+    gridButton.setAttribute('aria-label', on ? 'Hide the layout grid' : 'Show the layout grid');
+    if (on) drawSpecs(); else { specs?.remove(); specs = null; }
+  };
+  gridButton.addEventListener('click', () => setGrid(!document.documentElement.classList.contains('show-grid')));
+  addEventListener('resize', () => { if (specs) drawSpecs(); });
+  addEventListener('load', () => { if (specs) drawSpecs(); });
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'g' || event.metaKey || event.ctrlKey || event.altKey || event.target.closest('input, textarea, select, [contenteditable]')) return;
-    document.documentElement.classList.toggle('show-grid');
+    setGrid(!document.documentElement.classList.contains('show-grid'));
   });
 
   // Home screenshot: a click switches it between light and dark mode.
