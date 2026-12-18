@@ -17,13 +17,12 @@
   // iOS Safari applies :active (the press state) only when a touch listener exists.
   document.addEventListener('touchstart', () => {}, { passive: true });
 
-  // Email pill: hovering turns "Email" into "Copy"; a click copies the address, and "Copied"
-  // gains a check that draws itself. The pill morphs to each label's width; the text swaps
-  // by cross-dissolving in place, never sliding, rolling or blinking.
+  // Email pill: hovering turns "Email" into "Copy"; a click copies the address and shows
+  // "✓ Copied". The word changes outright; only the pill's width glides.
   document.querySelectorAll('[data-copy]').forEach((el) => {
     if (!navigator.clipboard) return; // the mailto: link does the job
     const label = el.textContent;
-    el.innerHTML = `<span class="pill-check" aria-hidden="true"><span><svg class="check" viewBox="0 0 12 12"><path d="M2.5 6.4 5 8.8 9.5 3.4"/></svg></span></span><span class="pill-t"><span>${label}</span></span><span class="pill-ghost" aria-hidden="true"></span>`;
+    el.innerHTML = `<svg class="pill-check check" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.4 5 8.8 9.5 3.4"/></svg><span class="pill-t">${label}</span><span class="pill-ghost" aria-hidden="true"></span>`;
     const status = document.createElement('span');
     status.className = 'visually-hidden';
     status.setAttribute('role', 'status');
@@ -36,15 +35,7 @@
       el.style.width = `${ghost.offsetWidth + (copied ? 16 : 0) + 20}px`;
       el.classList.toggle('is-open', open);
       el.classList.toggle('is-copied', copied);
-      const current = text.querySelector('span:not(.is-out)');
-      if (current.textContent === next) return;
-      current.classList.add('is-out');
-      setTimeout(() => current.remove(), 300);
-      const incoming = document.createElement('span');
-      incoming.className = 'is-in';
-      incoming.textContent = next;
-      text.append(incoming);
-      requestAnimationFrame(() => requestAnimationFrame(() => incoming.classList.remove('is-in')));
+      text.textContent = next;
     };
     document.fonts.ready.then(() => set(false, false));
     const reveal = (on) => set(on, el.classList.contains('is-copied'));

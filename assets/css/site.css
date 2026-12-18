@@ -218,10 +218,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (max-width: 809px) {
   .intro > .pill { margin-top: -4px; }
 }
-/* Email pill states (site.js): "Email" at rest, "Copy" on hover, "Copied" after a click. The
-   pill morphs: its width follows the label, which cross-dissolves in place, and on
-   copy a check opens in on the left and draws itself. Text never travels. The pill keeps its
-   right edge, so the label is set against it. */
+/* Email pill states (site.js): "Email" at rest, "Copy" on hover, "✓ Copied" after a click. The
+   word changes outright; only the width glides, from the pill's fixed right edge. */
 .pill:has(.pill-t) {
   position: relative;
   display: inline-flex;
@@ -230,19 +228,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   overflow: hidden;
   transition: transform 0.45s var(--spring), width 0.45s var(--spring);
 }
-/* Labels cross-dissolve: the old word blurs out while the new one blurs in on top of it,
-   both set against the right edge. Never both gone at once, so nothing blinks. */
-.pill-t { display: grid; }
-.pill-t > span { grid-area: 1 / 1; justify-self: end; white-space: nowrap; transition: opacity 0.28s ease-out, filter 0.28s ease-out; }
-.pill-t > .is-out, .pill-t > .is-in { opacity: 0; filter: blur(3px); }
+.pill-t { white-space: nowrap; }
 .pill.is-open .pill-t, .pill.is-copied .pill-t { color: var(--text); }
 .pill-ghost { position: absolute; visibility: hidden; white-space: nowrap; }
-.pill-check { display: grid; grid-template-columns: 0fr; transition: grid-template-columns 0.45s var(--spring); }
-.pill-check > span { min-width: 0; overflow: hidden; }
-.pill.is-copied .pill-check { grid-template-columns: 1fr; }
-.pill .check { display: block; width: 12px; height: 12px; margin-right: 4px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; color: var(--text); }
-.pill .check path { stroke-dasharray: 12; stroke-dashoffset: 12; transition: stroke-dashoffset 0.3s ease-out; }
-.pill.is-copied .check path { stroke-dashoffset: 0; transition-delay: 0.15s; }
+.pill .pill-check { display: none; }
+.pill.is-copied .pill-check { display: block; }
+.pill .check { width: 12px; height: 12px; margin-right: 4px; fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Case study prose ---------- */
 .prose { margin-top: 40px; }
