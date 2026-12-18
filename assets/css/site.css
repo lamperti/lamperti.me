@@ -277,7 +277,7 @@ html.is-tinted body { background-color: color-mix(in srgb, var(--tint) 5%, var(-
 /* Case studies: a soft wash of the study's color at the top of the page. */
 body.accented {
   background:
-    radial-gradient(ellipse 80% 360px at 50% 0, color-mix(in srgb, var(--accent) 12%, transparent), transparent)
+    radial-gradient(ellipse 80% 360px at 50% 0, color-mix(in srgb, var(--accent) 6%, transparent), transparent)
     no-repeat,
     var(--bg);
 }
