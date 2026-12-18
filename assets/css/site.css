@@ -499,9 +499,9 @@ html.layout-b.show-grid body::after {
 .row .swatch { transition: transform 0.45s var(--spring); }
 /* Hover: the dot lights up, a touch larger. */
 @media (hover: hover) {
-  .row:is(a, button):hover .swatch { transform: scale(1.12); }
+  .row:is(a, button):hover .swatch { transform: scale(1.06); }
 }
-a.row.is-armed .swatch { transform: scale(1.12); }
+a.row.is-armed .swatch { transform: scale(1.06); }
 /* Back on the home page, the row of the study just left glows for a moment (site.js). */
 a.row.is-return { background-color: var(--fill-selected); transition: none; }
 a.row.is-returned { transition: background-color 0.3s ease-out; }
@@ -560,10 +560,14 @@ a.row.is-armed .go .external { width: 12px; height: 12px; margin-left: 5px; colo
 
 /* A row with a note (no page of its own): a tap unfolds one line under it (site.js). */
 button.row { width: 100%; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-button.row[aria-expanded="true"] { background-color: var(--fill-hover); }
+/* Open, the row and its note read as one block: the fill moves from the row to the whole item. */
+.rows > li:has(> .note) { border-radius: 24px; background-color: rgba(0, 0, 0, 0); transition: background-color 0.45s var(--spring); }
+.rows > li:has(> .row[aria-expanded="true"]) { background-color: var(--fill-hover); }
+button.row[aria-expanded="true"],
+button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .note { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.45s var(--spring), visibility 0s 0.45s; }
 .note > div { min-height: 0; overflow: hidden; }
-.note p { margin: 0; padding: 6px 16px 10px 42px; color: var(--secondary); text-wrap: pretty; }
+.note p { margin: 0; padding: 0 16px 16px 42px; color: var(--secondary); text-wrap: pretty; }
 .note a { color: var(--text); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
 .note a:hover { text-decoration-color: currentColor; }
 .row[aria-expanded="true"] + .note { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.45s var(--spring), visibility 0s; }
