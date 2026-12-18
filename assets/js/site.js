@@ -349,6 +349,11 @@
     ? [...root.querySelectorAll('video, img:not(.backdrop)')].find((el) => el.getClientRects().length) || root
     : null);
   const previewMain = () => frame.querySelector('.pv-window, .pv-fixed, .pv-phones');
+  // On phones cards crop their images harder, so the card itself travels (already cropped)
+  // instead of its whole image, which would spill out of the frame mid-morph.
+  const phone = matchMedia('(max-width: 809px)');
+  const cardVisual = (card) => (phone.matches ? card : visual(card));
+  let byKeyboard = false;
   let current = null;
 
   // Hovering or focusing a card builds its preview ahead of the click: the images start loading
@@ -381,7 +386,7 @@
   const open = (card) => {
     if (dialog.open) return;
     current = card;
-    const from = visual(card);
+    const from = cardVisual(card);
     let to = null;
     from.style.viewTransitionName = 'preview';
     morph(() => {
@@ -401,7 +406,7 @@
   const close = () => {
     if (!dialog.open) return;
     const from = visual(previewMain());
-    const to = current && visual(current);
+    const to = current && cardVisual(current);
     if (from) from.style.viewTransitionName = 'preview';
     morph(() => {
       if (from) from.style.viewTransitionName = '';
@@ -411,6 +416,8 @@
   };
   dialog.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
   dialog.addEventListener('close', () => {
+    // The dialog hands focus back to the card: keep its ring for keyboard users only.
+    if (!byKeyboard && document.activeElement === current) current.blur();
     frame.replaceChildren();
     document.documentElement.classList.remove('has-preview');
   });
@@ -435,9 +442,9 @@
   cards.forEach((card) => {
     card.addEventListener('pointerenter', () => prepare(card));
     card.addEventListener('focus', () => prepare(card));
-    card.addEventListener('click', () => open(card));
+    card.addEventListener('click', () => { byKeyboard = false; open(card); });
     card.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(card); }
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); byKeyboard = true; open(card); }
     });
   });
 })();
