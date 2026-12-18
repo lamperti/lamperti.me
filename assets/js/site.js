@@ -28,13 +28,8 @@
     status.setAttribute('role', 'status');
     el.after(status);
     const [a, h, b] = el.querySelectorAll('.pill-a, .pill-h, .pill-b');
-    // set(): measure first, then set the delays, then switch the state, so every transition
-    // starts with its delay (a state switched before measuring would start without it).
     const set = (open, copied) => {
       const to = (copied ? b : open ? h : a).offsetWidth + 20;
-      const from = el.getBoundingClientRect().width;
-      el.style.setProperty('--rd', to > from + 2 ? '0.18s' : '0s'); // widen, then roll
-      el.style.setProperty('--wd', to < from - 2 ? '0.18s' : '0s'); // roll, then narrow
       el.classList.toggle('is-open', open);
       el.classList.toggle('is-copied', copied);
       el.style.width = `${to}px`;
