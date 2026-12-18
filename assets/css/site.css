@@ -395,11 +395,11 @@ a.row:hover { background-color: var(--fill-hover); }
   box-shadow: inset 0 0 0 1px var(--swatch-edge);
 }
 .row .swatch { transition: transform 0.45s var(--spring); }
-/* Hover: the dot lights up, a little larger. */
+/* Hover: the dot lights up, a touch larger. */
 @media (hover: hover) {
-  a.row:hover .swatch { transform: scale(1.25); }
+  a.row:hover .swatch { transform: scale(1.12); }
 }
-a.row.is-armed .swatch { transform: scale(1.25); }
+a.row.is-armed .swatch { transform: scale(1.12); }
 /* Back on the home page, the row of the study just left glows for a moment (site.js). */
 a.row.is-return { background-color: var(--fill-selected); transition-duration: 0s; }
 
@@ -496,6 +496,7 @@ a.row.is-armed .go .external { color: var(--secondary); }
 .dock .ring path {
   fill: none;
   stroke: var(--accent);
+  stroke-opacity: 0.4;
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-dasharray: 1 1;
@@ -847,11 +848,12 @@ html.has-preview { overflow: hidden; }
 /* A card morphs into its preview and back. Browsers without support open it instantly. */
 /* No overshoot, and no additive cross-fade (the default plus-lighter blend washes light areas out):
    the incoming image fades in over the outgoing one, which stays opaque underneath. */
-/* Between pages: a home row's dot grows into the case study's app icon and its name becomes
-   the title; the rest of the page fades. Back home, the same path in reverse. */
+/* Between pages: a plain cross-fade, 0.2s. "page" types it apart from the preview morph. */
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
+  @view-transition { navigation: auto; types: page; }
 }
+html:active-view-transition-type(page)::view-transition-old(root) { animation: vt-fade-out 0.2s ease-in-out both; }
+html:active-view-transition-type(page)::view-transition-new(root) { animation: vt-fade-in 0.2s ease-in-out both; }
 ::view-transition-group(*) { animation-duration: 0.42s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
 ::view-transition-old(*),
 ::view-transition-new(*) { mix-blend-mode: normal; }
