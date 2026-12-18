@@ -47,6 +47,10 @@
 }
 
 .theme-dark { color-scheme: dark; }
+/* Grain texture: soft-light barely marks a light page, so light mode gets a denser one. */
+:root { --grain: url("/assets/media/grain-light.png"); }
+.theme-dark { --grain: url("/assets/media/grain-dark.png"); }
+@media (prefers-color-scheme: dark) { :root { --grain: url("/assets/media/grain-dark.png"); } }
 
 /* Browsers without light-dark() (Safari before 17.5) stay in light; CarOS stays dark. */
 @supports not (color: light-dark(#000, #fff)) {
@@ -273,13 +277,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* Home: hovering a row lets the page take on a breath of its color (site.js sets --tint). */
 html.is-tinted,
 html.is-tinted body { background-color: color-mix(in srgb, var(--tint) 2.5%, var(--bg)); }
+/* A faint grain over the tint, blended soft-light so its specks take the color's hue. */
+html.is-tinted body { background-image: var(--grain); background-size: 80px; background-blend-mode: soft-light; }
 
 /* Case studies: a soft wash of the study's color at the top of the page. */
 body.accented {
   background:
+    var(--grain),
     radial-gradient(ellipse 80% 360px at 50% 0, color-mix(in srgb, var(--accent) 6%, transparent), transparent)
     no-repeat,
     var(--bg);
+  background-size: 80px, auto;
+  background-blend-mode: soft-light, normal;
 }
 
 /* G toggles a grid overlay: the column edges and an 8px rhythm, in the page's color. */
