@@ -486,7 +486,7 @@ html.layout-b.show-grid body::after {
   background-color: rgba(0, 0, 0, 0);
   transition: background-color 0.6s var(--spring), transform 0.45s var(--spring);
 }
-a.row:hover { background-color: var(--fill-hover); }
+.row:is(a, button):hover { background-color: var(--fill-hover); }
 
 .row .swatch {
   flex: none;
@@ -499,7 +499,7 @@ a.row:hover { background-color: var(--fill-hover); }
 .row .swatch { transition: transform 0.45s var(--spring); }
 /* Hover: the dot lights up, a touch larger. */
 @media (hover: hover) {
-  a.row:hover .swatch { transform: scale(1.12); }
+  .row:is(a, button):hover .swatch { transform: scale(1.12); }
 }
 a.row.is-armed .swatch { transform: scale(1.12); }
 /* Back on the home page, the row of the study just left glows for a moment (site.js). */
@@ -557,6 +557,16 @@ a.row.is-armed .go .external { width: 12px; height: 12px; margin-left: 5px; colo
   font-family: var(--font-medium); font-weight: var(--medium);
 }
 .section-label + .rows { margin-top: 10px; }
+
+/* A row with a note (no page of its own): a tap unfolds one line under it (site.js). */
+button.row { width: 100%; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+button.row[aria-expanded="true"] { background-color: var(--fill-hover); }
+.note { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.45s var(--spring), visibility 0s 0.45s; }
+.note > div { min-height: 0; overflow: hidden; }
+.note p { margin: 0; padding: 6px 16px 10px 42px; color: var(--secondary); text-wrap: pretty; }
+.note a { color: var(--text); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+.note a:hover { text-decoration-color: currentColor; }
+.row[aria-expanded="true"] + .note { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.45s var(--spring), visibility 0s; }
 
 /* End of a case study: the previous and next ones, drawn as home rows (in home order, no loop). */
 .page > .next { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; width: calc(var(--column) + 32px); margin-top: 80px; font-size: 14px; line-height: 20px; }
@@ -973,11 +983,11 @@ html:active-view-transition-type(page)::view-transition-new(root) { animation: v
 
 /* ---------- Motion preferences ---------- */
 /* Press: links sink a little while held (quick in), then spring back on release. */
-a.row:active { transform: scale(0.98); transition: background-color 0.6s var(--spring), transform 0.1s ease-out; }
+.row:is(a, button):active { transform: scale(0.98); transition: background-color 0.6s var(--spring), transform 0.1s ease-out; }
 .pill:active { transform: scale(0.96); transition: transform 0.1s ease-out; }
 .dock a:active { transform: scale(0.96); transition: color 0.45s var(--spring), transform 0.1s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; }
-  .card[data-preview]:hover, .hero:hover .screen, a.row:active, .pill:active, .dock a:active { transform: none; }
+  .card[data-preview]:hover, .hero:hover .screen, .row:is(a, button):active, .pill:active, .dock a:active { transform: none; }
 }

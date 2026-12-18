@@ -102,6 +102,11 @@
   }
   if (reduceMotion) protos.forEach((p) => { const v = p.querySelector('video'); if (v) v.controls = true; });
 
+  // Rows with a note: a click or tap unfolds the line under the row, another folds it.
+  document.querySelectorAll('button.row[aria-controls]').forEach((row) => {
+    row.addEventListener('click', () => row.setAttribute('aria-expanded', String(row.getAttribute('aria-expanded') !== 'true')));
+  });
+
   // External rows: the first click or tap arms the row (its arrow grows into "Open <site>"),
   // the second opens the site. Elsewhere, Escape or leaving the row puts it back. Keyboard and
   // modified clicks (new tab, new window) open straight away: they are already deliberate.
