@@ -183,10 +183,11 @@
     });
   }
 
-  // Layout B, on trial: ?layout=b turns it on for the visit, ?layout=a back off.
+  // Layout B is the default (class in the HTML); ?layout=a or the A | B switch tries the
+  // one-column layout for the visit.
   const layoutParam = new URLSearchParams(location.search).get('layout');
   if (layoutParam) sessionStorage.setItem('layout', layoutParam);
-  document.documentElement.classList.toggle('layout-b', sessionStorage.getItem('layout') === 'b');
+  document.documentElement.classList.toggle('layout-b', sessionStorage.getItem('layout') !== 'a');
 
   // Layout grid: G or the small button shows the column, the 8px rhythm and redline labels
   // measuring the real gaps between blocks, like a Figma spec.
@@ -198,6 +199,17 @@
   gridButton.setAttribute('aria-pressed', 'false');
   gridButton.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h11v11h-11zM6.17 2.5v11M9.83 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
   document.body.append(gridButton);
+  // With the grid shown, A | B switches between the one-column layout and the 6-column trial.
+  const layoutSwitch = document.createElement('div');
+  layoutSwitch.className = 'layout-switch';
+  layoutSwitch.setAttribute('role', 'group');
+  layoutSwitch.setAttribute('aria-label', 'Layout');
+  layoutSwitch.innerHTML = '<button type="button" data-layout="a" title="One column">A</button><button type="button" data-layout="b" title="Six columns">B</button>';
+  document.body.append(layoutSwitch);
+  const syncSwitch = () => layoutSwitch.querySelectorAll('button').forEach((b) => {
+    b.setAttribute('aria-pressed', String((b.dataset.layout === 'b') === document.documentElement.classList.contains('layout-b')));
+  });
+  syncSwitch();
   let specs = null;
   const drawSpecs = () => {
     specs?.remove();
@@ -244,6 +256,14 @@
     gridButton.setAttribute('aria-label', on ? 'Hide the layout grid' : 'Show the layout grid');
     if (on) drawSpecs(); else { specs?.remove(); specs = null; }
   };
+  layoutSwitch.addEventListener('click', (event) => {
+    const choice = event.target.closest('button')?.dataset.layout;
+    if (!choice) return;
+    sessionStorage.setItem('layout', choice);
+    document.documentElement.classList.toggle('layout-b', choice === 'b');
+    syncSwitch();
+    requestAnimationFrame(() => { if (specs) drawSpecs(); });
+  });
   gridButton.addEventListener('click', () => setGrid(!document.documentElement.classList.contains('show-grid')));
   addEventListener('resize', () => { if (specs) drawSpecs(); });
   addEventListener('load', () => { if (specs) drawSpecs(); });

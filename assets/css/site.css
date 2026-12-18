@@ -311,7 +311,7 @@ html.show-grid body::after {
   html.show-grid body::after { left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
 }
 
-/* Layout B, on trial (?layout=b): a modular grid of 6 columns and 24px gutters (4 and 16px on
+/* Layout B, the default (class on <html>; ?layout=a tries one column): a modular grid of 6 columns and 24px gutters (4 and 16px on
    phones). Home rows set their roles on column 3, like a table; the home screenshot starts on
    column 2. --gc is one column, as a share of the column box. */
 html.layout-b { --gn: 6; --gg: 24px; }
@@ -324,9 +324,10 @@ html.layout-b.show-grid body::after {
       color-mix(in srgb, var(--accent, #1a98ff) 7%, transparent) 0 var(--gc),
       transparent var(--gc) calc(var(--gc) + var(--gg)));
 }
-html.layout-b .row .company { flex: none; width: calc(2 * (100% - (var(--gn) - 1) * var(--gg)) / var(--gn) + 2 * var(--gg) - 26px); overflow: hidden; text-overflow: ellipsis; }
-html.layout-b .row .role { margin-left: 0; }
+/* Phones keep the inline role: a table column there would cut the roles short. */
 @media (min-width: 810px) {
+  html.layout-b .row .company { flex: none; width: calc(2 * (100% - (var(--gn) - 1) * var(--gg)) / var(--gn) + 2 * var(--gg) - 26px); overflow: hidden; text-overflow: ellipsis; }
+  html.layout-b .row .role { margin-left: 0; }
   html.layout-b .hero .screen { left: calc((var(--column) - 5 * var(--gg)) / 6 + var(--gg)); }
 }
 .specs { position: absolute; top: 0; left: 0; z-index: 101; width: 100%; pointer-events: none; }
@@ -370,8 +371,35 @@ html.layout-b .row .role { margin-left: 0; }
 .grid-toggle:hover, .grid-toggle[aria-pressed="true"] { opacity: 1; }
 .grid-toggle[aria-pressed="true"] { color: var(--accent, #1a98ff); }
 .grid-toggle:active { transform: scale(0.92); }
+.layout-switch {
+  position: fixed;
+  right: 64px;
+  bottom: 24px;
+  z-index: 102;
+  display: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-dock, 0 1px 3px rgba(0, 0, 0, 0.1));
+}
+.layout-switch::after { content: ""; position: absolute; inset: 0; border: 0.5px solid var(--hairline-dock, var(--edge)); border-radius: inherit; pointer-events: none; }
+.layout-switch button {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--secondary);
+  font: 500 12px/26px var(--font);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.layout-switch button[aria-pressed="true"] { background: var(--accent, #1a98ff); color: #fff; }
 @media (hover: hover) and (min-width: 810px) {
   .grid-toggle { display: grid; }
+  html.show-grid .layout-switch { display: flex; }
 }
 
 /* ---------- Home: hero ---------- */
