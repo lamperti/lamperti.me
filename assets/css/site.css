@@ -649,11 +649,11 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
   stroke-dashoffset: calc(1 - var(--p, 0));
 }
 
-/* On phones: 16px above a browser toolbar; where the page reaches the screen edge (browsers
-   that hide their toolbar), 21pt above it like an iOS tab bar, clear of the home indicator.
+/* On phones: always 16px above what lies below, a browser toolbar or, where the page reaches
+   the screen edge (browsers that hide their toolbar), the home indicator's safe area.
    Needs viewport-fit=cover, which only reports the insets. */
 @media (max-width: 809px) {
-  .dock { bottom: max(16px, calc(env(safe-area-inset-bottom) - 13px)); width: max-content; }
+  .dock { bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); width: max-content; }
 }
 
 /* Progressive blur band under the Back to home button, on case studies and the 404: 8 stacked
@@ -666,7 +666,7 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
   pointer-events: none;
 }
 @media (max-width: 809px) {
-  .fade { height: calc(max(16px, calc(env(safe-area-inset-bottom) - 13px)) + 76px); } /* follows the button */
+  .fade { height: calc(env(safe-area-inset-bottom, 0px) + 92px); } /* follows the button */
 }
 .fade > * { position: absolute; inset: 0; }
 .fade .contrast { background: linear-gradient(rgba(0, 0, 0, 0), var(--text)); opacity: 0.02; }
