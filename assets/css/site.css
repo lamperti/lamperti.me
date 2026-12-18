@@ -568,8 +568,14 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .note { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.45s var(--spring), visibility 0s 0.45s; }
 .note > div { min-height: 0; overflow: hidden; }
 .note p { margin: 0; padding: 0 16px 16px 42px; color: var(--secondary); text-wrap: pretty; }
-.note a { color: var(--text); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+.note a { white-space: nowrap; color: var(--text); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
 .note a:hover { text-decoration-color: currentColor; }
+.row .rule { transition: opacity 0.3s; }
+.row[aria-expanded="true"] .rule { opacity: 0; } /* open, the note below takes its place */
+/* Layout B: the note sits under the role, on column 3, like the next cell of the table. */
+@media (min-width: 810px) {
+  html.layout-b .note p { padding-left: calc(16px + 2 * (var(--column) - 5 * var(--gg)) / 6 + 2 * var(--gg)); }
+}
 .row[aria-expanded="true"] + .note { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.45s var(--spring), visibility 0s; }
 
 /* End of a case study: the previous and next ones, drawn as home rows (in home order, no loop). */
