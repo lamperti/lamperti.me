@@ -324,37 +324,52 @@
     setGrid(!root.classList.contains('show-grid'));
   });
 
-  // Home screenshot: a click switches it between light and dark mode.
+  // Home screenshot: one slide per product (Height, then Dial). They fade from one to the next
+  // every 4 seconds, and a click shows the next one at once. The row of the product shown gets a
+  // ring around its dot. The rotation waits while the mouse is over the screenshot, while it is
+  // out of view or the tab hidden, and does not run at all with reduced motion.
   const hero = document.querySelector('.hero');
   if (hero) {
-    // The screenshot starts in the page's own mode; pressed shows the other one.
-    const label = () => {
-      const showsDark = (hero.getAttribute('aria-pressed') === 'true') !== isDark();
-      hero.setAttribute('aria-label', `Show the Height screenshot in ${showsDark ? 'light' : 'dark'} mode`);
+    const slides = [...hero.querySelectorAll('.slide')];
+    const rowOf = (slide) => document.querySelector(`.row[data-hero="${slide.dataset.for}"]`);
+    let shown = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-shown')));
+    const show = (index) => {
+      slides[shown].classList.remove('is-shown');
+      rowOf(slides[shown])?.classList.remove('is-hero');
+      shown = (index + slides.length) % slides.length;
+      slides[shown].classList.add('is-shown');
+      rowOf(slides[shown])?.classList.add('is-hero');
+      hero.setAttribute('aria-label', `${slides[shown].dataset.name}. Show ${slides[(shown + 1) % slides.length].dataset.name}`);
     };
-    label();
-    systemDark.addEventListener('change', label);
-    document.addEventListener('appearancechange', label);
-    // Decode the hidden screenshot ahead of the click, so the switch is instant.
+    show(shown);
+    let timer = 0;
+    let inView = true;
+    let hovered = false;
+    const schedule = () => {
+      clearTimeout(timer);
+      if (reduceMotion || slides.length < 2 || !inView || hovered || document.hidden) return;
+      timer = setTimeout(() => { show(shown + 1); schedule(); }, 4000);
+    };
+    new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; schedule(); }).observe(hero);
+    document.addEventListener('visibilitychange', schedule);
+    hero.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { hovered = true; schedule(); } });
+    hero.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') { hovered = false; schedule(); } });
+    hero.addEventListener('click', () => { show(shown + 1); schedule(); });
+    // Decode the other screenshots ahead of their turn, so the fade never shows a blank.
     const warm = () => hero.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
-    hero.addEventListener('pointerenter', warm, { once: true });
-    hero.addEventListener('focus', warm, { once: true });
+    if ('requestIdleCallback' in window) requestIdleCallback(warm); else addEventListener('load', warm);
     // The screenshot leans toward the pointer, up to 3 degrees each way.
-    const screen = hero.querySelector('.screen');
     if (matchMedia('(hover: hover)').matches && !reduceMotion) {
+      const lean = (name, value) => slides.forEach((slide) => slide.querySelector('.screen, .device').style.setProperty(name, value));
       hero.addEventListener('pointermove', (event) => {
         const box = hero.getBoundingClientRect();
         const x = (event.clientX - box.left) / box.width - 0.5;
         const y = (event.clientY - box.top) / box.height - 0.5;
-        screen.style.setProperty('--ry', `${(x * 6).toFixed(2)}deg`);
-        screen.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`);
+        lean('--ry', `${(x * 6).toFixed(2)}deg`);
+        lean('--rx', `${(-y * 6).toFixed(2)}deg`);
       });
-      hero.addEventListener('pointerleave', () => { screen.style.removeProperty('--rx'); screen.style.removeProperty('--ry'); });
+      hero.addEventListener('pointerleave', () => { lean('--rx', null); lean('--ry', null); });
     }
-    hero.addEventListener('click', () => {
-      hero.setAttribute('aria-pressed', String(hero.getAttribute('aria-pressed') !== 'true'));
-      label();
-    });
   }
 
   // Full-screen previews: a card with data-preview opens the content of its <template> in a

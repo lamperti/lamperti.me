@@ -346,7 +346,7 @@ html:is(.layout-b, .grid-vignelli).show-grid body::after {
 @media (min-width: 810px) {
   html.layout-b .row .company { flex: none; width: calc(2 * (100% - (var(--gn) - 1) * var(--gg)) / var(--gn) + 2 * var(--gg) - 26px); overflow: hidden; text-overflow: ellipsis; }
   html.layout-b .row .role { margin-left: 0; }
-  html.layout-b .hero .screen { left: calc((var(--column) - 5 * var(--gg)) / 6 + var(--gg)); }
+  html.layout-b .hero :is(.screen, .device) { left: calc((var(--column) - 5 * var(--gg)) / 6 + var(--gg)); }
 }
 
 /* Vignelli, after the Unigrid (National Park Service) and the New York subway signage. */
@@ -379,7 +379,7 @@ html.grid-vignelli .title-home { color: rgba(255, 255, 255, 0.7); }
 /* Square corners: brochure photographs, not app cards. The screenshots keep their own. */
 html.grid-vignelli :is(.hero, .card) { border-radius: 0; }
 @media (min-width: 810px) {
-  html.grid-vignelli .hero .screen { left: calc((var(--column) - 3 * var(--gg)) / 4 + var(--gg)); }
+  html.grid-vignelli .hero :is(.screen, .device) { left: calc((var(--column) - 3 * var(--gg)) / 4 + var(--gg)); }
 }
 /* Rows: a timetable. A heavy rule opens each list, hairlines separate the rows; company on
    column 1, role on columns 2-3, years on column 4, all flush left. */
@@ -504,7 +504,8 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
 .gp-quote { margin-top: 16px; padding-top: 12px; border-top: 0.5px solid var(--edge); color: var(--muted); text-wrap: pretty; }
 
 /* ---------- Home: hero ---------- */
-/* A button: hovering slides the screenshot, clicking switches it between light and dark mode. */
+/* A button with one slide per product (Height, then Dial): they fade from one to the next every
+   few seconds, a click shows the next one (site.js). Hovering leans the screenshot. */
 .hero {
   position: relative;
   display: block;
@@ -515,7 +516,8 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
   background: var(--hero);
   text-align: left;
 }
-.hero[aria-pressed="true"] { background: var(--hero-dark); }
+.hero .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease; }
+.hero .slide.is-shown { opacity: 1; }
 .hero .screen {
   position: absolute;
   left: 80px;
@@ -537,37 +539,72 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
   opacity: 0;
   transition: opacity 0.45s var(--spring);
 }
+
+/* Dial: the iPhone of dialespresso.app (titanium edge, black bezel, the island), drawn in CSS and
+   cut by the bottom of the hero, so the screen reads larger than life. */
+.hero .device {
+  position: absolute;
+  left: 80px;
+  top: 56px;
+  width: 400px;
+  container-type: inline-size;
+  filter: drop-shadow(0 0 0.5px rgba(43, 38, 33, 0.5));
+  transition: transform 0.45s var(--spring);
+}
+.hero .device::before {
+  content: "";
+  position: absolute;
+  inset: 1.5cqw;
+  z-index: -1;
+  border-radius: 15cqw;
+  box-shadow: 0 2px 6px rgba(30, 24, 18, 0.12), 0 32px 48px -4px rgba(30, 24, 18, 0.22);
+}
+.hero .frame { display: block; padding: 1.43cqw; border-radius: 16cqw; background: linear-gradient(145deg, #dcd9d4, #aca8a2 45%, #d0ccc6 60%, #a09c96); }
+.hero .bezel { display: block; padding: 1.224cqw; border-radius: 14.57cqw; background: #141210; }
+.hero .phone { position: relative; display: block; overflow: hidden; border-radius: 13.346cqw; aspect-ratio: 1206 / 2622; background: light-dark(#efefed, #292623); }
+.hero .phone::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 2.69cqw;
+  left: 50%;
+  width: 27.88cqw;
+  height: 8.17cqw;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  background: #000;
+}
+.hero .phone picture { bottom: auto; height: auto; }
+.hero .phone img { height: auto; }
+
 @media (hover: hover) {
-  .hero .screen { will-change: transform; }
+  .hero :is(.screen, .device) { will-change: transform; }
   .hero .screen::before { will-change: opacity; } /* layers kept: no repaint when the hover starts or ends */
   .hero { perspective: 1600px; }
   /* --rx and --ry: the screenshot leans up to 3 degrees toward the pointer (site.js). */
-  .hero:hover .screen { transform: translate(-16px, -16px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+  .hero:hover :is(.screen, .device) { transform: translate(-16px, -16px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
   .hero:hover .screen::before { opacity: 1; }
 }
 .hero picture { position: absolute; inset: 0; border-radius: inherit; }
 .hero img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; object-position: 0 0; }
-.hero .dark,
-.hero[aria-pressed="true"] .light { opacity: 0; }
-.hero[aria-pressed="true"] .dark { opacity: 1; }
-/* In dark mode the screenshot starts dark too; a click shows the light one. */
+/* Each screenshot follows the page: dark in dark mode. */
+.hero .dark { opacity: 0; }
 @supports (color: light-dark(#000, #fff)) {
   @media (prefers-color-scheme: dark) {
     :root:not(.appearance-light) .hero { background: var(--hero-dark); }
-    :root:not(.appearance-light) .hero[aria-pressed="true"] { background: var(--hero); }
-    :root:not(.appearance-light) :is(.hero .light, .hero[aria-pressed="true"] .dark) { opacity: 0; }
-    :root:not(.appearance-light) :is(.hero .dark, .hero[aria-pressed="true"] .light) { opacity: 1; }
+    :root:not(.appearance-light) .hero .light { opacity: 0; }
+    :root:not(.appearance-light) .hero .dark { opacity: 1; }
   }
   :root.appearance-dark .hero { background: var(--hero-dark); }
-  :root.appearance-dark .hero[aria-pressed="true"] { background: var(--hero); }
-  :root.appearance-dark :is(.hero .light, .hero[aria-pressed="true"] .dark) { opacity: 0; }
-  :root.appearance-dark :is(.hero .dark, .hero[aria-pressed="true"] .light) { opacity: 1; }
+  :root.appearance-dark .hero .light { opacity: 0; }
+  :root.appearance-dark .hero .dark { opacity: 1; }
 }
 
 @media (max-width: 809px) {
   /* A button does not stretch like a block: give it the column width explicitly. */
   .hero { width: calc(100% - 2 * var(--gutter)); height: 320px; }
   .hero .screen { left: 40px; top: 40px; }
+  .hero .device { left: 40px; top: 32px; width: 280px; }
 }
 
 /* ---------- Home: experience rows ---------- */
@@ -602,7 +639,9 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
   background: linear-gradient(color-mix(in oklab, var(--swatch), #fff 20%), var(--swatch) 75%);
   box-shadow: inset 0 0 0 1px var(--swatch-edge);
 }
-.row .swatch { transition: transform 0.45s var(--spring), filter 0.6s ease-out; }
+/* The row of the product shown in the hero: a soft ring of its own color around the dot (site.js). */
+.row .swatch { outline: 4px solid transparent; transition: transform 0.45s var(--spring), filter 0.6s ease-out, outline-color 0.6s ease; }
+.row.is-hero .swatch { outline-color: color-mix(in oklab, var(--swatch) 24%, transparent); }
 /* Hover: the dot lights up, a touch larger, and its hue drifts a little. */
 @media (hover: hover) {
   .row:is(a, button):hover .swatch { transform: scale(1.06); filter: hue-rotate(10deg); }
@@ -1145,5 +1184,5 @@ html:active-view-transition-type(page)::view-transition-new(root) { animation: v
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; }
-  .card[data-preview]:hover, .hero:hover .screen, .row:is(a, button):active, .pill:active, .dock a:active { transform: none; }
+  .card[data-preview]:hover, .hero:hover :is(.screen, .device), .row:is(a, button):active, .pill:active, .dock a:active { transform: none; }
 }

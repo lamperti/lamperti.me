@@ -36,18 +36,34 @@
       <a class="pill" href="mailto:christophe.lamperti@gmail.com" data-copy="christophe.lamperti@gmail.com">Email</a>
     </header>
 
-    <button type="button" class="hero" aria-pressed="false" aria-label="Show the Height screenshot in dark mode">
-      <span class="screen">
-        <picture class="light">
-          <source type="image/avif" srcset="/assets/media/home-hero-740.avif 740w, /assets/media/home-hero-1480.avif 1480w" sizes="740px">
-          <source type="image/webp" srcset="/assets/media/home-hero-740.webp 740w, /assets/media/home-hero-1480.webp 1480w" sizes="740px">
-          <img src="/assets/media/home-hero-1480.png" srcset="/assets/media/home-hero-740.png 740w, /assets/media/home-hero-1480.png 1480w" sizes="740px" width="1480" height="680" alt="The Height 2.0 desktop app: a dark sidebar with Inbox, Snoozed, Assigned to me and Private tasks, next to an inbox of task notifications." fetchpriority="high" decoding="async">
-        </picture>
-        <picture class="dark">
-          <source type="image/avif" srcset="/assets/media/home-hero-dark-740.avif 740w, /assets/media/home-hero-dark-1480.avif 1480w" sizes="740px">
-          <source type="image/webp" srcset="/assets/media/home-hero-dark-740.webp 740w, /assets/media/home-hero-dark-1480.webp 1480w" sizes="740px">
-          <img src="/assets/media/home-hero-dark-1480.png" srcset="/assets/media/home-hero-dark-740.png 740w, /assets/media/home-hero-dark-1480.png 1480w" sizes="740px" width="1480" height="680" alt="The same Height 2.0 inbox in dark mode." loading="lazy" decoding="async">
-        </picture>
+    <button type="button" class="hero" aria-label="Height. Show Dial">
+      <span class="slide is-shown" data-for="height" data-name="Height">
+        <span class="screen">
+          <picture class="light">
+            <source type="image/avif" srcset="/assets/media/home-hero-740.avif 740w, /assets/media/home-hero-1480.avif 1480w" sizes="740px">
+            <source type="image/webp" srcset="/assets/media/home-hero-740.webp 740w, /assets/media/home-hero-1480.webp 1480w" sizes="740px">
+            <img src="/assets/media/home-hero-1480.png" srcset="/assets/media/home-hero-740.png 740w, /assets/media/home-hero-1480.png 1480w" sizes="740px" width="1480" height="680" alt="The Height 2.0 desktop app: a dark sidebar with Inbox, Snoozed, Assigned to me and Private tasks, next to an inbox of task notifications." fetchpriority="high" decoding="async">
+          </picture>
+          <picture class="dark">
+            <source type="image/avif" srcset="/assets/media/home-hero-dark-740.avif 740w, /assets/media/home-hero-dark-1480.avif 1480w" sizes="740px">
+            <source type="image/webp" srcset="/assets/media/home-hero-dark-740.webp 740w, /assets/media/home-hero-dark-1480.webp 1480w" sizes="740px">
+            <img src="/assets/media/home-hero-dark-1480.png" srcset="/assets/media/home-hero-dark-740.png 740w, /assets/media/home-hero-dark-1480.png 1480w" sizes="740px" width="1480" height="680" alt="The same Height 2.0 inbox in dark mode." loading="lazy" decoding="async">
+          </picture>
+        </span>
+      </span>
+      <span class="slide" data-for="dial" data-name="Dial">
+        <span class="device"><span class="frame"><span class="bezel"><span class="phone">
+          <picture class="light">
+            <source type="image/avif" srcset="/assets/media/home-hero-dial-400.avif 400w, /assets/media/home-hero-dial-800.avif 800w" sizes="400px">
+            <source type="image/webp" srcset="/assets/media/home-hero-dial-400.webp 400w, /assets/media/home-hero-dial-800.webp 800w" sizes="400px">
+            <img src="/assets/media/home-hero-dial-800.jpg" srcset="/assets/media/home-hero-dial-400.jpg 400w, /assets/media/home-hero-dial-800.jpg 800w" sizes="400px" width="800" height="929" alt="Dial on iPhone: a shelf of coffee bags in their roasters' colors, Café Integral and Blue Bottle, with the shots pulled this month." fetchpriority="low" decoding="async">
+          </picture>
+          <picture class="dark">
+            <source type="image/avif" srcset="/assets/media/home-hero-dial-dark-400.avif 400w, /assets/media/home-hero-dial-dark-800.avif 800w" sizes="400px">
+            <source type="image/webp" srcset="/assets/media/home-hero-dial-dark-400.webp 400w, /assets/media/home-hero-dial-dark-800.webp 800w" sizes="400px">
+            <img src="/assets/media/home-hero-dial-dark-800.jpg" srcset="/assets/media/home-hero-dial-dark-400.jpg 400w, /assets/media/home-hero-dial-dark-800.jpg 800w" sizes="400px" width="800" height="929" alt="The same Dial shelf in dark mode." loading="lazy" decoding="async">
+          </picture>
+        </span></span></span></span>
       </span>
     </button>
     </div>
@@ -63,7 +79,7 @@
           <span class="years">2025 – now</span>
         </button>
         <div class="note" id="note-copilot"><div><div class="note-body"><p>A personal finance app on iOS, Mac, and web, that makes personal finance easy. I lead design, and now build too.</p><p class="note-actions"><a class="pill go-link" href="https://copilot.money" target="_blank" rel="noopener">Open copilot.money<span class="visually-hidden"> (opens in a new tab)</span><svg class="external" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 4h7v7M12 4 4 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p></div></div></div></li>
-        <li><a class="row" href="/height/">
+        <li><a class="row" href="/height/" data-hero="height">
           <span class="swatch" style="--swatch: #595959" aria-hidden="true"></span>
           <span class="company">Height</span>
           <span class="role">Head of design</span>
@@ -106,7 +122,7 @@
     <section aria-labelledby="projects">
       <h2 id="projects" class="section-label">Projects</h2>
       <ul class="rows">
-        <li><button type="button" class="row" aria-expanded="false" aria-controls="note-dial">
+        <li><button type="button" class="row" aria-expanded="false" aria-controls="note-dial" data-hero="dial">
           <span class="swatch" style="--swatch: #8a7f70" aria-hidden="true"></span>
           <span class="company">Dial</span>
           <span class="role">Espresso app</span>
