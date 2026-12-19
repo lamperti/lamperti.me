@@ -889,6 +889,19 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .fig-foundation .dialog { left: 40px; top: 30px; width: 180px; height: 100px; }
 .fig-foundation .menu { left: 16px; top: 271px; width: 269px; height: 411px; }
 
+/* UI foundation: the same corner of the app (sidebar and inbox) in 1.0 and 2.0, one above the
+   other, at about their real size. Each window shows a 540 x 200 (phones 300 x 200) region of the
+   1120 x 638 screenshot, scaled by --k. */
+.fig-before-after { display: flex; flex-direction: column; justify-content: center; gap: 24px; padding: 0 40px; }
+.fig-before-after .ba { position: relative; }
+.fig-before-after .ba-label { display: block; margin-bottom: 8px; font-size: 14px; line-height: 20px; color: var(--secondary); }
+.fig-before-after .window { --k: calc(592 / 540); position: relative; width: 100%; height: calc(200px * var(--k)); }
+.fig-before-after .window img { width: calc(1120px * var(--k)); height: calc(638px * var(--k)); object-fit: fill; }
+@media (max-width: 809px) {
+  .fig-before-after { gap: 16px; padding: 0 24px; }
+  .fig-before-after .window { --k: calc(294 / 300); }
+}
+
 .fig-app-icons .icons { left: 50%; top: -32px; width: 365px; height: 262px; transform: translateX(-50%); }
 
 .fig-customization .window {
@@ -897,8 +910,17 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
   border-radius: 8px 0 0 8px;
   background: #fff;
 }
+/* Phones: large windows are not shrunk whole (unreadable) but shown about twice as big, cropped
+   on the part where things happen. */
 @media (max-width: 809px) {
-  .fig-customization .window { left: max(40px, 40% - 96px); width: 344px; height: 299px; }
+  .fig-customization .window { left: 24px; top: 24px; width: 600px; height: 521px; } /* the sidebar, on the left */
+  .fig-side-by-side .window { left: auto; right: 16px; top: auto; bottom: -16px; width: 440px; } /* the chat, bottom right, where it folds to the side */
+  .crop-left .centered-window,
+  .crop-right .centered-window,
+  .crop-center .centered-window { width: 560px; }
+  .crop-left .centered-window { left: 24px; right: auto; }
+  .crop-right .centered-window { left: auto; right: 24px; }
+  .crop-center .centered-window { left: 50%; right: auto; transform: translate(-50%, -50%); }
 }
 
 /* ----- Microsoft: UI kit collage ----- */
@@ -1080,12 +1102,15 @@ html.has-preview { overflow: hidden; }
   .pv-phones { gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .pv-phones::-webkit-scrollbar { display: none; }
   .pv-phones picture { margin: 0; scroll-snap-align: center; }
-  /* No morph on phones: the preview fades in as it grows from 96%, and fades out to close. */
+  /* Without View Transitions, no morph on phones: the preview fades in as it grows from 96%, and
+     fades out to close. */
+  @supports not (view-transition-name: none) {
   @media (prefers-reduced-motion: no-preference) {
     .preview[open] { animation: pv-fade 0.22s ease-out; }
     .preview[open] .preview-frame { animation: pv-grow 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .preview.is-closing { opacity: 0; transition: opacity 0.18s ease-in; }
     .preview.is-closing .preview-frame { transform: scale(0.98); transition: transform 0.18s ease-in; }
+  }
   }
 }
 @keyframes pv-fade { from { opacity: 0; } }

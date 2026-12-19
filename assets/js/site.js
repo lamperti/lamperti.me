@@ -90,6 +90,12 @@
     if (active && !reduceMotion) play(v);
     else v.pause();
   };
+  // On phones the whole car is scaled down until its screen fits the width (CSS zoom keeps the
+  // layout in step); at full size only the middle of the screen showed.
+  const fitProtos = () => protos.forEach((p) => {
+    p.style.zoom = innerWidth < 810 ? Math.min(1, (innerWidth - 32) / 744).toFixed(3) : '';
+  });
+  if (protos.length) { fitProtos(); addEventListener('resize', fitProtos); }
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach(({ target, intersectionRect, boundingClientRect }) => {
@@ -375,9 +381,11 @@
     ? [...root.querySelectorAll('video, img:not(.backdrop)')].find((el) => el.getClientRects().length) || root
     : null);
   const previewMain = () => frame.querySelector('.pv-window, .pv-fixed, .pv-phones');
-  // On phones the card crops its image harder than the preview shows it, so no morph can be
-  // clean: the preview simply fades and grows in (CSS), and fades out before closing.
+  // Phones morph too where View Transitions exist (large windows are no longer shrunk whole on
+  // phones, so card and preview show the same thing); elsewhere the preview fades and grows in
+  // (CSS), and fades out before closing.
   const phone = matchMedia('(max-width: 809px)');
+  const fadeOnly = () => phone.matches && (!document.startViewTransition || reduceMotion);
   let byKeyboard = false;
   let current = null;
 
@@ -416,7 +424,7 @@
   const open = (card) => {
     if (dialog.open) return;
     current = card;
-    if (phone.matches) {
+    if (fadeOnly()) {
       frame.replaceChildren(take(card));
       document.documentElement.classList.add('has-preview');
       dialog.showModal();
@@ -445,7 +453,7 @@
   };
   const close = () => {
     if (!dialog.open || dialog.classList.contains('is-closing')) return;
-    if (phone.matches) {
+    if (fadeOnly()) {
       if (reduceMotion) { dialog.close(); return; }
       dialog.classList.add('is-closing');
       setTimeout(() => { dialog.classList.remove('is-closing'); dialog.close(); }, 180);
