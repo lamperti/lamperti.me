@@ -545,8 +545,8 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
 .hero .device {
   position: absolute;
   left: 80px;
-  top: 56px;
-  width: 400px;
+  top: 80px; /* the top of the Height window */
+  width: 340px; /* the hero ends under the first shelf, past the line of shots */
   container-type: inline-size;
   filter: drop-shadow(0 0 0.5px rgba(43, 38, 33, 0.5));
   transition: transform 0.45s var(--spring);
@@ -559,7 +559,12 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
   border-radius: 15cqw;
   box-shadow: 0 2px 6px rgba(30, 24, 18, 0.12), 0 32px 48px -4px rgba(30, 24, 18, 0.22);
 }
-.hero .frame { display: block; padding: 1.43cqw; border-radius: 16cqw; background: linear-gradient(145deg, #dcd9d4, #aca8a2 45%, #d0ccc6 60%, #a09c96); }
+.hero .frame { display: block; padding: 1.43cqw; border-radius: 16cqw; background: var(--titanium); }
+/* In dark mode the phone is the dark titanium one. */
+.hero {
+  --titanium: linear-gradient(145deg, #dcd9d4, #aca8a2 45%, #d0ccc6 60%, #a09c96);
+  --titanium-dark: linear-gradient(145deg, #57544f, #2b2926 45%, #45423e 60%, #24221f);
+}
 .hero .bezel { display: block; padding: 1.224cqw; border-radius: 14.57cqw; background: #141210; }
 .hero .phone { position: relative; display: block; overflow: hidden; border-radius: 13.346cqw; aspect-ratio: 1206 / 2622; background: light-dark(#efefed, #292623); }
 .hero .phone::before {
@@ -594,17 +599,21 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
     :root:not(.appearance-light) .hero { background: var(--hero-dark); }
     :root:not(.appearance-light) .hero .light { opacity: 0; }
     :root:not(.appearance-light) .hero .dark { opacity: 1; }
+    :root:not(.appearance-light) .hero { --titanium: var(--titanium-dark); }
+    :root:not(.appearance-light) .hero .device { filter: drop-shadow(0 0 0.5px rgba(255, 255, 255, 0.25)); }
   }
   :root.appearance-dark .hero { background: var(--hero-dark); }
   :root.appearance-dark .hero .light { opacity: 0; }
   :root.appearance-dark .hero .dark { opacity: 1; }
+  :root.appearance-dark .hero { --titanium: var(--titanium-dark); }
+  :root.appearance-dark .hero .device { filter: drop-shadow(0 0 0.5px rgba(255, 255, 255, 0.25)); }
 }
 
 @media (max-width: 809px) {
   /* A button does not stretch like a block: give it the column width explicitly. */
   .hero { width: calc(100% - 2 * var(--gutter)); height: 320px; }
   .hero .screen { left: 40px; top: 40px; }
-  .hero .device { left: 40px; top: 32px; width: 280px; }
+  .hero .device { left: 40px; top: 40px; width: 252px; }
 }
 
 /* ---------- Home: experience rows ---------- */
