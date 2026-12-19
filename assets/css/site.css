@@ -501,7 +501,6 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
 .seg button:hover { color: var(--text); }
 .seg button[aria-checked="true"] { background: light-dark(#fff, #3a3a3a); color: var(--text); box-shadow: var(--contact); }
 .gp-caption { margin-top: 10px; color: var(--secondary); text-wrap: pretty; }
-.gp-quote { margin-top: 16px; padding-top: 12px; border-top: 0.5px solid var(--edge); color: var(--muted); text-wrap: pretty; }
 
 /* ---------- Home: hero ---------- */
 /* A button with one slide per product (Height, then Dial): they fade from one to the next every

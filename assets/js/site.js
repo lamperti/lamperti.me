@@ -241,8 +241,7 @@
     options.map(([value, text]) => `<button type="button" role="radio" aria-checked="false" data-${key}="${value}">${text}</button>`).join('')}</div>${
     key === 'grid' ? '<p class="gp-caption" aria-live="polite"></p>' : ''}</div>`;
   panel.innerHTML = seg('Grid', 'grid', Object.entries(GRIDS).map(([k, g]) => [k, g.name]))
-    + (root.classList.contains('theme-dark') ? '' : seg('Appearance', 'appearance', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]))
-    + '<p class="gp-quote">Vignelli thought a grid shouldn’t be visible. This button does the opposite.</p>';
+    + (root.classList.contains('theme-dark') ? '' : seg('Appearance', 'appearance', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]));
   document.body.append(panel, gridButton);
   const caption = panel.querySelector('.gp-caption');
   const syncPanel = () => {
