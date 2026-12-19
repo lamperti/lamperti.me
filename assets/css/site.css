@@ -172,7 +172,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 
 .intro .tagline {
-  margin-top: 0; /* name and tagline read as one block on the 20px rhythm */
+  margin-top: 2px; /* SF Pro: title baseline to tagline cap top ~11.4px, a touch more than between
+                      tagline lines (~10.1px), so the pair reads as one block with a clear hierarchy */
   font-size: 14px;
   line-height: 20px;
   color: var(--muted);
