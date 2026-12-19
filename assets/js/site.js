@@ -1,5 +1,5 @@
-// lamperti.me: the only script. Copies the email address, asks before leaving the
-// site, plays videos while they are on screen, activates the CarOS prototypes when half visible,
+// lamperti.me: the only script. Copies the email address, unfolds the notes of the home rows,
+// plays videos while they are on screen, activates the CarOS prototypes when half visible,
 // switches the home screenshot to dark mode, and opens full-screen previews.
 (() => {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -102,39 +102,11 @@
   }
   if (reduceMotion) protos.forEach((p) => { const v = p.querySelector('video'); if (v) v.controls = true; });
 
-  // Rows with a note: a click or tap unfolds the line under the row, another folds it.
+  // Rows without a case study (Copilot Money, Sunrise, Apple, Dial): a click or tap unfolds a
+  // short note under the row, with a pill to the site or the story; another folds it.
   document.querySelectorAll('button.row[aria-controls]').forEach((row) => {
     row.addEventListener('click', () => row.setAttribute('aria-expanded', String(row.getAttribute('aria-expanded') !== 'true')));
   });
-
-  // External rows: the first click or tap arms the row (its years give way to "Open <site>"),
-  // the second opens the site. Elsewhere, Escape or leaving the row puts it back. Keyboard and
-  // modified clicks (new tab, new window) open straight away: they are already deliberate.
-  const disarm = () => document.querySelectorAll('.row.is-armed').forEach((a) => a.classList.remove('is-armed'));
-  const outbound = document.querySelectorAll('a.row[target="_blank"]');
-  outbound.forEach((a) => {
-    a.addEventListener('click', (event) => {
-      const deliberate = event.detail === 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
-      if (deliberate || a.classList.contains('is-armed')) { disarm(); return; }
-      event.preventDefault();
-      disarm();
-      // Measured before arming: the rule is clipped (no layout) to end 10px before the
-      // "Open <site>" label; where the label would reach the role (phones), the role steps aside.
-      // Its left edge never moves, so the cut holds whatever the hover does to its length.
-      const label = a.querySelector('.go-open').getBoundingClientRect();
-      const rule = a.querySelector('.rule').getBoundingClientRect();
-      const role = a.querySelector('.role').getBoundingClientRect();
-      a.style.setProperty('--rule-keep', `${Math.max(0, label.left - 10 - rule.left).toFixed(1)}px`);
-      a.classList.toggle('is-tight', label.left - 10 < role.right);
-      a.classList.add('is-armed');
-    });
-    a.addEventListener('mouseleave', () => a.classList.remove('is-armed'));
-  });
-  if (outbound.length) {
-    document.addEventListener('click', (event) => { if (!event.target.closest('.row.is-armed')) disarm(); });
-    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') disarm(); });
-    addEventListener('pageshow', disarm); // coming back from the other tab or the app
-  }
 
   // Keyboard, on case studies: left and right arrows go to the previous and next case study,
   // Escape goes home. Ignored with modifier keys, in fields, and while a preview is open.
@@ -161,7 +133,7 @@
     ring.append(path);
     dock.append(ring);
     const shape = () => {
-      const w = dock.offsetWidth; const h = dock.offsetHeight; const s = 0.75; const r = h / 2 - s;
+      const w = dock.offsetWidth; const h = dock.offsetHeight; const s = 1; const r = h / 2 - s; // half the 2px stroke
       ring.setAttribute('viewBox', `0 0 ${w} ${h}`);
       path.setAttribute('d', `M ${w / 2} ${s} H ${w - h / 2} A ${r} ${r} 0 0 1 ${w - h / 2} ${h - s} H ${h / 2} A ${r} ${r} 0 0 1 ${h / 2} ${s} Z`);
     };
@@ -192,7 +164,7 @@
   });
 
   // Home: hovering a row tints the page with a breath of its color.
-  const tintRows = document.querySelectorAll('.rows a.row');
+  const tintRows = document.querySelectorAll('.rows .row');
   if (tintRows.length && matchMedia('(hover: hover)').matches) {
     const root = document.documentElement;
     tintRows.forEach((row) => {

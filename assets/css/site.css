@@ -204,6 +204,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .title-home:is(:hover, :focus-visible) svg { opacity: 1; transform: none; }
 }
 .intro .logo { width: 48px; height: 48px; flex: none; }
+/* Case studies: the title block (42px) is centered on the 48px logo. */
+.intro:has(.logo) { align-items: center; }
 
 /* Email pill: copies the address on click (falls back to mailto: without JS). */
 .pill {
@@ -392,14 +394,12 @@ html.grid-vignelli .rows .row {
   border-radius: 0;
 }
 html.grid-vignelli .rows .row:hover,
-html.grid-vignelli .rows > li:has(> .row[aria-expanded="true"]),
-html.grid-vignelli a.row.is-armed { background-color: transparent; }
+html.grid-vignelli .rows > li:has(> .row[aria-expanded="true"]) { background-color: transparent; }
 html.grid-vignelli .rows .row:is(a, button):active { transform: none; }
 html.grid-vignelli .rows .company { margin-left: 0; overflow: hidden; text-overflow: ellipsis; }
 html.grid-vignelli .rows .role { margin-left: 0; }
 html.grid-vignelli .rows .rule { display: none; }
-html.grid-vignelli .rows .go-open { right: 0; }
-html.grid-vignelli .note p { padding: 0 0 16px calc((100% - 3 * var(--gg)) / 4 + var(--gg)); }
+html.grid-vignelli .note-body { padding: 0 0 16px calc((100% - 3 * var(--gg)) / 4 + var(--gg)); }
 /* Phones, 2 columns: company and years on the first line, the role under the company. */
 @media (max-width: 809px) {
   html.grid-vignelli .rows .row { grid-template-columns: 26px calc((100% - var(--gg)) / 2 + var(--gg) - 26px) minmax(0, 1fr); row-gap: 2px; padding: 12px 0; }
@@ -407,7 +407,7 @@ html.grid-vignelli .note p { padding: 0 0 16px calc((100% - 3 * var(--gg)) / 4 +
   html.grid-vignelli .rows .company { grid-row: 1; grid-column: 2; }
   html.grid-vignelli .rows .years { grid-row: 1; grid-column: 3; }
   html.grid-vignelli .rows .role { grid-row: 2; grid-column: 2 / 4; }
-  html.grid-vignelli .note p { padding-left: 26px; }
+  html.grid-vignelli .note-body { padding-left: 26px; }
 }
 /* Case studies: each section title sits under a heavy rule. */
 html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--text); }
@@ -606,7 +606,6 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
 @media (hover: hover) {
   .row:is(a, button):hover .swatch { transform: scale(1.06); }
 }
-a.row.is-armed .swatch { transform: scale(1.06); }
 /* Back on the home page, the row of the study just left glows for a moment (site.js). */
 a.row.is-return { background-color: var(--fill-selected); transition: none; }
 a.row.is-returned { transition: background-color 0.3s ease-out; }
@@ -619,57 +618,6 @@ a.row.is-returned { transition: background-color 0.3s ease-out; }
   :root.appearance-dark:not(.theme-dark) .row .swatch { box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--swatch), #fff 30%); }
 }
 .row .company { margin-left: 10px; font-family: var(--font-medium); font-weight: var(--medium); white-space: nowrap; }
-/* External rows (Copilot Money, Dial). Hover: the years fold away and an arrow takes their place,
-   so the rule runs on to it. A first click or tap arms the row: the arrow grows into a capsule,
-   "Open copilot.money", and a second one opens the site (see site.js).
-   Folding uses grid columns going between 0fr and 1fr, which animate where width cannot. */
-.row .years:has(.go) { display: flex; flex: none; align-items: center; }
-.row :is(.when, .go-arrow) {
-  display: grid;
-  grid-template-columns: 1fr;
-  transition: grid-template-columns 0.45s var(--spring), opacity 0.2s;
-}
-.row :is(.when, .go-arrow) > * { min-width: 0; overflow: hidden; }
-.row .go-arrow { grid-template-columns: 0fr; opacity: 0; }
-.row .go {
-  display: flex;
-  align-items: center;
-  border-radius: 24px;
-  background-color: rgba(0, 0, 0, 0);
-  color: var(--secondary);
-  transition: background-color 0.45s var(--spring), padding 0.45s var(--spring), color 0.2s;
-}
-.row .external { display: block; width: 16px; height: 16px; transition: width 0.45s var(--spring), height 0.45s var(--spring), margin 0.45s var(--spring); }
-@media (hover: hover) {
-  a.row:hover .when { grid-template-columns: 0fr; opacity: 0; }
-  a.row:hover .go-arrow { grid-template-columns: 1fr; opacity: 1; }
-}
-/* Armed (first click or tap): the years give way to "Open <site>" at the row's end, at row
-   size, no capsule (the whole row is the button), and the rule shortens to meet it. Transform
-   and opacity only, nothing laid out again: smooth on phones. site.js measures --rule-keep. */
-a.row:has(.go-open) { position: relative; }
-.row :is(.role, .years) { transition: opacity 0.2s ease-out; }
-.row .go-open {
-  position: absolute;
-  top: 50%;
-  right: 16px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--text);
-  white-space: nowrap;
-  opacity: 0;
-  translate: 0 -50%;
-  pointer-events: none;
-  transition: opacity 0.2s ease-out;
-}
-.row .go-open .external { width: 12px; height: 12px; color: var(--secondary); }
-a.row.is-armed { background-color: var(--fill-hover); }
-.row .rule { clip-path: inset(0 0 0 0); transition: opacity 0.3s, clip-path 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
-a.row.is-armed .years { opacity: 0; }
-a.row.is-armed .rule { clip-path: inset(0 max(0px, calc(100% - var(--rule-keep, 0px))) 0 0); }
-a.row.is-armed.is-tight .role { opacity: 0; }
-a.row.is-armed .go-open { opacity: 1; transition-delay: 0.06s; }
 .row .role { min-width: 0; margin-left: 6px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .rule { flex: 1; min-width: 0; height: 1px; margin: 0 10px; background: var(--line); }
 .row .years { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -691,13 +639,17 @@ button.row[aria-expanded="true"],
 button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .note { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.45s var(--spring), visibility 0s 0.45s; }
 .note > div { min-height: 0; overflow: hidden; }
-.note p { margin: 0; padding: 0 16px 16px 42px; color: var(--secondary); text-wrap: pretty; }
-.note a { white-space: nowrap; color: var(--text); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
-.note a:hover { text-decoration-color: currentColor; }
+.note-body { padding: 0 16px 16px 42px; color: var(--secondary); }
+.note-body p { margin: 0; text-wrap: pretty; }
+/* The way out of a note: a pill like Email, → to a case study, ↗ to another site. */
+.note-actions { margin-top: 10px; }
+.go-link { display: inline-flex; align-items: center; gap: 4px; }
+.go-link:hover { color: var(--text); }
+.go-link .external { width: 12px; height: 12px; flex: none; }
 .row[aria-expanded="true"] .rule { opacity: 0; } /* open, the note below takes its place */
 /* Layout B: the note sits under the role, on column 3, like the next cell of the table. */
 @media (min-width: 810px) {
-  html.layout-b .note p { padding-left: calc(16px + 2 * (var(--column) - 5 * var(--gg)) / 6 + 2 * var(--gg)); }
+  html.layout-b .note-body { padding-left: calc(16px + 2 * (var(--column) - 5 * var(--gg)) / 6 + 2 * var(--gg)); }
 }
 .row[aria-expanded="true"] + .note { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.45s var(--spring), visibility 0s; }
 
@@ -745,11 +697,18 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
   fill: none;
   stroke: var(--accent);
   stroke-opacity: 0.65;
-  stroke-width: 1.5;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-dasharray: 1 1;
   stroke-dashoffset: calc(1 - var(--p, 0));
 }
+
+/* On dark, the study's color is lightened and drawn at full strength: dark accents (Height's gray)
+   would otherwise vanish against the button. */
+@media (prefers-color-scheme: dark) {
+  :root:not(.appearance-light) .dock .ring path { stroke: color-mix(in srgb, var(--accent), #fff 35%); stroke-opacity: 1; }
+}
+:root:is(.appearance-dark, .theme-dark) .dock .ring path { stroke: color-mix(in srgb, var(--accent), #fff 35%); stroke-opacity: 1; }
 
 /* On phones: always 16px above what lies below, a browser toolbar or, where the page reaches
    the screen edge (browsers that hide their toolbar), the home indicator's safe area.
