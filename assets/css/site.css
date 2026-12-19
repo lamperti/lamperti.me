@@ -51,6 +51,10 @@
 :root { --grain: url("/assets/media/grain-light.png"); }
 .theme-dark { --grain: url("/assets/media/grain-dark.png"); }
 @media (prefers-color-scheme: dark) { :root { --grain: url("/assets/media/grain-dark.png"); } }
+/* Appearance picked in the grid panel (Light or Dark; Auto follows the system). Set before the
+   first paint by the inline script of each page. CarOS stays dark whatever the choice. */
+:root.appearance-light:not(.theme-dark) { color-scheme: light; --grain: url("/assets/media/grain-light.png"); }
+:root.appearance-dark { color-scheme: dark; --grain: url("/assets/media/grain-dark.png"); }
 
 /* Browsers without light-dark() (Safari before 17.5) stay in light; CarOS stays dark. */
 @supports not (color: light-dark(#000, #fff)) {
@@ -296,10 +300,21 @@ body.accented {
   body.accented { background: var(--bg); }
 }
 
-/* Layout grid (G, or the small grid button): the real layout, one 672px column on an 8px
-   rhythm, with redline labels for the actual gaps between blocks (site.js). */
+/* ---------- Grids ---------- */
+/* Three grids, picked in the grid panel (site.js) for the visit:
+   - 8pt (no class): the previous one column on an 8px rhythm.
+   - This site (.layout-b, the default, in the HTML): 6 columns, 24px gutters (4 and 16px on phones).
+   - Vignelli (.grid-vignelli): 4 columns (2 on phones), a black band for titles, Helvetica,
+     rules between rows, everything flush left.
+   --gn and --gg are the column count and gutter, read by the overlay and by site.js. */
+html.layout-b { --gn: 6; --gg: 24px; }
+@media (max-width: 809px) { html.layout-b { --gn: 4; --gg: 16px; } }
+html.grid-vignelli { --gn: 4; --gg: 24px; }
+@media (max-width: 809px) { html.grid-vignelli { --gn: 2; --gg: 16px; } }
+
+/* Overlay (G, or the grid button): the column, the 8px rhythm, the columns of the grid, and
+   redline labels for the actual gaps between blocks (site.js). */
 html.show-grid body::after {
-  --line: color-mix(in srgb, var(--accent, #1a98ff) 45%, transparent);
   content: "";
   position: fixed;
   top: 0;
@@ -309,19 +324,13 @@ html.show-grid body::after {
   width: var(--column);
   transform: translateX(-50%);
   background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--accent, #1a98ff) 12%, transparent) 0 1px, transparent 1px 8px);
-  box-shadow: -1px 0 var(--line), 1px 0 var(--line);
+  box-shadow: -1px 0 color-mix(in srgb, var(--accent, #1a98ff) 45%, transparent), 1px 0 color-mix(in srgb, var(--accent, #1a98ff) 45%, transparent);
   pointer-events: none;
 }
 @media (max-width: 809px) {
   html.show-grid body::after { left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
 }
-
-/* Layout B, the default (class on <html>; ?layout=a tries one column): a modular grid of 6 columns and 24px gutters (4 and 16px on
-   phones). Home rows set their roles on column 3, like a table; the home screenshot starts on
-   column 2. --gc is one column, as a share of the column box. */
-html.layout-b { --gn: 6; --gg: 24px; }
-@media (max-width: 809px) { html.layout-b { --gn: 4; --gg: 16px; } }
-html.layout-b.show-grid body::after {
+html:is(.layout-b, .grid-vignelli).show-grid body::after {
   --gc: calc((100% - (var(--gn) - 1) * var(--gg)) / var(--gn));
   background:
     repeating-linear-gradient(to bottom, color-mix(in srgb, var(--accent, #1a98ff) 12%, transparent) 0 1px, transparent 1px 8px),
@@ -329,12 +338,81 @@ html.layout-b.show-grid body::after {
       color-mix(in srgb, var(--accent, #1a98ff) 7%, transparent) 0 var(--gc),
       transparent var(--gc) calc(var(--gc) + var(--gg)));
 }
-/* Phones keep the inline role: a table column there would cut the roles short. */
+
+/* This site: home rows set their roles on column 3, like a table; the home screenshot starts on
+   column 2. Phones keep the inline role: a table column there would cut the roles short. */
 @media (min-width: 810px) {
   html.layout-b .row .company { flex: none; width: calc(2 * (100% - (var(--gn) - 1) * var(--gg)) / var(--gn) + 2 * var(--gg) - 26px); overflow: hidden; text-overflow: ellipsis; }
   html.layout-b .row .role { margin-left: 0; }
   html.layout-b .hero .screen { left: calc((var(--column) - 5 * var(--gg)) / 6 + var(--gg)); }
 }
+
+/* Vignelli, after the Unigrid (National Park Service) and the New York subway signage. */
+html.grid-vignelli {
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-medium: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --medium: 500;
+}
+/* The black band: the header reversed in white, across the whole window. */
+html.grid-vignelli .page { padding-top: 0; }
+html.grid-vignelli .intro { position: relative; isolation: isolate; align-items: center; padding: 40px 0; color: #fff; }
+html.grid-vignelli .intro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: #000;
+}
+html.grid-vignelli .intro h1 { font-weight: 700; }
+html.grid-vignelli .intro .tagline { color: rgba(255, 255, 255, 0.6); }
+html.grid-vignelli .intro > .pill { margin-top: 0; background: rgba(255, 255, 255, 0.14); color: #fff; }
+html.grid-vignelli .intro .pill .check { stroke: #fff; }
+html.grid-vignelli .pill.is-open .pill-t, html.grid-vignelli .pill.is-copied .pill-t { color: #fff; }
+html.grid-vignelli .title-home { color: rgba(255, 255, 255, 0.7); }
+@media (max-width: 809px) {
+  html.grid-vignelli .intro { padding: max(32px, calc(env(safe-area-inset-top) + 16px)) 0 32px; }
+}
+/* Square corners: brochure photographs, not app cards. The screenshots keep their own. */
+html.grid-vignelli :is(.hero, .card) { border-radius: 0; }
+@media (min-width: 810px) {
+  html.grid-vignelli .hero .screen { left: calc((var(--column) - 3 * var(--gg)) / 4 + var(--gg)); }
+}
+/* Rows: a timetable. A heavy rule opens each list, hairlines separate the rows; company on
+   column 1, role on columns 2-3, years on column 4, all flush left. */
+html.grid-vignelli .rows { gap: 0; margin: 40px 0 0; border-top: 2px solid var(--text); }
+html.grid-vignelli .section-label + .rows { margin-top: 8px; }
+html.grid-vignelli .rows > li { border-bottom: 0.5px solid var(--edge); border-radius: 0; }
+html.grid-vignelli .rows .row {
+  display: grid;
+  grid-template-columns: 26px calc((100% - 3 * var(--gg)) / 4 + var(--gg) - 26px) calc((100% - 3 * var(--gg)) / 2 + 2 * var(--gg)) minmax(0, 1fr);
+  align-items: center;
+  padding: 14px 0;
+  border-radius: 0;
+}
+html.grid-vignelli .rows .row:hover,
+html.grid-vignelli .rows > li:has(> .row[aria-expanded="true"]),
+html.grid-vignelli a.row.is-armed { background-color: transparent; }
+html.grid-vignelli .rows .row:is(a, button):active { transform: none; }
+html.grid-vignelli .rows .company { margin-left: 0; overflow: hidden; text-overflow: ellipsis; }
+html.grid-vignelli .rows .role { margin-left: 0; }
+html.grid-vignelli .rows .rule { display: none; }
+html.grid-vignelli .rows .go-open { right: 0; }
+html.grid-vignelli .note p { padding: 0 0 16px calc((100% - 3 * var(--gg)) / 4 + var(--gg)); }
+/* Phones, 2 columns: company and years on the first line, the role under the company. */
+@media (max-width: 809px) {
+  html.grid-vignelli .rows .row { grid-template-columns: 26px calc((100% - var(--gg)) / 2 + var(--gg) - 26px) minmax(0, 1fr); row-gap: 2px; padding: 12px 0; }
+  html.grid-vignelli .rows .swatch { grid-row: 1; grid-column: 1; }
+  html.grid-vignelli .rows .company { grid-row: 1; grid-column: 2; }
+  html.grid-vignelli .rows .years { grid-row: 1; grid-column: 3; }
+  html.grid-vignelli .rows .role { grid-row: 2; grid-column: 2 / 4; }
+  html.grid-vignelli .note p { padding-left: 26px; }
+}
+/* Case studies: each section title sits under a heavy rule. */
+html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--text); }
+
+/* Redlines (site.js) */
 .specs { position: absolute; top: 0; left: 0; z-index: 101; width: 100%; pointer-events: none; }
 .specs > * { position: absolute; }
 .spec-gap { width: 1px; background: var(--accent, #1a98ff); }
@@ -352,12 +430,14 @@ html.layout-b.show-grid body::after {
   white-space: nowrap;
 }
 .spec-label.is-top { position: fixed; top: 8px; }
+
+/* Grid button, bottom right on every page. On phones it lines up with Back to home. */
 .grid-toggle {
   position: fixed;
   right: 24px;
   bottom: 24px;
   z-index: 102;
-  display: none;
+  display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
@@ -373,39 +453,55 @@ html.layout-b.show-grid body::after {
 }
 .grid-toggle::after { content: ""; position: absolute; inset: 0; border: 0.5px solid var(--hairline-dock, var(--edge)); border-radius: inherit; }
 .grid-toggle svg { width: 16px; height: 16px; }
-.grid-toggle:hover, .grid-toggle[aria-pressed="true"] { opacity: 1; }
-.grid-toggle[aria-pressed="true"] { color: var(--accent, #1a98ff); }
+.grid-toggle:hover, .grid-toggle[aria-expanded="true"] { opacity: 1; }
+.grid-toggle[aria-expanded="true"] { color: var(--accent, #1a98ff); }
 .grid-toggle:active { transform: scale(0.92); }
-.layout-switch {
+@media (max-width: 809px) {
+  .grid-toggle { right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); opacity: 0.8; }
+}
+
+/* Grid panel: the grid and the appearance, with a line on each grid. */
+.grid-panel {
   position: fixed;
-  right: 64px;
-  bottom: 24px;
+  right: 24px;
+  bottom: 68px;
   z-index: 102;
-  display: none;
-  gap: 2px;
-  padding: 3px;
+  width: 320px;
+  padding: 16px;
   border-radius: 16px;
   background: var(--surface);
-  box-shadow: var(--shadow-dock, 0 1px 3px rgba(0, 0, 0, 0.1));
+  box-shadow: var(--shadow-float);
+  font-size: 13px;
+  line-height: 18px;
 }
-.layout-switch::after { content: ""; position: absolute; inset: 0; border: 0.5px solid var(--hairline-dock, var(--edge)); border-radius: inherit; pointer-events: none; }
-.layout-switch button {
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border: 0;
-  border-radius: 13px;
-  background: transparent;
+.grid-panel[hidden] { display: none; }
+.grid-panel::after { content: ""; position: absolute; inset: 0; border: 0.5px solid var(--hairline-dock); border-radius: inherit; pointer-events: none; }
+@media (max-width: 809px) {
+  .grid-panel { left: var(--gutter); right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 66px); width: auto; }
+}
+.gp-label { display: block; margin-bottom: 6px; font-family: var(--font-medium); font-weight: var(--medium); color: var(--text); }
+.gp-group + .gp-group { margin-top: 16px; }
+.seg {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--fill-selected);
+}
+.seg button {
+  height: 28px;
+  border-radius: 8px;
   color: var(--secondary);
-  font: 500 12px/26px var(--font);
-  cursor: pointer;
+  font-family: var(--font-medium); font-weight: var(--medium);
+  font-size: 13px;
   transition: background-color 0.2s, color 0.2s;
 }
-.layout-switch button[aria-pressed="true"] { background: var(--accent, #1a98ff); color: #fff; }
-@media (hover: hover) and (min-width: 810px) {
-  .grid-toggle { display: grid; }
-  html.show-grid .layout-switch { display: flex; }
-}
+.seg button:hover { color: var(--text); }
+.seg button[aria-checked="true"] { background: light-dark(#fff, #3a3a3a); color: var(--text); box-shadow: var(--contact); }
+.gp-caption { margin-top: 10px; color: var(--secondary); text-wrap: pretty; }
+.gp-quote { margin-top: 16px; padding-top: 12px; border-top: 0.5px solid var(--edge); color: var(--muted); text-wrap: pretty; }
 
 /* ---------- Home: hero ---------- */
 /* A button: hovering slides the screenshot, clicking switches it between light and dark mode. */
@@ -457,11 +553,15 @@ html.layout-b.show-grid body::after {
 /* In dark mode the screenshot starts dark too; a click shows the light one. */
 @supports (color: light-dark(#000, #fff)) {
   @media (prefers-color-scheme: dark) {
-    .hero { background: var(--hero-dark); }
-    .hero[aria-pressed="true"] { background: var(--hero); }
-    .hero .light, .hero[aria-pressed="true"] .dark { opacity: 0; }
-    .hero .dark, .hero[aria-pressed="true"] .light { opacity: 1; }
+    :root:not(.appearance-light) .hero { background: var(--hero-dark); }
+    :root:not(.appearance-light) .hero[aria-pressed="true"] { background: var(--hero); }
+    :root:not(.appearance-light) :is(.hero .light, .hero[aria-pressed="true"] .dark) { opacity: 0; }
+    :root:not(.appearance-light) :is(.hero .dark, .hero[aria-pressed="true"] .light) { opacity: 1; }
   }
+  :root.appearance-dark .hero { background: var(--hero-dark); }
+  :root.appearance-dark .hero[aria-pressed="true"] { background: var(--hero); }
+  :root.appearance-dark :is(.hero .light, .hero[aria-pressed="true"] .dark) { opacity: 0; }
+  :root.appearance-dark :is(.hero .dark, .hero[aria-pressed="true"] .light) { opacity: 1; }
 }
 
 @media (max-width: 809px) {
@@ -514,8 +614,9 @@ a.row.is-returned { transition: background-color 0.3s ease-out; }
 /* Dark mode: a thin edge in the swatch's own color, lightened, so the dots keep their painted look. */
 @supports (color: light-dark(#000, #fff)) {
   @media (prefers-color-scheme: dark) {
-    :root:not(.theme-dark) .row .swatch { box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--swatch), #fff 30%); }
+    :root:not(.theme-dark):not(.appearance-light) .row .swatch { box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--swatch), #fff 30%); }
   }
+  :root.appearance-dark:not(.theme-dark) .row .swatch { box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--swatch), #fff 30%); }
 }
 .row .company { margin-left: 10px; font-family: var(--font-medium); font-weight: var(--medium); white-space: nowrap; }
 /* External rows (Copilot Money, Dial). Hover: the years fold away and an arrow takes their place,
@@ -723,10 +824,13 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
    animation (drawn on white) is inverted onto the card color, hues kept. */
 @supports (color: light-dark(#000, #fff)) {
   @media (prefers-color-scheme: dark) {
-    :root:not(.theme-dark) .card .backdrop { opacity: 0.12; }
-    :root:not(.theme-dark) .card.white { background: var(--card); }
-    :root:not(.theme-dark) .card.white video { filter: invert(0.89) hue-rotate(180deg); }
+    :root:not(.theme-dark):not(.appearance-light) .card .backdrop { opacity: 0.12; }
+    :root:not(.theme-dark):not(.appearance-light) .card.white { background: var(--card); }
+    :root:not(.theme-dark):not(.appearance-light) .card.white video { filter: invert(0.89) hue-rotate(180deg); }
   }
+  :root.appearance-dark:not(.theme-dark) .card .backdrop { opacity: 0.12; }
+  :root.appearance-dark:not(.theme-dark) .card.white { background: var(--card); }
+  :root.appearance-dark:not(.theme-dark) .card.white video { filter: invert(0.89) hue-rotate(180deg); }
 }
 
 /* A macOS-like app window with the standard shadow. */

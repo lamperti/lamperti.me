@@ -141,7 +141,7 @@
   if (document.querySelector('.title-home, .next')) {
     document.addEventListener('keydown', (event) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-      if (event.target.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
+      if (event.target.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]') || document.documentElement.classList.contains('show-grid')) return;
       const go = { ArrowLeft: 'a[rel="prev"]', ArrowRight: 'a[rel="next"]', Escape: '.title-home' }[event.key];
       const link = go && document.querySelector(go);
       if (link) location.href = link.href;
@@ -203,33 +203,77 @@
     });
   }
 
-  // Layout B is the default (class in the HTML); ?layout=a or the A | B switch tries the
-  // one-column layout for the visit.
-  const layoutParam = new URLSearchParams(location.search).get('layout');
-  if (layoutParam) sessionStorage.setItem('layout', layoutParam);
-  document.documentElement.classList.toggle('layout-b', sessionStorage.getItem('layout') !== 'a');
+  // Grids and appearance. Three grids, kept for the visit (?grid=8pt|vignelli|site also works):
+  // 8pt (no class), This site (.layout-b, the default, in the HTML) and Vignelli (.grid-vignelli).
+  // Appearance (Auto, Light, Dark) is kept across visits. The inline script in each page's head
+  // applies both before the first paint; this only changes them.
+  const root = document.documentElement;
+  const GRIDS = {
+    '8pt': { name: '8pt', caption: 'My previous grid: every spacing a multiple of 8, common in product design systems. Simple to apply, but made for mobile. On desktop, it didn’t use the space to create distance and tension.' },
+    vignelli: { name: 'Vignelli', caption: 'Massimo Vignelli designed the New York subway signage (still in use today) and the Unigrid for the National Park Service brochures. Colorful, organized, logical, and timeless. This version uses the Unigrid: a black band for titles and a strict grid.' },
+    site: { name: 'This site', caption: 'Six columns on an 8pt rhythm, so roles line up from one row to the next and the screenshot starts on the second column. Case studies all follow a similar format, so a more complex grid would have meant time spent on UI details instead of the writing.' },
+  };
+  const store = (area, key, value) => { try { if (value == null) area.removeItem(key); else area.setItem(key, value); } catch {} };
+  const read = (area, key) => { try { return area.getItem(key); } catch { return null; } };
+  const currentGrid = () => (root.classList.contains('grid-vignelli') ? 'vignelli' : root.classList.contains('layout-b') ? 'site' : '8pt');
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
+  const appearance = () => (root.classList.contains('appearance-dark') ? 'dark' : root.classList.contains('appearance-light') ? 'light' : 'auto');
+  const isDark = () => root.classList.contains('theme-dark') || appearance() === 'dark' || (appearance() === 'auto' && systemDark.matches);
+  // The browser bars follow the page: black under the Vignelli band, else the page color.
+  const metas = [...document.querySelectorAll('meta[name="theme-color"]')];
+  metas.forEach((m) => { m.dataset.content = m.content; m.dataset.media = m.media; });
+  const syncBars = () => metas.forEach((m) => {
+    if (root.classList.contains('grid-vignelli')) { m.content = '#000000'; m.media = m.dataset.media; return; }
+    const forced = appearance() !== 'auto';
+    m.content = forced ? (isDark() ? '#161616' : '#fdfdfd') : m.dataset.content;
+    m.media = forced ? '' : m.dataset.media;
+  });
+  const applyGrid = (grid) => {
+    root.classList.toggle('layout-b', grid === 'site');
+    root.classList.toggle('grid-vignelli', grid === 'vignelli');
+    store(sessionStorage, 'grid', grid === 'site' ? null : grid);
+    syncBars();
+  };
+  const applyAppearance = (value) => {
+    root.classList.toggle('appearance-light', value === 'light');
+    root.classList.toggle('appearance-dark', value === 'dark');
+    store(localStorage, 'appearance', value === 'auto' ? null : value);
+    syncBars();
+    document.dispatchEvent(new Event('appearancechange'));
+  };
+  const gridParam = new URLSearchParams(location.search).get('grid');
+  if (gridParam in GRIDS) applyGrid(gridParam); else syncBars();
+  systemDark.addEventListener('change', syncBars);
 
-  // Layout grid: G or the small button shows the column, the 8px rhythm and redline labels
-  // measuring the real gaps between blocks, like a Figma spec.
   const gridButton = document.createElement('button');
   gridButton.type = 'button';
   gridButton.className = 'grid-toggle';
-  gridButton.title = 'Layout grid (G)';
-  gridButton.setAttribute('aria-label', 'Show the layout grid');
-  gridButton.setAttribute('aria-pressed', 'false');
+  gridButton.title = 'Grid (G)';
+  gridButton.setAttribute('aria-label', 'Show the grid');
+  gridButton.setAttribute('aria-expanded', 'false');
+  gridButton.setAttribute('aria-controls', 'grid-panel');
   gridButton.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h11v11h-11zM6.17 2.5v11M9.83 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
-  document.body.append(gridButton);
-  // With the grid shown, A | B switches between the one-column layout and the 6-column trial.
-  const layoutSwitch = document.createElement('div');
-  layoutSwitch.className = 'layout-switch';
-  layoutSwitch.setAttribute('role', 'group');
-  layoutSwitch.setAttribute('aria-label', 'Layout');
-  layoutSwitch.innerHTML = '<button type="button" data-layout="a" title="One column">A</button><button type="button" data-layout="b" title="Six columns">B</button>';
-  document.body.append(layoutSwitch);
-  const syncSwitch = () => layoutSwitch.querySelectorAll('button').forEach((b) => {
-    b.setAttribute('aria-pressed', String((b.dataset.layout === 'b') === document.documentElement.classList.contains('layout-b')));
-  });
-  syncSwitch();
+  const panel = document.createElement('div');
+  panel.className = 'grid-panel';
+  panel.id = 'grid-panel';
+  panel.hidden = true;
+  panel.setAttribute('role', 'group');
+  panel.setAttribute('aria-label', 'Grid and appearance');
+  const seg = (label, key, options) => `<div class="gp-group"><span class="gp-label" id="gp-${key}">${label}</span><div class="seg" role="radiogroup" aria-labelledby="gp-${key}">${
+    options.map(([value, text]) => `<button type="button" role="radio" aria-checked="false" data-${key}="${value}">${text}</button>`).join('')}</div>${
+    key === 'grid' ? '<p class="gp-caption" aria-live="polite"></p>' : ''}</div>`;
+  panel.innerHTML = seg('Grid', 'grid', Object.entries(GRIDS).map(([k, g]) => [k, g.name]))
+    + (root.classList.contains('theme-dark') ? '' : seg('Appearance', 'appearance', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]))
+    + '<p class="gp-quote">Vignelli thought a grid shouldn’t be visible. This button does the opposite.</p>';
+  document.body.append(panel, gridButton);
+  const caption = panel.querySelector('.gp-caption');
+  const syncPanel = () => {
+    const grid = currentGrid();
+    panel.querySelectorAll('[data-grid]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.grid === grid)));
+    panel.querySelectorAll('[data-appearance]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.appearance === appearance())));
+    caption.textContent = GRIDS[grid].caption;
+  };
+
   let specs = null;
   const drawSpecs = () => {
     specs?.remove();
@@ -246,8 +290,9 @@
     const page = document.querySelector('.page');
     const box = page.firstElementChild.getBoundingClientRect();
     label(`${Math.round(box.width)}`, { left: `${box.left + box.width / 2}px`, transform: 'translateX(-50%)' }, 'is-top');
-    if (document.documentElement.classList.contains('layout-b')) {
-      const narrow = innerWidth < 810; const n = narrow ? 4 : 6; const g = narrow ? 16 : 24;
+    const n = parseFloat(getComputedStyle(root).getPropertyValue('--gn'));
+    const g = parseFloat(getComputedStyle(root).getPropertyValue('--gg'));
+    if (currentGrid() !== '8pt' && n && g) {
       const col = (box.width - (n - 1) * g) / n;
       label(`${Math.round(col)}`, { left: `${box.left + col / 2}px`, transform: 'translateX(-50%)' }, 'is-top');
       label(`${g}`, { left: `${box.left + col + g / 2}px`, transform: 'translateX(-50%)' }, 'is-top');
@@ -256,7 +301,9 @@
     const blocks = [...page.children]
       .flatMap((el) => (el.matches('.prose, section') ? [...el.children] : [el]))
       .filter((el) => el.getClientRects().length && getComputedStyle(el).position !== 'absolute');
-    const x = box.left + scrollX - 12;
+    // Redlines in the left margin; on phones the margin is too narrow, so they go just inside it.
+    const inside = box.left < 48;
+    const x = box.left + scrollX + (inside ? 8 : -12);
     for (let k = 1; k < blocks.length; k++) {
       const a = blocks[k - 1].getBoundingClientRect(); const b = blocks[k].getBoundingClientRect();
       const gap = Math.round(b.top - a.bottom);
@@ -266,43 +313,50 @@
       line.className = 'spec-gap';
       Object.assign(line.style, { left: `${x}px`, top: `${top}px`, height: `${gap}px` });
       specs.append(line);
-      label(`${gap}`, { left: `${x - 6}px`, top: `${top + gap / 2 - 8}px`, transform: 'translateX(-100%)' });
+      label(`${gap}`, inside
+        ? { left: `${x + 6}px`, top: `${top + gap / 2 - 8}px` }
+        : { left: `${x - 6}px`, top: `${top + gap / 2 - 8}px`, transform: 'translateX(-100%)' });
     }
     document.body.append(specs);
   };
   const setGrid = (on) => {
-    document.documentElement.classList.toggle('show-grid', on);
-    gridButton.setAttribute('aria-pressed', String(on));
-    gridButton.setAttribute('aria-label', on ? 'Hide the layout grid' : 'Show the layout grid');
-    if (on) drawSpecs(); else { specs?.remove(); specs = null; }
+    root.classList.toggle('show-grid', on);
+    panel.hidden = !on;
+    gridButton.setAttribute('aria-expanded', String(on));
+    gridButton.setAttribute('aria-label', on ? 'Hide the grid' : 'Show the grid');
+    if (on) { syncPanel(); drawSpecs(); } else { specs?.remove(); specs = null; }
   };
-  layoutSwitch.addEventListener('click', (event) => {
-    const choice = event.target.closest('button')?.dataset.layout;
-    if (!choice) return;
-    sessionStorage.setItem('layout', choice);
-    document.documentElement.classList.toggle('layout-b', choice === 'b');
-    syncSwitch();
-    requestAnimationFrame(() => { if (specs) drawSpecs(); });
+  // Switching grids recomposes the page: a quick cross-fade where View Transitions exist.
+  const recompose = (update) => {
+    if (document.startViewTransition && !reduceMotion) document.startViewTransition(update);
+    else update();
+  };
+  panel.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.grid) recompose(() => { applyGrid(button.dataset.grid); syncPanel(); if (specs) drawSpecs(); });
+    if (button.dataset.appearance) { applyAppearance(button.dataset.appearance); syncPanel(); }
   });
-  gridButton.addEventListener('click', () => setGrid(!document.documentElement.classList.contains('show-grid')));
+  gridButton.addEventListener('click', () => setGrid(!root.classList.contains('show-grid')));
   addEventListener('resize', () => { if (specs) drawSpecs(); });
   addEventListener('load', () => { if (specs) drawSpecs(); });
   document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && root.classList.contains('show-grid')) { setGrid(false); return; }
     if (event.key !== 'g' || event.metaKey || event.ctrlKey || event.altKey || event.target.closest('input, textarea, select, [contenteditable]')) return;
-    setGrid(!document.documentElement.classList.contains('show-grid'));
+    setGrid(!root.classList.contains('show-grid'));
   });
 
   // Home screenshot: a click switches it between light and dark mode.
   const hero = document.querySelector('.hero');
   if (hero) {
     // The screenshot starts in the page's own mode; pressed shows the other one.
-    const pageDark = matchMedia('(prefers-color-scheme: dark)');
     const label = () => {
-      const showsDark = (hero.getAttribute('aria-pressed') === 'true') !== pageDark.matches;
+      const showsDark = (hero.getAttribute('aria-pressed') === 'true') !== isDark();
       hero.setAttribute('aria-label', `Show the Height screenshot in ${showsDark ? 'light' : 'dark'} mode`);
     };
     label();
-    pageDark.addEventListener('change', label);
+    systemDark.addEventListener('change', label);
+    document.addEventListener('appearancechange', label);
     // Decode the hidden screenshot ahead of the click, so the switch is instant.
     const warm = () => hero.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
     hero.addEventListener('pointerenter', warm, { once: true });
