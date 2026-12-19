@@ -189,7 +189,7 @@
   const GRIDS = {
     '8pt': { name: '8pt', caption: 'My previous grid: every spacing a multiple of 8, common in product design systems. Simple to apply, but made for mobile. On desktop, it didn’t use the space to create distance and tension.' },
     vignelli: { name: 'Vignelli', caption: 'Massimo Vignelli designed the New York subway signage (still in use today) and the Unigrid for the National Park Service brochures. Colorful, organized, logical, and timeless. This version uses the Unigrid: a black band for titles and a strict grid.' },
-    site: { name: 'This site', caption: 'Six columns (four on phones) on an 8pt rhythm, so roles line up from one row to the next and the screenshot starts on the second column. Case studies all follow a similar format, so a more complex grid would have meant time spent on UI details instead of the writing.' },
+    site: { name: 'This site', caption: 'Six columns on an 8pt rhythm, so roles line up from one row to the next and the screenshot starts on the second column. Case studies all follow a similar format, so a more complex grid would have meant time spent on UI details instead of the writing.' },
   };
   const store = (area, key, value) => { try { if (value == null) area.removeItem(key); else area.setItem(key, value); } catch {} };
   const read = (area, key) => { try { return area.getItem(key); } catch { return null; } };
