@@ -613,7 +613,7 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
   /* A button does not stretch like a block: give it the column width explicitly. */
   .hero { width: calc(100% - 2 * var(--gutter)); height: 320px; }
   .hero .screen { left: 40px; top: 40px; }
-  .hero .device { left: 40px; top: 40px; width: 252px; }
+  .hero .device { left: calc(50% - 126px); top: 40px; width: 252px; } /* centered: the phone is narrower than the hero */
 }
 
 /* ---------- Home: experience rows ---------- */
