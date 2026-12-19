@@ -562,10 +562,10 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
 /* In dark mode the phone is the dark titanium one. */
 .hero {
   --titanium: linear-gradient(145deg, #dcd9d4, #aca8a2 45%, #d0ccc6 60%, #a09c96);
-  --titanium-dark: linear-gradient(145deg, #57544f, #2b2926 45%, #45423e 60%, #24221f);
+  --titanium-dark: linear-gradient(145deg, #59595b, #2c2c2e 45%, #464648 60%, #252527); /* graphite, like Dial's dark mode */
 }
 .hero .bezel { display: block; padding: 1.224cqw; border-radius: 14.57cqw; background: #141210; }
-.hero .phone { position: relative; display: block; overflow: hidden; border-radius: 13.346cqw; aspect-ratio: 1206 / 2622; background: light-dark(#efefed, #292623); }
+.hero .phone { position: relative; display: block; overflow: hidden; border-radius: 13.346cqw; aspect-ratio: 1206 / 2622; background: light-dark(#efefed, #252525); }
 .hero .phone::before {
   content: "";
   position: absolute;
@@ -690,7 +690,7 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .note-body { padding: 0 16px 16px 42px; color: var(--secondary); }
 .note-body p { margin: 0; text-wrap: pretty; }
 /* The way out of a note: a pill like Email, → to a case study, ↗ to another site. */
-.note-actions { margin-top: 10px; }
+.note-body .note-actions { margin-top: 16px; } /* .note-body p sets margin 0: this needs the same weight */
 .go-link { display: inline-flex; align-items: center; gap: 4px; }
 .go-link:hover { color: var(--text); }
 .go-link .external { width: 12px; height: 12px; flex: none; }
@@ -751,12 +751,12 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
   stroke-dashoffset: calc(1 - var(--p, 0));
 }
 
-/* On dark, the study's color is lightened and drawn at full strength: dark accents (Height's gray)
-   would otherwise vanish against the button. */
+/* On dark, the study's own color at full strength, so it stands out. Height's accent is a dark gray
+   that would vanish against the button: it sets a lighter one (--ring-dark on its <html>). */
 @media (prefers-color-scheme: dark) {
-  :root:not(.appearance-light) .dock .ring path { stroke: color-mix(in srgb, var(--accent), #fff 35%); stroke-opacity: 1; }
+  :root:not(.appearance-light) .dock .ring path { stroke: var(--ring-dark, var(--accent)); stroke-opacity: 1; }
 }
-:root:is(.appearance-dark, .theme-dark) .dock .ring path { stroke: color-mix(in srgb, var(--accent), #fff 35%); stroke-opacity: 1; }
+:root:is(.appearance-dark, .theme-dark) .dock .ring path { stroke: var(--ring-dark, var(--accent)); stroke-opacity: 1; }
 
 /* On phones: always 16px above what lies below, a browser toolbar or, where the page reaches
    the screen edge (browsers that hide their toolbar), the home indicator's safe area.
