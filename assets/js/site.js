@@ -119,7 +119,8 @@
   if (document.querySelector('.title-home, .next')) {
     document.addEventListener('keydown', (event) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-      if (event.target.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]') || document.documentElement.classList.contains('show-grid')) return;
+      if (event.target.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
+      if (event.key === 'Escape' && document.documentElement.classList.contains('show-grid')) return; // Escape hides the grid first
       const go = { ArrowLeft: 'a[rel="prev"]', ArrowRight: 'a[rel="next"]', Escape: '.title-home' }[event.key];
       const link = go && document.querySelector(go);
       if (link) location.href = link.href;
@@ -181,19 +182,21 @@
     });
   }
 
-  // Grids and appearance. Three grids, kept for the visit (?grid=8pt|vignelli|site also works):
-  // 8pt (no class), This site (.layout-b, the default, in the HTML) and Vignelli (.grid-vignelli).
-  // Appearance (Auto, Light, Dark) is kept across visits. The inline script in each page's head
-  // applies both before the first paint; this only changes them.
+  // Grids and appearance. The grid button cycles: This site's grid shown, Vignelli, 8pt, then off;
+  // each step shows a one-line note above the button for a few seconds. The choice is kept for
+  // the visit (?grid=site|vignelli|8pt also works). Next to it, a second button switches between
+  // light and dark, kept across visits. The inline script in each page's head applies both before
+  // the first paint; this only changes them.
   const root = document.documentElement;
   const GRIDS = {
-    '8pt': { name: '8pt', caption: 'My previous grid: every spacing a multiple of 8, common in product design systems. Simple to apply, but made for mobile. On desktop, it didn’t use the space to create distance and tension.' },
-    vignelli: { name: 'Vignelli', caption: 'Massimo Vignelli designed the New York subway signage (still in use today) and the Unigrid for the National Park Service brochures. Colorful, organized, logical, and timeless. This version uses the Unigrid: a black band for titles and a strict grid.' },
-    site: { name: 'This site', caption: 'Six columns (four on phones) on an 8pt rhythm, so roles line up from one row to the next and the screenshot starts on the second column. Case studies all follow a similar format, so a more complex grid would have meant time spent on UI details instead of the writing.' },
+    site: { name: 'This site', line: 'Six columns on an 8pt rhythm, kept simple so the time goes into the writing.' },
+    vignelli: { name: 'Vignelli', line: 'After Massimo Vignelli’s Unigrid for the National Park Service: a black band for titles and a strict grid.' },
+    '8pt': { name: '8pt', line: 'My previous grid: every spacing a multiple of 8, made for mobile more than for desktop.' },
   };
+  const CYCLE = [null, 'site', 'vignelli', '8pt'];
   const store = (area, key, value) => { try { if (value == null) area.removeItem(key); else area.setItem(key, value); } catch {} };
-  const read = (area, key) => { try { return area.getItem(key); } catch { return null; } };
   const currentGrid = () => (root.classList.contains('grid-vignelli') ? 'vignelli' : root.classList.contains('layout-b') ? 'site' : '8pt');
+  const shownGrid = () => (root.classList.contains('show-grid') ? currentGrid() : null);
   const systemDark = matchMedia('(prefers-color-scheme: dark)');
   const appearance = () => (root.classList.contains('appearance-dark') ? 'dark' : root.classList.contains('appearance-light') ? 'light' : 'auto');
   const isDark = () => root.classList.contains('theme-dark') || appearance() === 'dark' || (appearance() === 'auto' && systemDark.matches);
@@ -206,12 +209,6 @@
     m.content = forced ? (isDark() ? '#161616' : '#fdfdfd') : m.dataset.content;
     m.media = forced ? '' : m.dataset.media;
   });
-  const applyGrid = (grid) => {
-    root.classList.toggle('layout-b', grid === 'site');
-    root.classList.toggle('grid-vignelli', grid === 'vignelli');
-    store(sessionStorage, 'grid', grid === 'site' ? null : grid);
-    syncBars();
-  };
   const applyAppearance = (value) => {
     root.classList.toggle('appearance-light', value === 'light');
     root.classList.toggle('appearance-dark', value === 'dark');
@@ -219,36 +216,29 @@
     syncBars();
     document.dispatchEvent(new Event('appearancechange'));
   };
-  const gridParam = new URLSearchParams(location.search).get('grid');
-  if (gridParam in GRIDS) applyGrid(gridParam); else syncBars();
   systemDark.addEventListener('change', syncBars);
 
-  const gridButton = document.createElement('button');
-  gridButton.type = 'button';
-  gridButton.className = 'grid-toggle';
+  const control = (className, icon) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `float-toggle ${className}`;
+    button.innerHTML = icon;
+    document.body.append(button);
+    return button;
+  };
+  const gridButton = control('grid-toggle', '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h11v11h-11zM6.17 2.5v11M9.83 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>');
   gridButton.title = 'Grid (G)';
-  gridButton.setAttribute('aria-label', 'Show the grid');
-  gridButton.setAttribute('aria-expanded', 'false');
-  gridButton.setAttribute('aria-controls', 'grid-panel');
-  gridButton.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h11v11h-11zM6.17 2.5v11M9.83 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
-  const panel = document.createElement('div');
-  panel.className = 'grid-panel';
-  panel.id = 'grid-panel';
-  panel.hidden = true;
-  panel.setAttribute('role', 'group');
-  panel.setAttribute('aria-label', 'Grid and appearance');
-  const seg = (label, key, options) => `<div class="gp-group"><span class="gp-label" id="gp-${key}">${label}</span><div class="seg" role="radiogroup" aria-labelledby="gp-${key}">${
-    options.map(([value, text]) => `<button type="button" role="radio" aria-checked="false" data-${key}="${value}">${text}</button>`).join('')}</div>${
-    key === 'grid' ? '<p class="gp-caption" aria-live="polite"></p>' : ''}</div>`;
-  panel.innerHTML = seg('Grid', 'grid', Object.entries(GRIDS).map(([k, g]) => [k, g.name]))
-    + (root.classList.contains('theme-dark') ? '' : seg('Appearance', 'appearance', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]));
-  document.body.append(panel, gridButton);
-  const caption = panel.querySelector('.gp-caption');
-  const syncPanel = () => {
-    const grid = currentGrid();
-    panel.querySelectorAll('[data-grid]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.grid === grid)));
-    panel.querySelectorAll('[data-appearance]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.appearance === appearance())));
-    caption.textContent = GRIDS[grid].caption;
+  const note = document.createElement('p');
+  note.className = 'grid-note';
+  note.setAttribute('role', 'status');
+  document.body.append(note);
+  let noteTimer = 0;
+  const say = (grid) => {
+    clearTimeout(noteTimer);
+    if (!grid) { note.classList.remove('is-shown'); return; }
+    note.innerHTML = `<span class="gn-name">${GRIDS[grid].name}</span> ${GRIDS[grid].line}`;
+    note.classList.add('is-shown');
+    noteTimer = setTimeout(() => note.classList.remove('is-shown'), 4000);
   };
 
   let specs = null;
@@ -296,32 +286,62 @@
     }
     document.body.append(specs);
   };
-  const setGrid = (on) => {
-    root.classList.toggle('show-grid', on);
-    panel.hidden = !on;
-    gridButton.setAttribute('aria-expanded', String(on));
-    gridButton.setAttribute('aria-label', on ? 'Hide the grid' : 'Show the grid');
-    if (on) { syncPanel(); drawSpecs(); } else { specs?.remove(); specs = null; }
-  };
   // Switching grids recomposes the page: a quick cross-fade where View Transitions exist.
   const recompose = (update) => {
     if (document.startViewTransition && !reduceMotion) document.startViewTransition(update);
     else update();
   };
-  panel.addEventListener('click', (event) => {
-    const button = event.target.closest('button');
-    if (!button) return;
-    if (button.dataset.grid) recompose(() => { applyGrid(button.dataset.grid); syncPanel(); if (specs) drawSpecs(); });
-    if (button.dataset.appearance) { applyAppearance(button.dataset.appearance); syncPanel(); }
-  });
-  gridButton.addEventListener('click', () => setGrid(!root.classList.contains('show-grid')));
+  const labelGrid = () => {
+    const grid = shownGrid();
+    const next = CYCLE[(CYCLE.indexOf(grid) + 1) % CYCLE.length];
+    gridButton.setAttribute('aria-pressed', String(Boolean(grid)));
+    gridButton.setAttribute('aria-label', `${grid ? `Grid: ${GRIDS[grid].name}` : 'Grid hidden'}. ${next ? `Show ${GRIDS[next].name}` : 'Hide the grid'}`);
+  };
+  const applyGrid = (grid) => {
+    const relayout = (grid === '8pt' || grid === 'vignelli' ? grid : 'site') !== currentGrid();
+    const update = () => {
+      root.classList.toggle('show-grid', Boolean(grid));
+      root.classList.toggle('layout-b', grid !== '8pt' && grid !== 'vignelli');
+      root.classList.toggle('grid-vignelli', grid === 'vignelli');
+      store(sessionStorage, 'grid', grid);
+      syncBars();
+      if (grid) drawSpecs(); else { specs?.remove(); specs = null; }
+      labelGrid();
+    };
+    if (relayout) recompose(update); else update();
+  };
+  const step = () => { const next = CYCLE[(CYCLE.indexOf(shownGrid()) + 1) % CYCLE.length]; applyGrid(next); say(next); };
+  const gridParam = new URLSearchParams(location.search).get('grid');
+  if (gridParam in GRIDS) applyGrid(gridParam);
+  else { syncBars(); labelGrid(); if (shownGrid()) { if (document.readyState === 'loading') addEventListener('DOMContentLoaded', drawSpecs); else drawSpecs(); } }
+  gridButton.addEventListener('click', step);
   addEventListener('resize', () => { if (specs) drawSpecs(); });
   addEventListener('load', () => { if (specs) drawSpecs(); });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && root.classList.contains('show-grid')) { setGrid(false); return; }
+    if (event.key === 'Escape' && root.classList.contains('show-grid')) { applyGrid(null); say(null); return; }
     if (event.key !== 'g' || event.metaKey || event.ctrlKey || event.altKey || event.target.closest('input, textarea, select, [contenteditable]')) return;
-    setGrid(!root.classList.contains('show-grid'));
+    step();
   });
+
+  // Light or dark: the button shows the other one. Picking what the system already shows goes
+  // back to following the system. CarOS has its own dark theme, so no button there.
+  if (!root.classList.contains('theme-dark')) {
+    const SUN = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.75" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
+    const MOON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 9.6A5.5 5.5 0 0 1 6.4 2.75a5.5 5.5 0 1 0 6.85 6.85Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+    const themeButton = control('theme-toggle', '');
+    const labelTheme = () => {
+      themeButton.innerHTML = isDark() ? SUN : MOON;
+      themeButton.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+      themeButton.title = isDark() ? 'Light mode' : 'Dark mode';
+    };
+    labelTheme();
+    themeButton.addEventListener('click', () => {
+      const target = isDark() ? 'light' : 'dark';
+      applyAppearance(target === (systemDark.matches ? 'dark' : 'light') ? 'auto' : target);
+      labelTheme();
+    });
+    systemDark.addEventListener('change', labelTheme);
+  }
 
   // Home screenshot: one slide per product (Height, then Dial). They fade from one to the next
   // every 4 seconds, and a click shows the next one at once. The row of the product shown gets a

@@ -431,8 +431,9 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
 }
 .spec-label.is-top { position: fixed; top: 8px; }
 
-/* Grid button, bottom right on every page. On phones it lines up with Back to home. */
-.grid-toggle {
+/* Grid and light/dark buttons, bottom right on every page. On phones the grid button lines up
+   with Back to home and the light/dark one sits above it, clear of the dock. */
+.float-toggle {
   position: fixed;
   right: 24px;
   bottom: 24px;
@@ -451,56 +452,45 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
   cursor: pointer;
   transition: opacity 0.2s, color 0.2s, transform 0.45s var(--spring);
 }
-.grid-toggle::after { content: ""; position: absolute; inset: 0; border: 0.5px solid var(--hairline-dock, var(--edge)); border-radius: inherit; }
-.grid-toggle svg { width: 16px; height: 16px; }
-.grid-toggle:hover, .grid-toggle[aria-expanded="true"] { opacity: 1; }
-.grid-toggle[aria-expanded="true"] { color: var(--accent, #1a98ff); }
-.grid-toggle:active { transform: scale(0.92); }
+.float-toggle::after { content: ""; position: absolute; inset: 0; border: 0.5px solid var(--hairline-dock, var(--edge)); border-radius: inherit; }
+.float-toggle svg { width: 16px; height: 16px; }
+.float-toggle:hover, .grid-toggle[aria-pressed="true"] { opacity: 1; }
+.grid-toggle[aria-pressed="true"] { color: var(--accent, #1a98ff); }
+.float-toggle:active { transform: scale(0.92); }
+.theme-toggle { right: 64px; }
 @media (max-width: 809px) {
-  .grid-toggle { right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); opacity: 0.8; }
+  .float-toggle { right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); opacity: 0.8; }
+  .theme-toggle { bottom: calc(env(safe-area-inset-bottom, 0px) + 62px); }
 }
 
-/* Grid panel: the grid and the appearance, with a line on each grid. */
-.grid-panel {
+/* The note on the grid just picked: above the grid button, gone after a few seconds (site.js). */
+.grid-note {
   position: fixed;
   right: 24px;
   bottom: 68px;
   z-index: 102;
-  width: 320px;
-  padding: 16px;
-  border-radius: 16px;
+  width: max-content;
+  max-width: 280px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--shadow-float);
+  color: var(--secondary);
   font-size: 13px;
   line-height: 18px;
+  text-wrap: pretty;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.3s ease, transform 0.45s var(--spring);
 }
-.grid-panel[hidden] { display: none; }
-.grid-panel::after { content: ""; position: absolute; inset: 0; border: 0.5px solid var(--hairline-dock); border-radius: inherit; pointer-events: none; }
+.grid-note::after { content: ""; position: absolute; inset: 0; border: 0.5px solid var(--hairline-dock); border-radius: inherit; }
+.grid-note.is-shown { opacity: 1; transform: none; }
+.gn-name { display: block; font-family: var(--font-medium); font-weight: var(--medium); color: var(--text); }
 @media (max-width: 809px) {
-  .grid-panel { left: var(--gutter); right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 66px); width: auto; }
+  .grid-note { right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 106px); max-width: calc(100vw - 2 * var(--gutter)); }
 }
-.gp-label { display: block; margin-bottom: 6px; font-family: var(--font-medium); font-weight: var(--medium); color: var(--text); }
-.gp-group + .gp-group { margin-top: 16px; }
-.seg {
-  display: grid;
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 10px;
-  background: var(--fill-selected);
-}
-.seg button {
-  height: 28px;
-  border-radius: 8px;
-  color: var(--secondary);
-  font-family: var(--font-medium); font-weight: var(--medium);
-  font-size: 13px;
-  transition: background-color 0.2s, color 0.2s;
-}
-.seg button:hover { color: var(--text); }
-.seg button[aria-checked="true"] { background: light-dark(#fff, #3a3a3a); color: var(--text); box-shadow: var(--contact); }
-.gp-caption { margin-top: 10px; color: var(--secondary); text-wrap: pretty; }
 
 /* ---------- Home: hero ---------- */
 /* A button with one slide per product (Height, then Dial): they fade from one to the next every
