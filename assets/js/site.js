@@ -403,10 +403,15 @@
     const el = frame.firstElementChild;
     if (!el) return;
     el.style.zoom = '';
-    // Phones scroll sideways on small screens: only one phone has to fit.
-    const width = el.matches('.pv-phones') ? Math.max(...[...el.children].map((c) => c.offsetWidth)) : el.scrollWidth;
+    // Phones scroll sideways on small screens: two phones fit side by side (the rest scrolls in),
+    // so each one shows at a size that still reads as a set, not one screen blown up.
+    const phones = el.matches('.pv-phones') ? [...el.children] : [];
+    const width = phones.length
+      ? phones.slice(0, 2).reduce((sum, c) => sum + c.offsetWidth, 0) + (phones.length > 1 ? 16 : 0)
+      : el.scrollWidth;
     const scale = Math.min(1, frame.clientWidth / width, (frame.clientHeight - 32) / el.offsetHeight);
     if (scale < 1) el.style.zoom = scale.toFixed(3);
+    el.style.setProperty('--z', scale < 1 ? scale.toFixed(3) : 1); // labels keep their size
   };
   const open = (card) => {
     if (dialog.open) return;

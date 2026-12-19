@@ -598,13 +598,14 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--swatch);
+  /* A soft light from above: the top is a fifth lighter, so the dot reads as a bead, not a flat disc. */
+  background: linear-gradient(color-mix(in oklab, var(--swatch), #fff 20%), var(--swatch) 75%);
   box-shadow: inset 0 0 0 1px var(--swatch-edge);
 }
-.row .swatch { transition: transform 0.45s var(--spring); }
-/* Hover: the dot lights up, a touch larger. */
+.row .swatch { transition: transform 0.45s var(--spring), filter 0.6s ease-out; }
+/* Hover: the dot lights up, a touch larger, and its hue drifts a little. */
 @media (hover: hover) {
-  .row:is(a, button):hover .swatch { transform: scale(1.06); }
+  .row:is(a, button):hover .swatch { transform: scale(1.06); filter: hue-rotate(10deg); }
 }
 /* Back on the home page, the row of the study just left glows for a moment (site.js). */
 a.row.is-return { background-color: var(--fill-selected); transition: none; }
@@ -1022,6 +1023,21 @@ html.has-preview { overflow: hidden; }
 .pv-phones picture { flex: none; margin-left: auto; }
 .pv-phones picture:last-child { margin-right: auto; }
 .pv-phones img { width: var(--pw); height: 640px; }
+/* A label under each screen (Before, After, Inbox…), only in the preview. */
+.pv-phones:has(> picture[data-caption]) { padding-bottom: calc(32px / var(--z, 1)); } /* room for the labels, inside the scroller on phones */
+.pv-phones picture[data-caption] { position: relative; }
+.pv-phones picture[data-caption]::after {
+  content: attr(data-caption);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: calc(12px / var(--z, 1));
+  font-size: calc(14px / var(--z, 1));
+  line-height: calc(20px / var(--z, 1));
+  text-align: center;
+  color: var(--secondary);
+}
 
 /* Height app with its version and view toggles. */
 .pv-stack { display: flex; flex-direction: column; align-items: center; gap: 30px; }
