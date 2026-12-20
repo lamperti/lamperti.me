@@ -118,6 +118,11 @@
       if (open) noteRows.forEach((other) => { if (other !== row) other.setAttribute('aria-expanded', 'false'); });
       row.setAttribute('aria-expanded', String(open));
     });
+    // A tap on the open note itself (not on its pill) folds it too.
+    document.getElementById(row.getAttribute('aria-controls'))?.addEventListener('click', (event) => {
+      if (event.target.closest('a, button') || getSelection().toString()) return;
+      row.setAttribute('aria-expanded', 'false');
+    });
   });
 
   // Keyboard, on case studies: left and right arrows go to the previous and next case study,

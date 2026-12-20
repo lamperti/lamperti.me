@@ -687,6 +687,7 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .note > div { min-height: 0; overflow: hidden; }
 .note-body { padding: 0 16px 16px 42px; color: var(--secondary); }
 .note-body p { margin: 0; text-wrap: pretty; }
+.note { cursor: pointer; } /* a tap on an open note folds it (site.js) */
 /* The way out of a note: a pill like Email, → to a case study, ↗ to another site. */
 .note-body .note-actions { margin-top: 16px; } /* .note-body p sets margin 0: this needs the same weight */
 .go-link { display: inline-flex; align-items: center; gap: 4px; }
