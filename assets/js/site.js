@@ -418,9 +418,11 @@
   document.body.append(dialog);
 
   // The card morphs into the preview and back (View Transitions API, where supported).
-  const morph = (update) => (document.startViewTransition && !reduceMotion
-    ? document.startViewTransition(update).finished
-    : Promise.resolve(update()));
+  const morph = (update) => {
+    if (!document.startViewTransition || reduceMotion) return Promise.resolve(update());
+    document.documentElement.classList.add('is-morphing'); // the page fades as slowly as a cropped card's veil
+    return document.startViewTransition(update).finished.finally(() => document.documentElement.classList.remove('is-morphing'));
+  };
   // What travels is the screenshot itself (card image to preview image): same content at both
   // ends, and no shadow in the moving snapshot, so it lands exactly where the preview sits.
   const visual = (root) => (root
@@ -529,7 +531,7 @@
       flips = [
         frame.animate([onCard(card), full], { duration: 420, easing: ease }),
         frame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' }),
-        dialog.animate(veil(), { duration: 320, easing: 'ease-out' }),
+        dialog.animate(veil(), { duration: 420, easing: 'ease-out' }),
       ];
       flips[0].finished.then(() => { if (!dialog.classList.contains('is-closing')) settle(); }, () => {});
       return;
@@ -564,7 +566,7 @@
         flips = [
           frame.animate([full, onCard(current)], { duration: 420, easing: ease, fill: 'forwards' }),
           frame.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: 260, easing: 'ease-in', fill: 'forwards' }),
-          dialog.animate(veil().reverse(), { duration: 320, delay: 100, easing: 'ease-in-out', fill: 'forwards' }),
+          dialog.animate(veil().reverse(), { duration: 400, delay: 20, easing: 'ease-in-out', fill: 'forwards' }),
         ];
       }
       flips[0].finished.then(done, () => {});

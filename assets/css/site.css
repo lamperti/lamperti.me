@@ -688,10 +688,11 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .note-body { padding: 0 16px 16px 42px; color: var(--secondary); }
 .note-body p { margin: 0; text-wrap: pretty; }
 .note { cursor: pointer; } /* a tap on an open note folds it (site.js) */
-/* The way out of a note: a pill like Email, → to a case study, ↗ to another site. */
-.note-body .note-actions { margin-top: 16px; } /* .note-body p sets margin 0: this needs the same weight */
-.go-link { display: inline-flex; align-items: center; gap: 4px; }
-.go-link:hover { color: var(--text); }
+/* The way out of a note: a line of text in the text color, → to a case study, ↗ to another site.
+   It starts on the paragraph's edge; its tap area reaches 8px above and below, unseen. */
+.note-body .note-actions { margin-top: 12px; } /* .note-body p sets margin 0: this needs the same weight */
+.go-link { display: inline-flex; align-items: center; gap: 4px; padding: 8px 0; margin: -8px 0; color: var(--text); }
+.go-link:hover { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
 .go-link .external { width: 12px; height: 12px; flex: none; }
 .row[aria-expanded="true"] .rule { opacity: 0; } /* open, the note below takes its place */
 /* Layout B: the note sits under the role, on column 3, like the next cell of the table. */
@@ -1177,6 +1178,7 @@ html:active-view-transition-type(page)::view-transition-new(root) { animation: v
 ::view-transition-new(*) { mix-blend-mode: normal; }
 ::view-transition-old(root) { animation: none; }
 ::view-transition-new(root) { animation: vt-fade-in 0.25s ease-out both; }
+html.is-morphing::view-transition-new(root) { animation-duration: 0.42s; } /* a preview: the page behind fades with the morph */
 ::view-transition-old(preview) { animation: vt-fade-out 0.2s ease-in both; }
 ::view-transition-new(preview) { animation: vt-fade-in 0.15s ease-out both; }
 ::view-transition-old(preview),
