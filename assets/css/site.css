@@ -303,19 +303,14 @@ body.accented {
 }
 
 /* ---------- Grids ---------- */
-/* Three grids, picked in the grid panel (site.js) for the visit:
-   - 8pt (no class): the previous one column on an 8px rhythm.
-   - This site (.layout-b, the default, in the HTML): 6 columns, 24px gutters (4 and 16px on phones).
-   - Vignelli (.grid-vignelli): 4 columns (2 on phones), a black band for titles, Helvetica,
-     rules between rows, everything flush left.
+/* The grid (.layout-b, in the HTML): 6 columns, 24px gutters (4 and 16px on phones). Rules without
+   .layout-b are the earlier single-column layout it builds on.
    --gn and --gg are the column count and gutter, read by the overlay and by site.js. */
 html.layout-b { --gn: 6; --gg: 24px; }
 @media (max-width: 809px) { html.layout-b { --gn: 4; --gg: 16px; } }
-html.grid-vignelli { --gn: 4; --gg: 24px; }
-@media (max-width: 809px) { html.grid-vignelli { --gn: 2; --gg: 16px; } }
 
-/* Overlay (G, or the grid button): the column, the 8px rhythm, the columns of the grid, and
-   redline labels for the actual gaps between blocks (site.js). */
+/* Overlay (G, or the grid button): the column, the columns of the grid, and redline labels for
+   the actual gaps between blocks (site.js). */
 html.show-grid body::after {
   content: "";
   position: fixed;
@@ -325,17 +320,15 @@ html.show-grid body::after {
   z-index: 100;
   width: var(--column);
   transform: translateX(-50%);
-  background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--accent, #1a98ff) 12%, transparent) 0 1px, transparent 1px 8px);
   box-shadow: -1px 0 color-mix(in srgb, var(--accent, #1a98ff) 45%, transparent), 1px 0 color-mix(in srgb, var(--accent, #1a98ff) 45%, transparent);
   pointer-events: none;
 }
 @media (max-width: 809px) {
   html.show-grid body::after { left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
 }
-html:is(.layout-b, .grid-vignelli).show-grid body::after {
+html.layout-b.show-grid body::after {
   --gc: calc((100% - (var(--gn) - 1) * var(--gg)) / var(--gn));
   background:
-    repeating-linear-gradient(to bottom, color-mix(in srgb, var(--accent, #1a98ff) 12%, transparent) 0 1px, transparent 1px 8px),
     repeating-linear-gradient(to right,
       color-mix(in srgb, var(--accent, #1a98ff) 7%, transparent) 0 var(--gc),
       transparent var(--gc) calc(var(--gc) + var(--gg)));
@@ -348,69 +341,6 @@ html:is(.layout-b, .grid-vignelli).show-grid body::after {
   html.layout-b .row .role { margin-left: 0; }
   html.layout-b .hero :is(.screen, .device) { left: calc((var(--column) - 5 * var(--gg)) / 6 + var(--gg)); }
 }
-
-/* Vignelli, after the Unigrid (National Park Service) and the New York subway signage. */
-html.grid-vignelli {
-  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-medium: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --medium: 500;
-}
-/* The black band: the header reversed in white, across the whole window. */
-html.grid-vignelli .page { padding-top: 0; }
-html.grid-vignelli .intro { position: relative; isolation: isolate; align-items: center; padding: 40px 0; color: #fff; }
-html.grid-vignelli .intro::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 auto 0 50%;
-  width: 100vw;
-  transform: translateX(-50%);
-  background: #000;
-}
-html.grid-vignelli .intro h1 { font-weight: 700; }
-html.grid-vignelli .intro .tagline { color: rgba(255, 255, 255, 0.6); }
-html.grid-vignelli .intro > .pill { margin-top: 0; background: rgba(255, 255, 255, 0.14); color: #fff; }
-html.grid-vignelli .intro .pill .check { stroke: #fff; }
-html.grid-vignelli .pill.is-open .pill-t, html.grid-vignelli .pill.is-copied .pill-t { color: #fff; }
-html.grid-vignelli .title-home { color: rgba(255, 255, 255, 0.7); }
-@media (max-width: 809px) {
-  html.grid-vignelli .intro { padding: max(32px, calc(env(safe-area-inset-top) + 16px)) 0 32px; }
-}
-/* Square corners: brochure photographs, not app cards. The screenshots keep their own. */
-html.grid-vignelli :is(.hero, .card) { border-radius: 0; }
-@media (min-width: 810px) {
-  html.grid-vignelli .hero :is(.screen, .device) { left: calc((var(--column) - 3 * var(--gg)) / 4 + var(--gg)); }
-}
-/* Rows: a timetable. A heavy rule opens each list, hairlines separate the rows; company on
-   column 1, role on columns 2-3, years on column 4, all flush left. */
-html.grid-vignelli .rows { gap: 0; margin: 40px 0 0; border-top: 2px solid var(--text); }
-html.grid-vignelli .section-label + .rows { margin-top: 8px; }
-html.grid-vignelli .rows > li { border-bottom: 0.5px solid var(--edge); border-radius: 0; }
-html.grid-vignelli .rows .row {
-  display: grid;
-  grid-template-columns: 26px calc((100% - 3 * var(--gg)) / 4 + var(--gg) - 26px) calc((100% - 3 * var(--gg)) / 2 + 2 * var(--gg)) minmax(0, 1fr);
-  align-items: center;
-  padding: 14px 0;
-  border-radius: 0;
-}
-html.grid-vignelli .rows .row:hover,
-html.grid-vignelli .rows > li:has(> .row[aria-expanded="true"]) { background-color: transparent; }
-html.grid-vignelli .rows .row:is(a, button):active { transform: none; }
-html.grid-vignelli .rows .company { margin-left: 0; overflow: hidden; text-overflow: ellipsis; }
-html.grid-vignelli .rows .role { margin-left: 0; }
-html.grid-vignelli .rows .rule { display: none; }
-html.grid-vignelli .note-body { padding: 0 0 16px calc((100% - 3 * var(--gg)) / 4 + var(--gg)); }
-/* Phones, 2 columns: company and years on the first line, the role under the company. */
-@media (max-width: 809px) {
-  html.grid-vignelli .rows .row { grid-template-columns: 26px calc((100% - var(--gg)) / 2 + var(--gg) - 26px) minmax(0, 1fr); row-gap: 2px; padding: 12px 0; }
-  html.grid-vignelli .rows .swatch { grid-row: 1; grid-column: 1; }
-  html.grid-vignelli .rows .company { grid-row: 1; grid-column: 2; }
-  html.grid-vignelli .rows .years { grid-row: 1; grid-column: 3; }
-  html.grid-vignelli .rows .role { grid-row: 2; grid-column: 2 / 4; }
-  html.grid-vignelli .note-body { padding-left: 26px; }
-}
-/* Case studies: each section title sits under a heavy rule. */
-html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--text); }
 
 /* Redlines (site.js) */
 .specs { position: absolute; top: 0; left: 0; z-index: 101; width: 100%; pointer-events: none; }
@@ -463,7 +393,8 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
   .theme-toggle { bottom: calc(env(safe-area-inset-bottom, 0px) + 62px); }
 }
 
-/* The note on the grid just picked: above the grid button, gone after a few seconds (site.js). */
+/* What the grid is: above the grid button, as long as the grid shows (site.js). 14px, the site's
+   smaller size. */
 .grid-note {
   position: fixed;
   right: 24px;
@@ -477,8 +408,8 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
   background: var(--surface);
   box-shadow: var(--shadow-float);
   color: var(--secondary);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 20px;
   text-wrap: pretty;
   pointer-events: none;
   opacity: 0;
@@ -487,7 +418,6 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
 }
 .grid-note::after { content: ""; position: absolute; inset: 0; border: 0.5px solid var(--hairline-dock); border-radius: inherit; }
 .grid-note.is-shown { opacity: 1; transform: none; }
-.gn-name { display: block; font-family: var(--font-medium); font-weight: var(--medium); color: var(--text); }
 @media (max-width: 809px) {
   .grid-note { right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 106px); max-width: calc(100vw - 2 * var(--gutter)); }
 }

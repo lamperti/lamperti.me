@@ -194,29 +194,21 @@
     });
   }
 
-  // Grids and appearance. The grid button cycles: This site's grid shown, Vignelli, 8pt, then off;
-  // each step shows a one-line note above the button for a few seconds. The choice is kept for
-  // the visit (?grid=site|vignelli|8pt also works). Next to it, a second button switches between
-  // light and dark, kept across visits. The inline script in each page's head applies both before
-  // the first paint; this only changes them.
+  // Grid and appearance. The grid button shows or hides the site's grid, with a note that explains
+  // it for as long as it shows; kept for the visit (?grid also shows it). Next to it, a second
+  // button switches between light and dark, kept across visits. The inline script in each page's
+  // head applies both before the first paint; this only changes them.
   const root = document.documentElement;
-  const GRIDS = {
-    site: { name: 'This site', line: 'Six columns (four on phones) on an 8pt rhythm, kept simple so the time goes into the writing.' },
-    vignelli: { name: 'Vignelli', line: 'After Massimo Vignelli, who designed the New York subway signage: a black band for titles and a strict grid.' },
-    '8pt': { name: '8pt', line: 'My previous grid: every spacing a multiple of 8, made for mobile more than for desktop.' },
-  };
-  const CYCLE = [null, 'site', 'vignelli', '8pt'];
+  const GRID_NOTE = 'Six columns (four on phones), one typeface in two sizes and two weights, kept simple so the time goes into the writing.';
   const store = (area, key, value) => { try { if (value == null) area.removeItem(key); else area.setItem(key, value); } catch {} };
-  const currentGrid = () => (root.classList.contains('grid-vignelli') ? 'vignelli' : root.classList.contains('layout-b') ? 'site' : '8pt');
-  const shownGrid = () => (root.classList.contains('show-grid') ? currentGrid() : null);
+  const gridShown = () => root.classList.contains('show-grid');
   const systemDark = matchMedia('(prefers-color-scheme: dark)');
   const appearance = () => (root.classList.contains('appearance-dark') ? 'dark' : root.classList.contains('appearance-light') ? 'light' : 'auto');
   const isDark = () => root.classList.contains('theme-dark') || appearance() === 'dark' || (appearance() === 'auto' && systemDark.matches);
-  // The browser bars follow the page: black under the Vignelli band, else the page color.
+  // The browser bars follow the page color, also when the appearance is forced.
   const metas = [...document.querySelectorAll('meta[name="theme-color"]')];
   metas.forEach((m) => { m.dataset.content = m.content; m.dataset.media = m.media; });
   const syncBars = () => metas.forEach((m) => {
-    if (root.classList.contains('grid-vignelli')) { m.content = '#000000'; m.media = m.dataset.media; return; }
     const forced = appearance() !== 'auto';
     m.content = forced ? (isDark() ? '#161616' : '#fdfdfd') : m.dataset.content;
     m.media = forced ? '' : m.dataset.media;
@@ -238,20 +230,14 @@
     document.body.append(button);
     return button;
   };
-  const gridButton = control('grid-toggle', '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h11v11h-11zM6.17 2.5v11M9.83 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>');
+  // Columns: a rounded frame cut in three, drawn like the moon next to it.
+  const gridButton = control('grid-toggle', '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M6.17 2.5v11M9.83 2.5v11" stroke="currentColor" stroke-width="1.2"/></svg>');
   gridButton.title = 'Grid (G)';
+  gridButton.setAttribute('aria-label', 'Grid');
   const note = document.createElement('p');
   note.className = 'grid-note';
   note.setAttribute('role', 'status');
   document.body.append(note);
-  let noteTimer = 0;
-  const say = (grid) => {
-    clearTimeout(noteTimer);
-    if (!grid) { note.classList.remove('is-shown'); return; }
-    note.innerHTML = `<span class="gn-name">${GRIDS[grid].name}</span> ${GRIDS[grid].line}`;
-    note.classList.add('is-shown');
-    noteTimer = setTimeout(() => note.classList.remove('is-shown'), 4000);
-  };
 
   let specs = null;
   const drawSpecs = () => {
@@ -271,7 +257,7 @@
     label(`${Math.round(box.width)}`, { left: `${box.left + box.width / 2}px`, transform: 'translateX(-50%)' }, 'is-top');
     const n = parseFloat(getComputedStyle(root).getPropertyValue('--gn'));
     const g = parseFloat(getComputedStyle(root).getPropertyValue('--gg'));
-    if (currentGrid() !== '8pt' && n && g) {
+    if (n && g) {
       const col = (box.width - (n - 1) * g) / n;
       label(`${Math.round(col)}`, { left: `${box.left + col / 2}px`, transform: 'translateX(-50%)' }, 'is-top');
       label(`${g}`, { left: `${box.left + col + g / 2}px`, transform: 'translateX(-50%)' }, 'is-top');
@@ -298,41 +284,26 @@
     }
     document.body.append(specs);
   };
-  // Switching grids recomposes the page: a quick cross-fade where View Transitions exist.
-  const recompose = (update) => {
-    if (document.startViewTransition && !reduceMotion) document.startViewTransition(update);
-    else update();
+  // The note stays as long as the grid shows.
+  const showGrid = (on) => {
+    root.classList.toggle('show-grid', on);
+    store(sessionStorage, 'grid', on ? 'site' : null);
+    gridButton.setAttribute('aria-pressed', String(on));
+    note.textContent = on ? GRID_NOTE : '';
+    note.classList.toggle('is-shown', on);
+    if (on) drawSpecs(); else { specs?.remove(); specs = null; }
   };
-  const labelGrid = () => {
-    const grid = shownGrid();
-    const next = CYCLE[(CYCLE.indexOf(grid) + 1) % CYCLE.length];
-    gridButton.setAttribute('aria-pressed', String(Boolean(grid)));
-    gridButton.setAttribute('aria-label', `${grid ? `Grid: ${GRIDS[grid].name}` : 'Grid hidden'}. ${next ? `Show ${GRIDS[next].name}` : 'Hide the grid'}`);
-  };
-  const applyGrid = (grid) => {
-    const relayout = (grid === '8pt' || grid === 'vignelli' ? grid : 'site') !== currentGrid();
-    const update = () => {
-      root.classList.toggle('show-grid', Boolean(grid));
-      root.classList.toggle('layout-b', grid !== '8pt' && grid !== 'vignelli');
-      root.classList.toggle('grid-vignelli', grid === 'vignelli');
-      store(sessionStorage, 'grid', grid);
-      syncBars();
-      if (grid) drawSpecs(); else { specs?.remove(); specs = null; }
-      labelGrid();
-    };
-    if (relayout) recompose(update); else update();
-  };
-  const step = () => { const next = CYCLE[(CYCLE.indexOf(shownGrid()) + 1) % CYCLE.length]; applyGrid(next); say(next); };
-  const gridParam = new URLSearchParams(location.search).get('grid');
-  if (gridParam in GRIDS) applyGrid(gridParam);
-  else { syncBars(); labelGrid(); if (shownGrid()) { if (document.readyState === 'loading') addEventListener('DOMContentLoaded', drawSpecs); else drawSpecs(); } }
-  gridButton.addEventListener('click', step);
+  syncBars();
+  if (new URLSearchParams(location.search).has('grid') || gridShown()) {
+    if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => showGrid(true)); else showGrid(true);
+  } else gridButton.setAttribute('aria-pressed', 'false');
+  gridButton.addEventListener('click', () => showGrid(!gridShown()));
   addEventListener('resize', () => { if (specs) drawSpecs(); });
   addEventListener('load', () => { if (specs) drawSpecs(); });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && root.classList.contains('show-grid')) { applyGrid(null); say(null); return; }
+    if (event.key === 'Escape' && gridShown()) { showGrid(false); return; }
     if (event.key !== 'g' || event.metaKey || event.ctrlKey || event.altKey || event.target.closest('input, textarea, select, [contenteditable]')) return;
-    step();
+    showGrid(!gridShown());
   });
 
   // Light or dark: the button shows the other one. Picking what the system already shows goes
