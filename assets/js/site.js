@@ -427,6 +427,13 @@
     ? [...root.querySelectorAll('video, img:not(.backdrop)')].find((el) => el.getClientRects().length) || root
     : null);
   const previewMain = () => frame.querySelector('.pv-window, .pv-fixed, .pv-phones');
+  // A screenshot the card crops (phones cut by its bottom edge) would jump out whole at the start
+  // of the morph, since a snapshot ignores its parent's clipping: the card itself travels then,
+  // to and from the whole preview.
+  const cropped = (el, card) => {
+    const a = el.getBoundingClientRect(); const b = card.getBoundingClientRect();
+    return a.top < b.top - 1 || a.bottom > b.bottom + 1 || a.left < b.left - 1 || a.right > b.right + 1;
+  };
   // Phones morph too where View Transitions exist (large windows are no longer shrunk whole on
   // phones, so card and preview show the same thing); elsewhere the preview fades and grows in
   // (CSS), and fades out before closing.
@@ -480,7 +487,9 @@
       });
       return;
     }
-    const from = visual(card);
+    const shot = visual(card);
+    const whole = cropped(shot, card);
+    const from = whole ? card : shot;
     let to = null;
     from.style.viewTransitionName = 'preview';
     morph(() => {
@@ -489,7 +498,7 @@
       document.documentElement.classList.add('has-preview');
       dialog.showModal();
       fit();
-      to = visual(previewMain());
+      to = whole ? previewMain() : visual(previewMain());
       to.style.viewTransitionName = 'preview';
       // Safari ignores autoplay on content cloned from a template: start the videos explicitly.
       frame.querySelectorAll('video').forEach((v) => {
@@ -505,8 +514,10 @@
       setTimeout(() => { dialog.classList.remove('is-closing'); dialog.close(); }, 180);
       return;
     }
-    const from = visual(previewMain());
-    const to = current && visual(current);
+    const shot = current && visual(current);
+    const whole = shot && cropped(shot, current);
+    const from = whole ? previewMain() : visual(previewMain());
+    const to = whole ? current : shot;
     if (from) from.style.viewTransitionName = 'preview';
     morph(() => {
       if (from) from.style.viewTransitionName = '';
