@@ -110,8 +110,14 @@
 
   // Rows without a case study (Copilot Money, Sunrise, Apple, Dial): a click or tap unfolds a
   // short note under the row, with a pill to the site or the story; another folds it.
-  document.querySelectorAll('button.row[aria-controls]').forEach((row) => {
-    row.addEventListener('click', () => row.setAttribute('aria-expanded', String(row.getAttribute('aria-expanded') !== 'true')));
+  // One note open at a time: opening one folds the others.
+  const noteRows = [...document.querySelectorAll('button.row[aria-controls]')];
+  noteRows.forEach((row) => {
+    row.addEventListener('click', () => {
+      const open = row.getAttribute('aria-expanded') !== 'true';
+      if (open) noteRows.forEach((other) => { if (other !== row) other.setAttribute('aria-expanded', 'false'); });
+      row.setAttribute('aria-expanded', String(open));
+    });
   });
 
   // Keyboard, on case studies: left and right arrows go to the previous and next case study,
