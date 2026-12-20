@@ -110,62 +110,6 @@
 
   // Rows without a case study (Copilot Money, Sunrise, Apple, Dial): a click or tap unfolds a
   // short note under the row, with a pill to the site or the story; another folds it.
-  // PROTOTYPE (temporary, to compare two ways of telling apart the rows that open a page and the
-  // rows that unfold a note): ?rows=chevron|notes, kept across visits, switched above the rows.
-  //   chevron: a chevron at the end of rows with a note; on desktop, page rows show an arrow on hover.
-  //   notes: every row unfolds a note; a case study's note ends with "Read the case study".
-  const homeRows = document.querySelectorAll('.home .rows');
-  if (homeRows.length) {
-    const PROTOS = { chevron: 'Chevron', notes: 'Notes' };
-    const param = new URLSearchParams(location.search).get('rows');
-    if (param in PROTOS) { try { localStorage.setItem('rows-proto', param); } catch {} }
-    let proto = 'chevron';
-    try { if (localStorage.getItem('rows-proto') in PROTOS) proto = localStorage.getItem('rows-proto'); } catch {}
-    document.documentElement.classList.add(`rows-${proto}`);
-    const icon = (d) => `<span class="end" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
-    if (proto === 'notes') {
-      const SUMMARIES = {
-        '/height/': 'How Height became the first autonomous project management tool: prototyping AI features, Height 2.0, and a new UI foundation.',
-        '/double/': 'Building Double, an app and dashboard to delegate to a human assistant: the executive app, the assistant dashboard, and a pivot to operations.',
-        '/microsoft/': 'From Sunrise Calendar to Outlook Mobile: merging email and calendar, building the best mobile email experience, and scaling design at Microsoft.',
-        '/car-os/': 'A concept for a safer car infotainment system: dual-tasking navigation and music, and trip planning centered on human needs.',
-      };
-      document.querySelectorAll('.home .rows a.row').forEach((link) => {
-        const href = link.getAttribute('href');
-        if (!SUMMARIES[href]) return;
-        const id = `note-${href.replaceAll('/', '')}`;
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'row';
-        button.setAttribute('aria-expanded', 'false');
-        button.setAttribute('aria-controls', id);
-        if (link.dataset.hero) button.dataset.hero = link.dataset.hero;
-        button.innerHTML = link.innerHTML;
-        link.replaceWith(button);
-        const note = document.createElement('div');
-        note.className = 'note';
-        note.id = id;
-        note.innerHTML = `<div><div class="note-body"><p>${SUMMARIES[href]}</p><p class="note-actions"><a class="pill go-link" href="${href}">Read the case study<svg class="external" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p></div></div>`;
-        button.after(note);
-      });
-    } else {
-      document.querySelectorAll('.home .rows .row').forEach((row) => {
-        row.insertAdjacentHTML('beforeend', row.matches('button') ? icon('M3 4.5l3 3 3-3') : icon('M2 6h8M7 3l3 3-3 3'));
-      });
-    }
-    const bar = document.createElement('div');
-    bar.className = 'proto-switch';
-    bar.innerHTML = `<span>Prototype</span>${Object.entries(PROTOS).map(([k, v]) => `<button type="button" aria-pressed="${k === proto}" data-proto="${k}">${v}</button>`).join('')}`;
-    bar.addEventListener('click', (event) => {
-      const b = event.target.closest('[data-proto]');
-      if (!b || b.dataset.proto === proto) return;
-      try { localStorage.setItem('rows-proto', b.dataset.proto); } catch {}
-      const url = new URL(location.href); url.searchParams.delete('rows');
-      location.replace(url);
-    });
-    homeRows[0].closest('section').before(bar);
-  }
-
   // One note open at a time: opening one folds the others.
   const noteRows = [...document.querySelectorAll('button.row[aria-controls]')];
   noteRows.forEach((row) => {
@@ -218,12 +162,13 @@
     addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(progress); } }, { passive: true });
   }
 
-  // Back on a page with rows, the row of the page just left glows for a moment.
+  // Back on a page with rows, the row of the page just left (or the row whose note links to it)
+  // glows for a moment.
   addEventListener('pagehide', () => sessionStorage.setItem('from', location.pathname));
   addEventListener('pageshow', () => {
     const from = sessionStorage.getItem('from');
     sessionStorage.removeItem('from');
-    const row = from && from !== location.pathname && document.querySelector(`a.row[href="${from}"]`);
+    const row = from && from !== location.pathname && document.querySelector(`a.row[href="${from}"], .rows > li:has(> .note a[href="${from}"]) > .row`);
     if (!row) return;
     row.classList.add('is-return');
     requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {

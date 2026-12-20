@@ -645,8 +645,8 @@ html.grid-vignelli .prose > h2 { padding-top: 10px; border-top: 2px solid var(--
   .row:is(a, button):hover .swatch { transform: scale(1.06); filter: hue-rotate(10deg); }
 }
 /* Back on the home page, the row of the study just left glows for a moment (site.js). */
-a.row.is-return { background-color: var(--fill-selected); transition: none; }
-a.row.is-returned { transition: background-color 0.3s ease-out; }
+.row.is-return { background-color: var(--fill-selected); transition: none; }
+.row.is-returned { transition: background-color 0.3s ease-out; }
 
 /* Dark mode: a thin edge in the swatch's own color, lightened, so the dots keep their painted look. */
 @supports (color: light-dark(#000, #fff)) {
@@ -666,21 +666,7 @@ a.row.is-returned { transition: background-color 0.3s ease-out; }
 }
 @media (max-width: 379px) {
   .row .rule { margin: 0 4px; }
-  .row .end { margin-left: 4px; }
 }
-
-/* PROTOTYPE (temporary, site.js): a chevron on rows with a note; on desktop, page rows show an
-   arrow on hover. The switch above the rows picks between this and notes on every row. */
-.row .end { flex: none; display: grid; place-items: center; width: 8px; height: 12px; margin-left: 6px; color: var(--muted); }
-.row .end svg { width: 12px; height: 12px; flex: none; transition: transform 0.45s var(--spring), opacity 0.3s; }
-button.row[aria-expanded="true"] .end svg { transform: rotate(180deg); }
-a.row .end svg { opacity: 0; }
-@media (hover: hover) { a.row:hover .end svg { opacity: 1; transform: translateX(2px); } }  /* the empty slot keeps the years aligned */
-html.grid-vignelli .row .end { display: none; }
-.proto-switch { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 24px; margin-bottom: -28px; font-size: 12px; line-height: 16px; color: var(--muted); }
-.proto-switch span { margin-right: 4px; }
-.proto-switch button { padding: 4px 10px; border-radius: 12px; color: var(--secondary); }
-.proto-switch button[aria-pressed="true"] { background: var(--fill-selected); color: var(--text); }
 
 .section-label {
   margin-top: 40px;
