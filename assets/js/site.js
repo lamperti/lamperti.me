@@ -327,20 +327,17 @@
   }
 
   // Home screenshot: one slide per product (Height, then Dial). They fade from one to the next
-  // every 4 seconds, and a click shows the next one at once. The row of the product shown gets a
-  // ring around its dot. The rotation waits while the mouse is over the screenshot, while it is
-  // out of view or the tab hidden, and does not run at all with reduced motion.
+  // every 4 seconds, and a click shows the next one at once. The rotation waits while the mouse is
+  // over the screenshot, while it is out of view or the tab hidden, and does not run at all with
+  // reduced motion.
   const hero = document.querySelector('.hero');
   if (hero) {
     const slides = [...hero.querySelectorAll('.slide')];
-    const rowOf = (slide) => document.querySelector(`.row[data-hero="${slide.dataset.for}"]`);
     let shown = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-shown')));
     const show = (index) => {
       slides[shown].classList.remove('is-shown');
-      rowOf(slides[shown])?.classList.remove('is-hero');
       shown = (index + slides.length) % slides.length;
       slides[shown].classList.add('is-shown');
-      rowOf(slides[shown])?.classList.add('is-hero');
       hero.setAttribute('aria-label', `${slides[shown].dataset.name}. Show ${slides[(shown + 1) % slides.length].dataset.name}`);
     };
     show(shown);
