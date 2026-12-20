@@ -659,6 +659,28 @@ a.row.is-returned { transition: background-color 0.3s ease-out; }
 .row .role { min-width: 0; margin-left: 6px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .rule { flex: 1; min-width: 0; height: 1px; margin: 0 10px; background: var(--line); }
 .row .years { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Phones: years compact (2013–15) and a narrower gap around the rule, so the roles fit. */
+@media (max-width: 809px) {
+  .row .years :is(.y-gap, .y-cent) { display: none; }
+  .row .rule { margin: 0 8px; }
+}
+@media (max-width: 379px) {
+  .row .rule { margin: 0 4px; }
+  .row .end { margin-left: 4px; }
+}
+
+/* PROTOTYPE (temporary, site.js): a chevron on rows with a note; on desktop, page rows show an
+   arrow on hover. The switch above the rows picks between this and notes on every row. */
+.row .end { flex: none; display: grid; place-items: center; width: 8px; height: 12px; margin-left: 6px; color: var(--muted); }
+.row .end svg { width: 12px; height: 12px; flex: none; transition: transform 0.45s var(--spring), opacity 0.3s; }
+button.row[aria-expanded="true"] .end svg { transform: rotate(180deg); }
+a.row .end svg { opacity: 0; }
+@media (hover: hover) { a.row:hover .end svg { opacity: 1; transform: translateX(2px); } }  /* the empty slot keeps the years aligned */
+html.grid-vignelli .row .end { display: none; }
+.proto-switch { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 24px; margin-bottom: -28px; font-size: 12px; line-height: 16px; color: var(--muted); }
+.proto-switch span { margin-right: 4px; }
+.proto-switch button { padding: 4px 10px; border-radius: 12px; color: var(--secondary); }
+.proto-switch button[aria-pressed="true"] { background: var(--fill-selected); color: var(--text); }
 
 .section-label {
   margin-top: 40px;
