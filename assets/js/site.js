@@ -456,6 +456,17 @@
       transformOrigin: '0 0',
     };
   };
+  // The veil (scrim and blur) comes and goes on its own, the blur radius with it: Safari drops a
+  // backdrop blur while its element fades, and the blur would then land at once at the end.
+  const veil = () => {
+    const cs = getComputedStyle(dialog);
+    const on = { backgroundColor: cs.backgroundColor };
+    const off = { backgroundColor: 'transparent' };
+    ['backdropFilter', 'webkitBackdropFilter'].forEach((p) => {
+      if (cs[p] && cs[p] !== 'none') { on[p] = cs[p]; off[p] = 'blur(0px)'; }
+    });
+    return [off, on];
+  };
   const startVideos = () => frame.querySelectorAll('video').forEach((v) => {
     if (reduceMotion) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; } else play(v);
   });
@@ -517,7 +528,8 @@
       frame.style.overflow = 'visible';
       flips = [
         frame.animate([onCard(card), full], { duration: 420, easing: ease }),
-        dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }),
+        frame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' }),
+        dialog.animate(veil(), { duration: 320, easing: 'ease-out' }),
       ];
       flips[0].finished.then(() => { if (!dialog.classList.contains('is-closing')) settle(); }, () => {});
       return;
@@ -551,7 +563,8 @@
         frame.style.overflow = 'visible';
         flips = [
           frame.animate([full, onCard(current)], { duration: 420, easing: ease, fill: 'forwards' }),
-          dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 180, easing: 'ease-in', fill: 'forwards' }),
+          frame.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: 260, easing: 'ease-in', fill: 'forwards' }),
+          dialog.animate(veil().reverse(), { duration: 320, delay: 100, easing: 'ease-in-out', fill: 'forwards' }),
         ];
       }
       flips[0].finished.then(done, () => {});
