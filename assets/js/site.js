@@ -189,8 +189,8 @@
   // the first paint; this only changes them.
   const root = document.documentElement;
   const GRIDS = {
-    site: { name: 'This site', line: 'Six columns on an 8pt rhythm, kept simple so the time goes into the writing.' },
-    vignelli: { name: 'Vignelli', line: 'After Massimo Vignelli’s Unigrid for the National Park Service: a black band for titles and a strict grid.' },
+    site: { name: 'This site', line: 'Six columns (four on phones) on an 8pt rhythm, kept simple so the time goes into the writing.' },
+    vignelli: { name: 'Vignelli', line: 'After Massimo Vignelli, who designed the New York subway signage: a black band for titles and a strict grid.' },
     '8pt': { name: '8pt', line: 'My previous grid: every spacing a multiple of 8, made for mobile more than for desktop.' },
   };
   const CYCLE = [null, 'site', 'vignelli', '8pt'];
