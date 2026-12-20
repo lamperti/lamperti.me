@@ -427,13 +427,38 @@
     ? [...root.querySelectorAll('video, img:not(.backdrop)')].find((el) => el.getClientRects().length) || root
     : null);
   const previewMain = () => frame.querySelector('.pv-window, .pv-fixed, .pv-phones');
-  // A screenshot the card crops (phones cut by its bottom edge) would jump out whole at the start
-  // of the morph, since a snapshot ignores its parent's clipping: the card itself travels then,
-  // to and from the whole preview.
+  // A screenshot the card crops (phones cut by its bottom edge) cannot use a View Transition: a
+  // snapshot ignores its parent's clipping, so the whole phone would show at the tap.
   const cropped = (el, card) => {
     const a = el.getBoundingClientRect(); const b = card.getBoundingClientRect();
     return a.top < b.top - 1 || a.bottom > b.bottom + 1 || a.left < b.left - 1 || a.right > b.right + 1;
   };
+  // Those open from the crop instead: the preview starts inside the card's outline, its screenshot
+  // on the card's, and the outline grows to the whole preview, so the rest of the screen shows as
+  // it opens. Web Animations on the frame (not zoomed, unlike the preview inside it).
+  const ease = 'cubic-bezier(0.32, 0.72, 0, 1)';
+  const full = { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 0px)', transformOrigin: '0 0' };
+  let flips = [];
+  const settle = () => { flips.forEach((a) => a.cancel()); flips = []; frame.style.overflow = ''; };
+  const onCard = (card) => {
+    const c = card.getBoundingClientRect();
+    const a = visual(card).getBoundingClientRect();
+    const b = visual(previewMain()).getBoundingClientRect();
+    const f = frame.getBoundingClientRect();
+    const k = a.width / b.width;
+    const x = a.left - f.left - (b.left - f.left) * k;
+    const y = a.top - f.top - (b.top - f.top) * k;
+    const inset = [c.top - f.top - y, f.width * k - (c.right - f.left - x), f.height * k - (c.bottom - f.top - y), c.left - f.left - x];
+    const radius = parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0;
+    return {
+      transform: `translate(${x}px, ${y}px) scale(${k})`,
+      clipPath: `inset(${inset.map((v) => `${(v / k).toFixed(1)}px`).join(' ')} round ${(radius / k).toFixed(1)}px)`,
+      transformOrigin: '0 0',
+    };
+  };
+  const startVideos = () => frame.querySelectorAll('video').forEach((v) => {
+    if (reduceMotion) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; } else play(v);
+  });
   // Phones morph too where View Transitions exist (large windows are no longer shrunk whole on
   // phones, so card and preview show the same thing); elsewhere the preview fades and grows in
   // (CSS), and fades out before closing.
@@ -474,36 +499,36 @@
     if (scale < 1) el.style.zoom = scale.toFixed(3);
     el.style.setProperty('--z', scale < 1 ? scale.toFixed(3) : 1); // labels keep their size
   };
+  const show = (card) => {
+    frame.replaceChildren(take(card));
+    document.documentElement.classList.add('has-preview');
+    dialog.showModal();
+    fit();
+    // Safari ignores autoplay on content cloned from a template: start the videos explicitly.
+    startVideos();
+  };
   const open = (card) => {
     if (dialog.open) return;
     current = card;
-    if (fadeOnly()) {
-      frame.replaceChildren(take(card));
-      document.documentElement.classList.add('has-preview');
-      dialog.showModal();
-      fit();
-      frame.querySelectorAll('video').forEach((v) => {
-        if (reduceMotion) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; } else play(v);
-      });
+    if (fadeOnly()) { show(card); return; }
+    const shot = visual(card);
+    if (!reduceMotion && cropped(shot, card)) {
+      show(card);
+      frame.style.overflow = 'visible';
+      flips = [
+        frame.animate([onCard(card), full], { duration: 420, easing: ease }),
+        dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }),
+      ];
+      flips[0].finished.then(() => { if (!dialog.classList.contains('is-closing')) settle(); }, () => {});
       return;
     }
-    const shot = visual(card);
-    const whole = cropped(shot, card);
-    const from = whole ? card : shot;
     let to = null;
-    from.style.viewTransitionName = 'preview';
+    shot.style.viewTransitionName = 'preview';
     morph(() => {
-      from.style.viewTransitionName = '';
-      frame.replaceChildren(take(card));
-      document.documentElement.classList.add('has-preview');
-      dialog.showModal();
-      fit();
-      to = whole ? previewMain() : visual(previewMain());
+      shot.style.viewTransitionName = '';
+      show(card);
+      to = visual(previewMain());
       to.style.viewTransitionName = 'preview';
-      // Safari ignores autoplay on content cloned from a template: start the videos explicitly.
-      frame.querySelectorAll('video').forEach((v) => {
-        if (reduceMotion) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; } else play(v);
-      });
     }).finally(() => { if (to) to.style.viewTransitionName = ''; });
   };
   const close = () => {
@@ -515,9 +540,25 @@
       return;
     }
     const shot = current && visual(current);
-    const whole = shot && cropped(shot, current);
-    const from = whole ? previewMain() : visual(previewMain());
-    const to = whole ? current : shot;
+    if (shot && !reduceMotion && cropped(shot, current)) {
+      dialog.classList.add('is-closing');
+      const done = () => { dialog.classList.remove('is-closing'); dialog.close(); settle(); };
+      if (flips[0]?.playState === 'running') {
+        // Still opening: play the opening back from where it is.
+        flips.forEach((a) => { a.effect.updateTiming({ fill: 'both' }); a.reverse(); });
+      } else {
+        settle();
+        frame.style.overflow = 'visible';
+        flips = [
+          frame.animate([full, onCard(current)], { duration: 420, easing: ease, fill: 'forwards' }),
+          dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 180, easing: 'ease-in', fill: 'forwards' }),
+        ];
+      }
+      flips[0].finished.then(done, () => {});
+      return;
+    }
+    const from = visual(previewMain());
+    const to = shot;
     if (from) from.style.viewTransitionName = 'preview';
     morph(() => {
       if (from) from.style.viewTransitionName = '';

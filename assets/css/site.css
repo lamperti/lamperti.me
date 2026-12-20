@@ -1053,6 +1053,7 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
   background: var(--scrim);
   -webkit-backdrop-filter: blur(32px);
   backdrop-filter: blur(32px);
+  overflow: hidden; /* a preview opening from its card does not scroll the dialog */
   cursor: zoom-out;
 }
 .preview::backdrop { background: transparent; }
