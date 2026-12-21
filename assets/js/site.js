@@ -195,11 +195,11 @@
   }
 
   // Grid and appearance. The grid button shows or hides the site's grid, with a note that explains
-  // it for as long as it shows; kept for the visit (?grid also shows it). Next to it, a second
+  // it for a few seconds, then leaves the grid alone; kept for the visit (?grid also shows it). Next to it, a second
   // button switches between light and dark, kept across visits. The inline script in each page's
   // head applies both before the first paint; this only changes them.
   const root = document.documentElement;
-  const GRID_NOTE = 'Six columns (four on phones), one typeface in two sizes and two weights, kept simple so the time goes into the writing.';
+  const GRID_NOTE = 'Six columns, four on phones, and one typeface in two sizes and two weights. Massimo Vignelli inspired me to keep it simple and use few tokens.';
   const store = (area, key, value) => { try { if (value == null) area.removeItem(key); else area.setItem(key, value); } catch {} };
   const gridShown = () => root.classList.contains('show-grid');
   const systemDark = matchMedia('(prefers-color-scheme: dark)');
@@ -284,18 +284,23 @@
     }
     document.body.append(specs);
   };
-  // The note stays as long as the grid shows.
-  const showGrid = (on) => {
+  // Turned on, the grid comes with its note for 5 seconds, then shows alone. A page opened with the
+  // grid already on (from the page before) shows it without the note.
+  let noteTimer = 0;
+  const showGrid = (on, explain = true) => {
     root.classList.toggle('show-grid', on);
     store(sessionStorage, 'grid', on ? 'site' : null);
     gridButton.setAttribute('aria-pressed', String(on));
-    note.textContent = on ? GRID_NOTE : '';
-    note.classList.toggle('is-shown', on);
+    clearTimeout(noteTimer);
+    note.textContent = on && explain ? GRID_NOTE : '';
+    note.classList.toggle('is-shown', on && explain);
+    if (on && explain) noteTimer = setTimeout(() => note.classList.remove('is-shown'), 5000);
     if (on) drawSpecs(); else { specs?.remove(); specs = null; }
   };
   syncBars();
   if (new URLSearchParams(location.search).has('grid') || gridShown()) {
-    if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => showGrid(true)); else showGrid(true);
+    const explain = new URLSearchParams(location.search).has('grid');
+    if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => showGrid(true, explain)); else showGrid(true, explain);
   } else gridButton.setAttribute('aria-pressed', 'false');
   gridButton.addEventListener('click', () => showGrid(!gridShown()));
   addEventListener('resize', () => { if (specs) drawSpecs(); });

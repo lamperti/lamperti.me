@@ -393,8 +393,8 @@ html.layout-b.show-grid body::after {
   .theme-toggle { bottom: calc(env(safe-area-inset-bottom, 0px) + 62px); }
 }
 
-/* What the grid is: above the grid button, as long as the grid shows (site.js). 14px, the site's
-   smaller size. */
+/* What the grid is: above the grid button, for a few seconds after it is turned on (site.js).
+   14px, the site's smaller size. */
 .grid-note {
   position: fixed;
   right: 24px;
@@ -613,7 +613,7 @@ button.row[aria-expanded="true"],
 button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .note { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.45s var(--spring), visibility 0s 0.45s; }
 .note > div { min-height: 0; overflow: hidden; }
-.note-body { padding: 0 16px 16px 42px; color: var(--secondary); }
+.note-body { padding: 0 16px 16px 42px; color: var(--secondary); line-height: 24px; } /* reading text: 14/24, the leading of the 16/28 prose */
 .note-body p { margin: 0; text-wrap: pretty; }
 .note { cursor: pointer; } /* a tap on an open note folds it (site.js) */
 /* The way out of a note: a line of text in the text color, → to a case study, ↗ to another site.
