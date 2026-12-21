@@ -222,12 +222,16 @@
   };
   systemDark.addEventListener('change', syncBars);
 
-  const control = (className, icon) => {
+  // Both buttons share one capsule, bottom right, like the Back to home dock.
+  const controls = document.createElement('div');
+  controls.className = 'float-controls';
+  document.body.append(controls);
+  const control = (className, icon, first = false) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `float-toggle ${className}`;
     button.innerHTML = icon;
-    document.body.append(button);
+    if (first) controls.prepend(button); else controls.append(button);
     return button;
   };
   // Columns: a rounded frame cut in three, drawn like the moon next to it.
@@ -315,8 +319,9 @@
   // back to following the system. CarOS has its own dark theme, so no button there.
   if (!root.classList.contains('theme-dark')) {
     const SUN = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.75" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
-    const MOON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 9.6A5.5 5.5 0 0 1 6.4 2.75a5.5 5.5 0 1 0 6.85 6.85Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
-    const themeButton = control('theme-toggle', '');
+    // The moon's ink sits 1px left and 0.9px low of its box: nudged so it looks centered.
+    const MOON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.25 9.6A5.5 5.5 0 0 1 6.4 2.75a5.5 5.5 0 1 0 6.85 6.85Z" transform="translate(0.6 -0.5)" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+    const themeButton = control('theme-toggle', '', true);
     const labelTheme = () => {
       themeButton.innerHTML = isDark() ? SUN : MOON;
       themeButton.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
