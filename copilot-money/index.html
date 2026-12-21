@@ -31,7 +31,11 @@
       <p>Copilot Money is, to me, the most crafted personal finance app. It has more than 200,000 paying users, it never sells their data, and it’s an opinionated product. But from the outside, it looked slow to ship, and it had no AI.</p>
 
       <h2>Liquid Glass</h2>
-      <p class="todo">We brought the iOS app to Liquid Glass on iOS 26, then iOS 27. We kept the personality users loved while moving a bit closer to Apple’s design guidelines.</p>
+      <p>We brought the iOS app to Liquid Glass on iOS 26, then iOS 27. Apple encouraged us to move to a bottom tab bar and to use more native components. We did neither.</p>
+      <p>The timeline was too short for native components, and the result wouldn’t have met our standard of craft. For example, context menus only support monochrome icons unless you reimplement them, and SwiftUI would have needed a pass on animations to stay consistent with the rest of the app.</p>
+      <p>We didn’t want a bottom tab bar either. The swipeable tabs at the top feel inherited from Android to me, but they’re one of the reasons people love the app: the navigation is flexible, and complete without being overwhelming.</p>
+      <p>So the challenge was to bring glass into our UI while modernizing it: an eased gradient instead of a hard line under the header, rounder and smoother corners to match the rest of the OS, and a new app icon.</p>
+      <p>I also disagreed with the legibility and contrast of Liquid Glass buttons on iOS 26, so we added our own tinting on top. In iOS 27, Apple did the same by default, with a setting for users, and replaced the strong halos and shadows with edges.</p>
       <p class="todo">Visuals to collect: before and after screens.</p>
 
       <h2>The Money Assistant</h2>
