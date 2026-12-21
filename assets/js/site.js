@@ -234,7 +234,7 @@
     if (first) controls.prepend(button); else controls.append(button);
     return button;
   };
-  // Columns: a rounded frame cut in three, drawn like the moon next to it.
+  // Columns: a rounded frame cut in three, drawn like the circle next to it.
   const gridButton = control('grid-toggle', '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6.17 2.5v11M9.83 2.5v11" stroke="currentColor" stroke-width="1.3"/></svg>');
   gridButton.title = 'Grid (G)';
   gridButton.setAttribute('aria-label', 'Grid');
@@ -315,25 +315,24 @@
     showGrid(!gridShown());
   });
 
-  // Light or dark: the button shows the other one. Picking what the system already shows goes
-  // back to following the system. CarOS has its own dark theme, so no button there.
+  // Light or dark: a circle half filled, like the Dark Mode button of iOS. The filled half turns
+  // to the other side with the theme. Picking what the system already shows goes back to
+  // following the system. CarOS has its own dark theme, so no button there.
   if (!root.classList.contains('theme-dark')) {
-    const SUN = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.75" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
-    // A thin crescent: the cut is a slightly larger circle than the moon, so the tips stay fine.
-    // Its ink sits left and low of its box: nudged up and right so it looks centered.
-    const MOON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.6 3.05A5.5 5.5 0 1 0 12.95 10.4A6 6 0 0 1 5.6 3.05Z" transform="translate(0.8 -0.8)" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
-    const themeButton = control('theme-toggle', '', true);
+    const DAY_NIGHT = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.3"/><path class="half" d="M8 1.75a6.25 6.25 0 0 0 0 12.5Z" fill="currentColor"/></svg>';
+    const themeButton = control('theme-toggle', DAY_NIGHT, true);
     const labelTheme = () => {
-      themeButton.innerHTML = isDark() ? SUN : MOON;
+      themeButton.classList.toggle('is-dark', isDark());
       themeButton.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
       themeButton.title = isDark() ? 'Light mode' : 'Dark mode';
     };
     labelTheme();
-    // The new theme sweeps over the old one with a soft edge: night falls from the top, day rises
-    // from the bottom. Every other transition is off meanwhile, so the page changes in one piece.
-    const sweep = (toDark, update) => {
-      const done = () => root.classList.remove('is-theming', 'is-nightfall', 'is-daybreak');
-      root.classList.add('is-theming', toDark ? 'is-nightfall' : 'is-daybreak');
+    // The whole page fades to the other theme in one piece: every other transition is off
+    // meanwhile, except the root background (what Safari shows behind the status bar), which
+    // fades in step, and the half of the icon, which turns.
+    const fade = (update) => {
+      const done = () => root.classList.remove('is-theming');
+      root.classList.add('is-theming');
       if (!document.startViewTransition || reduceMotion) {
         update();
         requestAnimationFrame(() => requestAnimationFrame(done));
@@ -343,7 +342,7 @@
     };
     themeButton.addEventListener('click', () => {
       const target = isDark() ? 'light' : 'dark';
-      sweep(target === 'dark', () => {
+      fade(() => {
         applyAppearance(target === (systemDark.matches ? 'dark' : 'light') ? 'auto' : target);
         labelTheme();
       });

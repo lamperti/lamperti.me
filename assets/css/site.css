@@ -412,6 +412,10 @@ html.layout-b.show-grid body::after {
 }
 .float-toggle::before { content: ""; position: absolute; inset: -4px; } /* 44px to the tap */
 .float-toggle svg { width: 17px; height: 17px; } /* a 1.4px stroke, a touch lighter than the dock's text */
+.theme-toggle .half { transform-box: view-box; transform-origin: 50% 50%; transition: transform 0.6s var(--spring); }
+.theme-toggle.is-dark .half { transform: rotate(180deg); }
+html.is-theming .theme-toggle .half { transition: transform 0.6s var(--spring) !important; }
+@media (prefers-reduced-motion: reduce) { html .theme-toggle .half, html.is-theming .theme-toggle .half { transition: none !important; } }
 .float-toggle:hover { color: var(--text); }
 .grid-toggle[aria-pressed="true"] { color: var(--accent, #1a98ff); }
 .float-toggle:active { transform: scale(0.92); }
@@ -1142,19 +1146,17 @@ html.is-morphing::view-transition-new(root) { animation-duration: 0.42s; } /* a 
 ::view-transition-new(preview) { animation: vt-fade-in 0.15s ease-out both; }
 ::view-transition-old(preview),
 ::view-transition-new(preview) { height: 100%; object-fit: cover; }
-/* Theme switch: the new theme sweeps over the old one, its edge soft over a third of the screen.
-   Night falls from the top, day rises from the bottom. */
-html.is-theming, html.is-theming *, html.is-theming *::before, html.is-theming *::after { transition: none !important; }
+/* Theme switch: the page fades to the other theme in one piece, 0.4s. The old page stays opaque
+   underneath while the new one fades in, so nothing washes out. Other transitions are off
+   meanwhile; the root background, which Safari shows behind the status bar, fades in step. */
+html.is-theming *, html.is-theming *::before, html.is-theming *::after { transition: none !important; }
+html.is-theming, html.is-theming body { transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important; }
 html.is-theming::view-transition-old(root) { animation: none; }
-html.is-theming::view-transition-new(root) {
-  mask-image: linear-gradient(to bottom, #000 45%, transparent 55%);
-  mask-size: 100% 300%;
-  mask-repeat: no-repeat;
-  animation: theme-nightfall 0.7s cubic-bezier(0.45, 0, 0.2, 1) both;
-}
-html.is-daybreak::view-transition-new(root) { mask-image: linear-gradient(to top, #000 45%, transparent 55%); animation-name: theme-daybreak; }
-@keyframes theme-nightfall { from { mask-position: 0 100%; } to { mask-position: 0 0; } }
-@keyframes theme-daybreak { from { mask-position: 0 0; } to { mask-position: 0 100%; } }
+html.is-theming::view-transition-new(root) { animation: vt-fade-in 0.4s cubic-bezier(0.4, 0, 0.2, 1) both; }
+/* The icon is shown live above the fade, so its filled half is seen turning. */
+html.is-theming .theme-toggle svg { view-transition-name: theme-icon; }
+::view-transition-old(theme-icon) { display: none; }
+::view-transition-new(theme-icon) { animation: none; }
 @keyframes vt-fade-in { from { opacity: 0; } }
 @keyframes vt-fade-out { to { opacity: 0; } }
 
