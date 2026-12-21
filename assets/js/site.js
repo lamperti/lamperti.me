@@ -235,7 +235,7 @@
     return button;
   };
   // Columns: a rounded frame cut in three, drawn like the moon next to it.
-  const gridButton = control('grid-toggle', '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.35"/><path d="M6.17 2.5v11M9.83 2.5v11" stroke="currentColor" stroke-width="1.35"/></svg>');
+  const gridButton = control('grid-toggle', '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6.17 2.5v11M9.83 2.5v11" stroke="currentColor" stroke-width="1.3"/></svg>');
   gridButton.title = 'Grid (G)';
   gridButton.setAttribute('aria-label', 'Grid');
   const note = document.createElement('p');
@@ -318,10 +318,10 @@
   // Light or dark: the button shows the other one. Picking what the system already shows goes
   // back to following the system. CarOS has its own dark theme, so no button there.
   if (!root.classList.contains('theme-dark')) {
-    const SUN = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.75" fill="none" stroke="currentColor" stroke-width="1.35"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>';
+    const SUN = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.75" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
     // A thin crescent: the cut is a slightly larger circle than the moon, so the tips stay fine.
     // Its ink sits left and low of its box: nudged up and right so it looks centered.
-    const MOON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.6 3.05A5.5 5.5 0 1 0 12.95 10.4A6 6 0 0 1 5.6 3.05Z" transform="translate(0.8 -0.8)" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>';
+    const MOON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.6 3.05A5.5 5.5 0 1 0 12.95 10.4A6 6 0 0 1 5.6 3.05Z" transform="translate(0.8 -0.8)" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
     const themeButton = control('theme-toggle', '', true);
     const labelTheme = () => {
       themeButton.innerHTML = isDark() ? SUN : MOON;

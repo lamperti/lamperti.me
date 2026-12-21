@@ -411,7 +411,7 @@ html.layout-b.show-grid body::after {
   transition: color 0.2s, transform 0.45s var(--spring);
 }
 .float-toggle::before { content: ""; position: absolute; inset: -4px; } /* 44px to the tap */
-.float-toggle svg { width: 18px; height: 18px; } /* a 1.5px stroke, the weight of the dock's text */
+.float-toggle svg { width: 17px; height: 17px; } /* a 1.4px stroke, a touch lighter than the dock's text */
 .float-toggle:hover { color: var(--text); }
 .grid-toggle[aria-pressed="true"] { color: var(--accent, #1a98ff); }
 .float-toggle:active { transform: scale(0.92); }
