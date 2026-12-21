@@ -199,7 +199,7 @@
   // button switches between light and dark, kept across visits. The inline script in each page's
   // head applies both before the first paint; this only changes them.
   const root = document.documentElement;
-  const GRID_NOTE = 'Six columns, four on phones, and one typeface in two sizes and two weights. Massimo Vignelli inspired me to keep it simple and use few tokens.';
+  const GRID_NOTE = 'A 6-column grid, 4 on phones, and one typeface in just two sizes and two weights. Inspired by Massimo Vignelli, who built entire systems from a few elements.';
   const store = (area, key, value) => { try { if (value == null) area.removeItem(key); else area.setItem(key, value); } catch {} };
   const gridShown = () => root.classList.contains('show-grid');
   const systemDark = matchMedia('(prefers-color-scheme: dark)');
