@@ -275,6 +275,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .prose > .proto,
 .prose > .proto + * { margin-top: 8px; }
 .prose > .spaced { margin-top: 48px; }
+/* Notes in a page still being written (the Copilot Money draft): quiet, marked by a rule. */
+.prose > .todo { padding-left: 12px; border-left: 2px solid var(--edge); color: var(--secondary); }
 
 .prose h2 {
   font-size: 16px;
