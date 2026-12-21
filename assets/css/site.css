@@ -204,6 +204,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .title-home:is(:hover, :focus-visible) svg { opacity: 1; transform: none; }
 }
 .intro .logo { width: 48px; height: 48px; flex: none; }
+/* The product's glyph, flat and in its own color, on a tint of the study's color. Glyph heights
+   follow the app icons they replace (about 70% for Height, 62% for Double and Outlook). */
+.intro .logo-glyph {
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: light-dark(color-mix(in srgb, var(--accent) 12%, #fdfdfd), color-mix(in srgb, var(--accent) 22%, #161616));
+  color: var(--accent);
+}
+.logo-glyph svg { display: block; width: auto; height: var(--glyph, 30px); } /* Height sets 33px */
 /* Case studies: the title block (42px) is centered on the 48px logo. */
 .intro:has(.logo) { align-items: center; }
 
