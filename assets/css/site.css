@@ -23,8 +23,6 @@
   --hairline-dock: light-dark(rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.16));
   --swatch-edge: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
   --scrim: light-dark(rgba(240, 240, 240, 0.75), rgba(22, 22, 22, 0.8));
-  --hero: linear-gradient(135deg, light-dark(#f5f5f5, #1f1f1f), light-dark(#f0f0f0, #1b1b1b));
-  --hero-dark: linear-gradient(135deg, light-dark(#525252, #2a2a2a), light-dark(#4d4d4d, #262626));
 
   /* Framer's exact font stacks, so the text resolves to the same font as the original on every device. */
   --font: ".SFNSText", "SFProText-Regular", "SFUIText-Regular", ".SFUIText", "-apple-system", "BlinkMacSystemFont", system-ui, sans-serif;
@@ -62,7 +60,7 @@
     --bg: #fdfdfd; --text: #242424; --secondary: #767676; --muted: #8f8f8f; --line: rgba(0, 0, 0, 0.06);
     --card: #f9f9f9; --card-tint: #f0f0f0; --surface: #fdfdfd;
     --fill: rgba(0, 0, 0, 0.03); --fill-hover: rgba(0, 0, 0, 0.02); --fill-selected: rgba(0, 0, 0, 0.05); --edge: rgba(0, 0, 0, 0.12);
-    --hairline-card: rgba(0, 0, 0, 0.06); --hairline-screen: rgba(0, 0, 0, 0.1); --hairline-dock: rgba(0, 0, 0, 0.14); --swatch-edge: rgba(0, 0, 0, 0.06); --scrim: rgba(240, 240, 240, 0.75); --hero: linear-gradient(135deg, #f5f5f5, #f0f0f0); --hero-dark: linear-gradient(135deg, #525252, #4d4d4d);
+    --hairline-card: rgba(0, 0, 0, 0.06); --hairline-screen: rgba(0, 0, 0, 0.1); --hairline-dock: rgba(0, 0, 0, 0.14); --swatch-edge: rgba(0, 0, 0, 0.06); --scrim: rgba(240, 240, 240, 0.75);
     --contact: 0 0.5px 1px rgba(0, 0, 0, 0.08), 0 1px 2px -0.5px rgba(0, 0, 0, 0.06);
     --shadow-window: var(--contact), 0 10px 24px -10px rgba(0, 0, 0, 0.16);
     --shadow-window-lifted: var(--contact), 0 22px 40px -14px rgba(0, 0, 0, 0.2);
@@ -467,7 +465,7 @@ html.is-theming .theme-toggle .half { transition: transform 0.6s var(--spring) !
   margin-top: 56px;
   overflow: hidden;
   border-radius: 12px;
-  background: var(--hero);
+  background: linear-gradient(135deg, var(--hero-from), var(--hero-to));
   text-align: left;
 }
 .hero .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease; }
@@ -513,12 +511,10 @@ html.is-theming .theme-toggle .half { transition: transform 0.6s var(--spring) !
   border-radius: 15cqw;
   box-shadow: 0 2px 6px rgba(30, 24, 18, 0.12), 0 32px 48px -4px rgba(30, 24, 18, 0.22);
 }
-.hero .frame { display: block; padding: 1.43cqw; border-radius: 16cqw; background: var(--titanium); }
-/* In dark mode the phone is the dark titanium one. */
-.hero {
-  --titanium: linear-gradient(145deg, #dcd9d4, #aca8a2 45%, #d0ccc6 60%, #a09c96);
-  --titanium-dark: linear-gradient(145deg, #59595b, #2c2c2e 45%, #464648 60%, #252527); /* graphite, like Dial's dark mode */
-}
+.hero .frame { display: block; padding: 1.43cqw; border-radius: 16cqw; background: linear-gradient(145deg, var(--ti-1), var(--ti-2) 45%, var(--ti-3) 60%, var(--ti-4)); }
+/* The hero's gradient and the titanium edge of the phone, as colors so they fade with the theme
+   (registered below the theme switch). In dark mode the phone is the dark titanium one. */
+.hero { --hero-from: #f5f5f5; --hero-to: #f0f0f0; --ti-1: #dcd9d4; --ti-2: #aca8a2; --ti-3: #d0ccc6; --ti-4: #a09c96; }
 .hero .bezel { display: block; padding: 1.224cqw; border-radius: 14.57cqw; background: #141210; }
 .hero .phone { position: relative; display: block; overflow: hidden; border-radius: 13.346cqw; aspect-ratio: 1206 / 2622; background: light-dark(#efefed, #252525); }
 .hero .phone::before {
@@ -550,16 +546,14 @@ html.is-theming .theme-toggle .half { transition: transform 0.6s var(--spring) !
 .hero .dark { opacity: 0; }
 @supports (color: light-dark(#000, #fff)) {
   @media (prefers-color-scheme: dark) {
-    :root:not(.appearance-light) .hero { background: var(--hero-dark); }
+    :root:not(.appearance-light) .hero { --hero-from: #2a2a2a; --hero-to: #262626; --ti-1: #59595b; --ti-2: #2c2c2e; --ti-3: #464648; --ti-4: #252527; /* graphite, like Dial's dark mode */ }
     :root:not(.appearance-light) .hero .light { opacity: 0; }
     :root:not(.appearance-light) .hero .dark { opacity: 1; }
-    :root:not(.appearance-light) .hero { --titanium: var(--titanium-dark); }
     :root:not(.appearance-light) .hero .device { filter: drop-shadow(0 0 0.5px rgba(255, 255, 255, 0.25)); }
   }
-  :root.appearance-dark .hero { background: var(--hero-dark); }
+  :root.appearance-dark .hero { --hero-from: #2a2a2a; --hero-to: #262626; --ti-1: #59595b; --ti-2: #2c2c2e; --ti-3: #464648; --ti-4: #252527; /* graphite, like Dial's dark mode */ }
   :root.appearance-dark .hero .light { opacity: 0; }
   :root.appearance-dark .hero .dark { opacity: 1; }
-  :root.appearance-dark .hero { --titanium: var(--titanium-dark); }
   :root.appearance-dark .hero .device { filter: drop-shadow(0 0 0.5px rgba(255, 255, 255, 0.25)); }
 }
 
@@ -1146,17 +1140,24 @@ html.is-morphing::view-transition-new(root) { animation-duration: 0.42s; } /* a 
 ::view-transition-new(preview) { animation: vt-fade-in 0.15s ease-out both; }
 ::view-transition-old(preview),
 ::view-transition-new(preview) { height: 100%; object-fit: cover; }
-/* Theme switch: the page fades to the other theme in one piece, 0.4s. The old page stays opaque
-   underneath while the new one fades in, so nothing washes out. Other transitions are off
-   meanwhile; the root background, which Safari shows behind the status bar, fades in step. */
-html.is-theming *, html.is-theming *::before, html.is-theming *::after { transition: none !important; }
-html.is-theming, html.is-theming body { transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important; }
-html.is-theming::view-transition-old(root) { animation: none; }
-html.is-theming::view-transition-new(root) { animation: vt-fade-in 0.4s cubic-bezier(0.4, 0, 0.2, 1) both; }
-/* The icon is shown live above the fade, so its filled half is seen turning. */
-html.is-theming .theme-toggle svg { view-transition-name: theme-icon; }
-::view-transition-old(theme-icon) { display: none; }
-::view-transition-new(theme-icon) { animation: none; }
+/* Theme switch: the whole page fades to the other theme together, 0.4s, live rather than from a
+   snapshot, so what sits behind Safari's bars fades with the rest. Colors, shadows, the light and
+   dark screenshots (opacity) and the hero's gradient (registered colors) all share one timing. */
+@property --hero-from { syntax: "<color>"; inherits: false; initial-value: #f5f5f5; }
+@property --hero-to { syntax: "<color>"; inherits: false; initial-value: #f0f0f0; }
+@property --ti-1 { syntax: "<color>"; inherits: true; initial-value: #dcd9d4; }
+@property --ti-2 { syntax: "<color>"; inherits: true; initial-value: #aca8a2; }
+@property --ti-3 { syntax: "<color>"; inherits: true; initial-value: #d0ccc6; }
+@property --ti-4 { syntax: "<color>"; inherits: true; initial-value: #a09c96; }
+html.is-theming, html.is-theming *, html.is-theming *::before, html.is-theming *::after {
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, stop-color, box-shadow, opacity, filter, --hero-from, --hero-to, --ti-1, --ti-2, --ti-3, --ti-4 !important;
+  transition-duration: 0.4s !important;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transition-delay: 0s !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.is-theming, html.is-theming *, html.is-theming *::before, html.is-theming *::after { transition: none !important; }
+}
 @keyframes vt-fade-in { from { opacity: 0; } }
 @keyframes vt-fade-out { to { opacity: 0; } }
 

@@ -327,18 +327,14 @@
       themeButton.title = isDark() ? 'Light mode' : 'Dark mode';
     };
     labelTheme();
-    // The whole page fades to the other theme in one piece: every other transition is off
-    // meanwhile, except the root background (what Safari shows behind the status bar), which
-    // fades in step, and the half of the icon, which turns.
+    // The whole page fades to the other theme in one piece: while .is-theming is on, every element
+    // shares one 0.4s transition (site.css), and the half of the icon turns.
+    let themingTimer;
     const fade = (update) => {
-      const done = () => root.classList.remove('is-theming');
       root.classList.add('is-theming');
-      if (!document.startViewTransition || reduceMotion) {
-        update();
-        requestAnimationFrame(() => requestAnimationFrame(done));
-        return;
-      }
-      document.startViewTransition(update).finished.finally(done);
+      update();
+      clearTimeout(themingTimer);
+      themingTimer = setTimeout(() => root.classList.remove('is-theming'), 500);
     };
     themeButton.addEventListener('click', () => {
       const target = isDark() ? 'light' : 'dark';
