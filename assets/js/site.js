@@ -327,13 +327,21 @@
       themeButton.title = isDark() ? 'Light mode' : 'Dark mode';
     };
     labelTheme();
-    // The whole page fades to the other theme in one piece: while .is-theming is on, every element
-    // shares one 0.4s transition (site.css), and the half of the icon turns.
+    // The whole page fades to the other theme in one piece: while .is-theming is on, backgrounds,
+    // lines and images share one 0.4s fade (site.css). The text keeps its old colors until the
+    // background passes its midpoint, 0.14s in, then switches everywhere at once. The half of the
+    // icon turns.
     let themingTimer;
+    let holdTimer;
     const fade = (update) => {
-      root.classList.add('is-theming');
-      update();
       clearTimeout(themingTimer);
+      clearTimeout(holdTimer);
+      root.classList.remove('hold-light-text', 'hold-dark-text');
+      const hold = isDark() ? 'hold-dark-text' : 'hold-light-text';
+      root.classList.add('is-theming');
+      if (!reduceMotion) root.classList.add(hold);
+      update();
+      holdTimer = setTimeout(() => root.classList.remove(hold), 140);
       themingTimer = setTimeout(() => root.classList.remove('is-theming'), 500);
     };
     themeButton.addEventListener('click', () => {

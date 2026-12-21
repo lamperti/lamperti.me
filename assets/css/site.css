@@ -1150,14 +1150,18 @@ html.is-morphing::view-transition-new(root) { animation-duration: 0.42s; } /* a 
 @property --ti-2 { syntax: "<color>"; inherits: true; initial-value: #aca8a2; }
 @property --ti-3 { syntax: "<color>"; inherits: true; initial-value: #d0ccc6; }
 @property --ti-4 { syntax: "<color>"; inherits: true; initial-value: #a09c96; }
-/* Text and icons switch at once, at the moment the background passes its midpoint (0.14s), so they
-   never melt into it: fading along with it, dark text on a darkening page goes through the same grey. */
+/* Text and icons switch all at once, when the background passes its midpoint (0.14s): until then
+   site.js holds the text tokens at their old values. A color transition instead, on every element,
+   made text melt into the background at mid-grey, and in Safari nested text (the home rows) lagged
+   behind, each level restarting its transition when its parent's color changed. */
 html.is-theming, html.is-theming *, html.is-theming *::before, html.is-theming *::after {
-  transition-property: background-color, border-color, outline-color, box-shadow, opacity, filter, stop-color, --hero-from, --hero-to, --ti-1, --ti-2, --ti-3, --ti-4, color, fill, stroke, text-decoration-color !important;
-  transition-duration: 0.4s, 0.4s, 0.4s, 0.4s, 0.4s, 0.4s, 0.4s, 0.4s, 0.4s, 0.4s, 0.4s, 0.4s, 0.4s, 0.14s, 0.14s, 0.14s, 0.14s !important;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1), cubic-bezier(0.4, 0, 0.2, 1), cubic-bezier(0.4, 0, 0.2, 1), cubic-bezier(0.4, 0, 0.2, 1), cubic-bezier(0.4, 0, 0.2, 1), cubic-bezier(0.4, 0, 0.2, 1), cubic-bezier(0.4, 0, 0.2, 1), cubic-bezier(0.4, 0, 0.2, 1), cubic-bezier(0.4, 0, 0.2, 1), cubic-bezier(0.4, 0, 0.2, 1), cubic-bezier(0.4, 0, 0.2, 1), cubic-bezier(0.4, 0, 0.2, 1), cubic-bezier(0.4, 0, 0.2, 1), steps(1, end), steps(1, end), steps(1, end), steps(1, end) !important;
-  transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s !important;
+  transition-property: background-color, border-color, outline-color, box-shadow, opacity, filter, stop-color, --hero-from, --hero-to, --ti-1, --ti-2, --ti-3, --ti-4 !important;
+  transition-duration: 0.4s !important;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transition-delay: 0s !important;
 }
+:root.hold-light-text { --text: #242424; --secondary: #767676; }
+:root.hold-dark-text { --text: #ededed; --secondary: #a0a0a0; }
 @media (prefers-reduced-motion: reduce) {
   html.is-theming, html.is-theming *, html.is-theming *::before, html.is-theming *::after { transition: none !important; }
 }
