@@ -214,8 +214,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   background: var(--tint);
   color: var(--accent);
 }
-/* Height: its grey, lit from above like the dots, so it doesn't read flat. */
-.intro .logo-glyph.is-lit { background: linear-gradient(light-dark(#f4f4f4, #2c2c2c), var(--tint) 70%); }
+/* Height: its grey, lit from above like the dots, so it doesn't read flat; lighter in light mode. */
+.intro .logo-glyph.is-lit {
+  --tint: light-dark(color-mix(in srgb, var(--accent) 8%, #fdfdfd), color-mix(in srgb, var(--accent) 22%, #161616));
+  background: linear-gradient(light-dark(#f7f7f7, #2c2c2c), var(--tint) 70%);
+}
 .logo-glyph svg { display: block; width: auto; height: var(--glyph, 30px); }
 /* Case studies: the title block (42px) is centered on the 48px logo. */
 .intro:has(.logo) { align-items: center; }
