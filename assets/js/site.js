@@ -329,10 +329,24 @@
       themeButton.title = isDark() ? 'Light mode' : 'Dark mode';
     };
     labelTheme();
+    // The new theme sweeps over the old one with a soft edge: night falls from the top, day rises
+    // from the bottom. Every other transition is off meanwhile, so the page changes in one piece.
+    const sweep = (toDark, update) => {
+      const done = () => root.classList.remove('is-theming', 'is-nightfall', 'is-daybreak');
+      root.classList.add('is-theming', toDark ? 'is-nightfall' : 'is-daybreak');
+      if (!document.startViewTransition || reduceMotion) {
+        update();
+        requestAnimationFrame(() => requestAnimationFrame(done));
+        return;
+      }
+      document.startViewTransition(update).finished.finally(done);
+    };
     themeButton.addEventListener('click', () => {
       const target = isDark() ? 'light' : 'dark';
-      applyAppearance(target === (systemDark.matches ? 'dark' : 'light') ? 'auto' : target);
-      labelTheme();
+      sweep(target === 'dark', () => {
+        applyAppearance(target === (systemDark.matches ? 'dark' : 'light') ? 'auto' : target);
+        labelTheme();
+      });
     });
     systemDark.addEventListener('change', labelTheme);
   }

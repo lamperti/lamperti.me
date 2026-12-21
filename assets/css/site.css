@@ -1142,6 +1142,19 @@ html.is-morphing::view-transition-new(root) { animation-duration: 0.42s; } /* a 
 ::view-transition-new(preview) { animation: vt-fade-in 0.15s ease-out both; }
 ::view-transition-old(preview),
 ::view-transition-new(preview) { height: 100%; object-fit: cover; }
+/* Theme switch: the new theme sweeps over the old one, its edge soft over a third of the screen.
+   Night falls from the top, day rises from the bottom. */
+html.is-theming, html.is-theming *, html.is-theming *::before, html.is-theming *::after { transition: none !important; }
+html.is-theming::view-transition-old(root) { animation: none; }
+html.is-theming::view-transition-new(root) {
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 55%);
+  mask-size: 100% 300%;
+  mask-repeat: no-repeat;
+  animation: theme-nightfall 0.7s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+html.is-daybreak::view-transition-new(root) { mask-image: linear-gradient(to top, #000 45%, transparent 55%); animation-name: theme-daybreak; }
+@keyframes theme-nightfall { from { mask-position: 0 100%; } to { mask-position: 0 0; } }
+@keyframes theme-daybreak { from { mask-position: 0 0; } to { mask-position: 0 100%; } }
 @keyframes vt-fade-in { from { opacity: 0; } }
 @keyframes vt-fade-out { to { opacity: 0; } }
 
