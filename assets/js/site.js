@@ -189,11 +189,17 @@
     back.href = '/';
     back.setAttribute('aria-label', 'Back to home');
     back.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4.5M9.5 4.5 4 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    const top = document.createElement('button');
+    // Not a <button>: iOS draws its buttons natively, and this one came out empty there.
+    const top = document.createElement('span');
     top.className = 'tc-top';
-    top.type = 'button';
+    top.setAttribute('role', 'button');
+    top.tabIndex = 0;
     top.setAttribute('aria-label', 'Back to top');
-    top.addEventListener('click', () => scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
+    const toTop = () => scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    top.addEventListener('click', toTop);
+    top.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toTop(); }
+    });
     const title = document.createElement('span');
     title.className = 'tc-title';
     title.textContent = h1.textContent;

@@ -798,7 +798,7 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
   pointer-events: none;
 }
 .title-capsule.is-on { pointer-events: auto; }
-.tc-top { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.tc-top { display: flex; flex: none; align-items: center; gap: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tc-top::before { content: ""; position: absolute; inset: 0; border-radius: inherit; } /* the whole capsule taps */
 /* With a mouse, the header's back arrow slides out before the title, and goes home. */
 .tc-back { display: none; }
