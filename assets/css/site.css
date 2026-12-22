@@ -659,18 +659,35 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .note-body { padding: 0 16px 16px 42px; color: var(--secondary); line-height: 24px; } /* reading text: 14/24, the leading of the 16/28 prose */
 .note-body p { margin: 0; text-wrap: pretty; }
 .note { cursor: pointer; } /* a tap on an open note folds it (site.js) */
-/* The way out of a note: a line of text in the text color, → to a case study, ↗ to another site.
-   It starts on the paragraph's edge; its tap area reaches 8px above and below, unseen. */
-.note-body .note-actions { margin-top: 12px; } /* .note-body p sets margin 0: this needs the same weight */
-.go-link { display: inline-flex; align-items: center; gap: 4px; padding: 8px 0; margin: -8px 0; color: var(--text); }
-.go-link:hover { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
-.go-link .external { width: 12px; height: 12px; flex: none; }
+/* The way out of an open row, on the row's own line: the years give way to Read → (a case study)
+   or Visit ↗ (another site), right where the finger already is. Its tap area takes the row's
+   height and reaches the edge, unseen. */
+.rows > li { position: relative; }
+.row-go {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+  opacity: 0;
+  visibility: hidden;
+  translate: 6px 0;
+  transition: opacity 0.15s, translate 0.45s var(--spring), visibility 0s 0.45s;
+}
+.row-go::before { content: ""; position: absolute; inset: -14px -16px -14px -20px; }
+.row-go .external { width: 12px; height: 12px; flex: none; }
+.row-go:hover { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+.row[aria-expanded="true"] ~ .row-go { opacity: 1; visibility: visible; translate: none; transition: opacity 0.2s 0.06s, translate 0.45s var(--spring), visibility 0s; }
+.row .years { transition: opacity 0.15s, translate 0.45s var(--spring); }
+.row[aria-expanded="true"]:has(~ .row-go) .years { opacity: 0; translate: -6px 0; }
 .row[aria-expanded="true"] .rule { opacity: 0; } /* open, the note below takes its place */
 /* Layout B: the note sits under the role, on column 3, like the next cell of the table. */
 @media (min-width: 810px) {
   html.layout-b .note-body { padding-left: calc(16px + 2 * (var(--column) - 5 * var(--gg)) / 6 + 2 * var(--gg)); }
 }
-.row[aria-expanded="true"] + .note { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.45s var(--spring), visibility 0s; }
+.row[aria-expanded="true"] ~ .note { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.45s var(--spring), visibility 0s; }
 
 /* End of a case study: the previous and next ones, drawn as home rows (in home order, no loop). */
 .page > .next { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; width: calc(var(--column) + 32px); margin-top: 80px; font-size: 14px; line-height: 20px; }

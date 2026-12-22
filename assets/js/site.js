@@ -108,8 +108,8 @@
   }
   if (reduceMotion) protos.forEach((p) => { const v = p.querySelector('video'); if (v) v.controls = true; });
 
-  // Rows without a case study (Copilot Money, Sunrise, Apple, Dial): a click or tap unfolds a
-  // short note under the row, with a pill to the site or the story; another folds it.
+  // Home rows: a click or tap unfolds a short note under the row, and turns the row's years into
+  // its way out (Read → or Visit ↗), on the same line; another folds it.
   // One note open at a time: opening one folds the others.
   const noteRows = [...document.querySelectorAll('button.row[aria-controls]')];
   noteRows.forEach((row) => {
@@ -118,7 +118,7 @@
       if (open) noteRows.forEach((other) => { if (other !== row) other.setAttribute('aria-expanded', 'false'); });
       row.setAttribute('aria-expanded', String(open));
     });
-    // A tap on the open note itself (not on its pill) folds it too.
+    // A tap on the open note itself folds it too.
     document.getElementById(row.getAttribute('aria-controls'))?.addEventListener('click', (event) => {
       if (event.target.closest('a, button') || getSelection().toString()) return;
       row.setAttribute('aria-expanded', 'false');
@@ -243,13 +243,13 @@
     update();
   }
 
-  // Back on a page with rows, the row of the page just left (or the row whose note links to it)
+  // Back on a page with rows, the row of the page just left (or the row that links to it)
   // glows for a moment.
   addEventListener('pagehide', () => sessionStorage.setItem('from', location.pathname));
   addEventListener('pageshow', () => {
     const from = sessionStorage.getItem('from');
     sessionStorage.removeItem('from');
-    const row = from && from !== location.pathname && document.querySelector(`a.row[href="${from}"], .rows > li:has(> .note a[href="${from}"]) > .row`);
+    const row = from && from !== location.pathname && document.querySelector(`a.row[href="${from}"], .rows > li:has(> .row-go[href="${from}"]) > .row`);
     if (!row) return;
     row.classList.add('is-return');
     requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
