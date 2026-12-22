@@ -164,12 +164,12 @@
 
   // Keyboard, on case studies: left and right arrows go to the previous and next case study,
   // Escape goes home. Ignored with modifier keys, in fields, and while a preview is open.
-  if (document.querySelector('.title-home, .next')) {
+  if (document.querySelector('.dock, .next')) {
     document.addEventListener('keydown', (event) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
       if (event.target.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
       if (event.key === 'Escape' && document.documentElement.classList.contains('show-grid')) return; // Escape hides the grid first
-      const go = { ArrowLeft: 'a[rel="prev"]', ArrowRight: 'a[rel="next"]', Escape: '.title-home' }[event.key];
+      const go = { ArrowLeft: 'a[rel="prev"]', ArrowRight: 'a[rel="next"]', Escape: '.dock a' }[event.key];
       const link = go && document.querySelector(go);
       if (link) location.href = link.href;
     });
