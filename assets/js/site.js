@@ -205,7 +205,7 @@
   }
 
   // Title capsule, on case studies: as the header scrolls away, its title and logo show in a
-  // capsule at the top, drawn like the Back to home button, in the same order, the logo's tile
+  // capsule at the top left, drawn like the Back to home button below it, in the same order, the logo's tile
   // round. A tap or a click goes back to the top, like the status bar of iOS. With a mouse,
   // hovering it also brings out the back arrow of the header's title, which goes home.
   const intro = document.querySelector('.accented .intro');
@@ -250,8 +250,9 @@
     // The handover follows the scroll, like the large titles of iOS, with no timing: it moves with
     // the finger, and back. The header's title rises with the page and stops on the capsule's line,
     // like a sticky header, and the capsule and its blur band come in around it; on phones, where
-    // the capsule keeps off the screen's edge, the title also steps 16px in. The tagline and the
-    // header's logo fade as they pass under it.
+    // the capsule keeps off the screen's edge, the title also steps 16px in. Then the capsule opens
+    // like a drawer and the logo slides out of it. The tagline and the header's logo fade as they
+    // pass under it.
     const range = 24;
     let stick = 0; // the scroll where the title reaches the capsule's line
     let stepIn = 0; // how far right of the header's title the capsule's sits
@@ -260,13 +261,13 @@
       const h = h1.getBoundingClientRect();
       stick = Math.max(0, h.top + scrollY - (cap.top + title.offsetTop));
       stepIn = cap.left + title.offsetLeft - h.left;
-      // Drawer (below): the capsule first holds the title alone.
+      // The capsule first holds the title alone, then opens to the logo.
       capsule.style.setProperty('--narrow', `${capsule.offsetWidth - title.offsetLeft - title.offsetWidth - 16}px`);
     };
     const clamp = (v) => Math.min(1, Math.max(0, v));
     const update = () => {
       let p = clamp((scrollY - stick) / range);
-      let q = clamp((scrollY - stick - range) / 24); // Drawer: then the logo slides out
+      let q = clamp((scrollY - stick - range) / 24); // then the logo slides out of it
       if (reduceMotion) { p = p < 0.5 ? 0 : 1; q = q < 0.5 ? 0 : 1; }
       const stuck = scrollY > 0 && scrollY >= stick;
       title.style.opacity = stuck ? 1 : 0;
@@ -282,54 +283,6 @@
       capsule.classList.toggle('is-on', on);
       capsule.inert = !on;
     };
-
-    // Prototype, until one is chosen: three ways in for the capsule's logo (Fade, Drawer, Pop),
-    // picked with a switch above the light and dark buttons, which replays the handover.
-    const LOGO_MODES = ['fade', 'drawer', 'pop'];
-    let logoMode = new URLSearchParams(location.search).get('logo');
-    try {
-      if (LOGO_MODES.includes(logoMode)) localStorage.setItem('logo', logoMode); else logoMode = localStorage.getItem('logo');
-    } catch (e) { /* private mode */ }
-    if (!LOGO_MODES.includes(logoMode)) logoMode = 'fade';
-    const switcher = document.createElement('div');
-    switcher.className = 'pv-pills logo-switch';
-    switcher.setAttribute('role', 'group');
-    switcher.setAttribute('aria-label', 'Logo animation');
-    const setMode = (mode) => {
-      LOGO_MODES.forEach((m) => document.documentElement.classList.toggle(`logo-${m}`, m === mode));
-      switcher.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-    };
-    let playing = 0;
-    const stopPlay = () => cancelAnimationFrame(playing);
-    addEventListener('wheel', stopPlay, { passive: true });
-    addEventListener('touchstart', stopPlay, { passive: true });
-    const replay = () => {
-      stopPlay();
-      scrollTo({ top: 0, behavior: 'instant' });
-      const to = stick + range + 24 + 48;
-      if (reduceMotion) { scrollTo({ top: to, behavior: 'instant' }); return; }
-      const t0 = performance.now() + 300;
-      const step = (now) => {
-        const k = clamp((now - t0) / 1400);
-        scrollTo({ top: to * (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2), behavior: 'instant' });
-        if (k < 1) playing = requestAnimationFrame(step);
-      };
-      playing = requestAnimationFrame(step);
-    };
-    LOGO_MODES.forEach((mode) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.dataset.mode = mode;
-      b.textContent = mode[0].toUpperCase() + mode.slice(1);
-      b.addEventListener('click', () => {
-        setMode(mode);
-        try { localStorage.setItem('logo', mode); } catch (e) { /* private mode */ }
-        replay();
-      });
-      switcher.append(b);
-    });
-    document.body.append(switcher);
-    setMode(logoMode);
     measure();
     let queuedTitle = false;
     addEventListener('scroll', () => { if (!queuedTitle) { queuedTitle = true; requestAnimationFrame(() => { queuedTitle = false; update(); }); } }, { passive: true });
