@@ -167,70 +167,64 @@
     addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(progress); } }, { passive: true });
   }
 
-  // Sticky title, on case studies (prototype, ?header=bar or ?header=float, kept for the visit).
-  // bar: the header stays at the top on a frosted bar with a hairline; the logo shrinks, the
-  // tagline fades and the title centers. float: once the header has scrolled away, its logo and
-  // title fly into a capsule at the top, drawn like the Back to home button.
+  // Title capsule, on case studies: once the header has scrolled away, its title and logo fly into
+  // a capsule at the top, drawn like the Back to home button, in the same order. The logo's tile
+  // rounds into a circle on the way, to sit in the capsule, and its glyph steps back a little to
+  // keep its margin in the round; the tagline stays behind.
   const intro = document.querySelector('.accented .intro');
   const introLogo = intro && intro.querySelector('.logo');
-  let header = new URLSearchParams(location.search).get('header');
-  try {
-    if (header) sessionStorage.setItem('header', header); else header = sessionStorage.getItem('header');
-  } catch (e) { /* private mode */ }
-  if (introLogo && (header === 'bar' || header === 'float')) {
-    document.documentElement.classList.add('sh', `sh-${header}`);
+  if (introLogo) {
     const h1 = intro.querySelector('h1');
-    let stuck = false;
-    let check;
-    if (header === 'bar') {
-      check = () => intro.getBoundingClientRect().top <= parseFloat(getComputedStyle(intro).top) + 0.5 && scrollY > 0;
-    } else {
-      // The capsule, its logo a copy of the header's (gradient ids renamed), and a blur band above.
-      const capsule = document.createElement('div');
-      capsule.className = 'sh-capsule';
-      capsule.setAttribute('aria-hidden', 'true');
-      const logo = document.createElement('span');
-      logo.className = 'sh-logo';
-      logo.innerHTML = introLogo.outerHTML.replace(/id="([^"]+)"/g, 'id="$1-sh"').replace(/url\(#([^)]+)\)/g, 'url(#$1-sh)');
-      const title = document.createElement('span');
-      title.className = 'sh-title';
-      title.textContent = h1.textContent;
-      capsule.append(logo, title);
-      const band = document.querySelector('.fade');
-      const topBand = band && band.cloneNode(true);
-      if (topBand) { topBand.classList.add('sh-band'); document.body.append(topBand); }
-      document.body.append(capsule);
-      check = () => intro.getBoundingClientRect().bottom < capsule.getBoundingClientRect().bottom;
-      // From where the header's logo and title are now to their place in the capsule.
-      const fly = (el, from, to, back) => {
-        if (reduceMotion || from.bottom < -60) return;
-        const s = from.height / to.height;
-        const move = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${s})`;
-        el.animate([{ transform: back ? 'none' : move }, { transform: back ? move : 'none' }], { duration: 550, easing: 'cubic-bezier(0.3, 1.25, 0.5, 1)', fill: back ? 'forwards' : 'none' });
-      };
-      capsule.addEventListener('transitionend', (event) => {
-        if (event.target === capsule && !stuck) capsule.querySelectorAll('.sh-logo, .sh-title').forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
-      });
-      const morph = (on) => {
-        const pairs = [[logo, introLogo], [title, h1]];
-        const rects = pairs.map(([a, b]) => [b.getBoundingClientRect(), a.getBoundingClientRect()]);
-        pairs.forEach(([el], i) => { el.getAnimations().forEach((a) => a.cancel()); });
-        capsule.classList.toggle('is-on', on);
-        if (topBand) topBand.classList.toggle('is-on', on);
-        intro.classList.toggle('is-away', on);
-        pairs.forEach(([el], i) => fly(el, rects[i][0], rects[i][1], !on));
-      };
-      capsule.morph = morph;
-    }
-    const update = () => {
-      const now = check();
-      if (now === stuck) return;
-      stuck = now;
-      if (header === 'bar') intro.classList.toggle('is-stuck', now);
-      else document.querySelector('.sh-capsule').morph(now);
+    const capsule = document.createElement('div');
+    capsule.className = 'title-capsule';
+    capsule.setAttribute('aria-hidden', 'true');
+    const title = document.createElement('span');
+    title.className = 'tc-title';
+    title.textContent = h1.textContent;
+    const logo = document.createElement('span');
+    logo.className = 'tc-logo';
+    // A copy of the header's logo, its gradient ids renamed so they stay unique.
+    logo.innerHTML = introLogo.outerHTML.replace(/id="([^"]+)"/g, 'id="$1-tc"').replace(/url\(#([^)]+)\)/g, 'url(#$1-tc)');
+    const tile = logo.firstElementChild;
+    const glyph = tile.querySelector('svg');
+    capsule.append(title, logo);
+    document.body.append(capsule);
+    // The same progressive blur band as under Back to home, upside down.
+    const band = document.querySelector('.fade');
+    const topBand = band && band.cloneNode(true);
+    if (topBand) { topBand.classList.add('is-top'); document.body.append(topBand); }
+
+    const spring = 'cubic-bezier(0.3, 1.25, 0.5, 1)';
+    // From where the header's title and logo are to their place in the capsule (or back).
+    const fly = (el, from, to, back) => {
+      const move = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.height / to.height})`;
+      el.animate([{ transform: move }, { transform: 'none' }], { duration: 550, easing: spring, direction: back ? 'reverse' : 'normal', fill: back ? 'forwards' : 'none' });
     };
-    let queuedHeader = false;
-    addEventListener('scroll', () => { if (!queuedHeader) { queuedHeader = true; requestAnimationFrame(() => { queuedHeader = false; update(); }); } }, { passive: true });
+    let stuck = false;
+    const morph = (on) => {
+      const pairs = [[title, h1], [logo, introLogo]];
+      pairs.forEach(([el]) => el.getAnimations().forEach((a) => a.cancel()));
+      [tile, glyph].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+      const rects = pairs.map(([el, from]) => [from.getBoundingClientRect(), el.getBoundingClientRect()]);
+      capsule.classList.toggle('is-on', on);
+      if (topBand) topBand.classList.toggle('is-on', on);
+      intro.classList.toggle('is-away', on);
+      if (reduceMotion || rects[1][0].bottom < -60) return; // scrolled too far at once: no flight
+      pairs.forEach(([el], i) => fly(el, rects[i][0], rects[i][1], !on));
+      const round = { duration: 550, easing: spring, direction: on ? 'normal' : 'reverse', fill: on ? 'none' : 'forwards' };
+      tile.animate([{ borderRadius: '11px' }, { borderRadius: '24px' }], round);
+      glyph.animate([{ scale: '1' }, { scale: '0.86' }], round);
+    };
+    // Flights back end on the header's own title and logo, which then show again.
+    capsule.addEventListener('transitionend', (event) => {
+      if (event.target === capsule && !stuck) [title, logo, tile, glyph].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+    });
+    const update = () => {
+      const now = intro.getBoundingClientRect().bottom < capsule.getBoundingClientRect().bottom;
+      if (now !== stuck) { stuck = now; morph(now); }
+    };
+    let queuedTitle = false;
+    addEventListener('scroll', () => { if (!queuedTitle) { queuedTitle = true; requestAnimationFrame(() => { queuedTitle = false; update(); }); } }, { passive: true });
     addEventListener('resize', update);
     update();
   }
