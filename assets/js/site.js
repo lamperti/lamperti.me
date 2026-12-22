@@ -247,6 +247,20 @@
       const now = intro.getBoundingClientRect().bottom < capsule.getBoundingClientRect().bottom;
       if (now !== stuck) { stuck = now; morph(now); }
     };
+    // Diagnostic (?debug): the capsule's measures on screen, to read them on a phone.
+    if (/[?&]debug\b/.test(location.search)) {
+      const out = document.createElement('pre');
+      out.style.cssText = 'position:fixed;left:8px;right:8px;top:45%;z-index:200;margin:0;padding:8px;font:11px/14px ui-monospace,monospace;white-space:pre-wrap;background:rgba(255,255,255,0.92);color:#000;border:1px solid #000;pointer-events:none';
+      document.body.append(out);
+      const box = (el) => { if (!el) return 'none'; const b = el.getBoundingClientRect(); const c = getComputedStyle(el); return `${Math.round(b.left)},${Math.round(b.top)} ${Math.round(b.width)}x${Math.round(b.height)} ${c.display} op${c.opacity} ${c.transform === 'none' ? '' : c.transform.slice(0, 40)}`; };
+      const show = () => {
+        out.textContent = [navigator.userAgent.slice(0, 90), `stuck ${stuck} class "${capsule.className}" inert ${capsule.inert} kids ${capsule.childElementCount}/${top.childElementCount}`,
+          `capsule ${box(capsule)}`, `before ${getComputedStyle(capsule, '::before').opacity} ${getComputedStyle(capsule, '::before').scale}`, `back ${box(back)}`, `top ${box(top)}`, `title ${box(title)} "${title.textContent}"`, `logo ${box(logo)}`, `tile ${box(tile)}`,
+          `anims ${[title, logo, tile, glyph].map((el) => el.getAnimations().length).join(',')}`].join('\n');
+      };
+      addEventListener('scroll', () => requestAnimationFrame(show), { passive: true });
+      setInterval(show, 500);
+    }
     let queuedTitle = false;
     addEventListener('scroll', () => { if (!queuedTitle) { queuedTitle = true; requestAnimationFrame(() => { queuedTitle = false; update(); }); } }, { passive: true });
     addEventListener('resize', update);
