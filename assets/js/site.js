@@ -223,12 +223,14 @@
     // tile rounds, and the capsule and its blur band come in. No timing, no bounce: they move
     // with the finger, and back. At 0 the header shows; past 0 its twins in the capsule do.
     const introGlyph = introLogo.querySelector('svg');
-    // Prototypes (?capsule=a, b or c, kept for the visit); d, the default, is the diagonal flight.
+    // Prototypes (?capsule=a, b, c or d, kept for the visit); e, the default, is between a and d.
     let mode = new URLSearchParams(location.search).get('capsule');
     try {
       if (mode) sessionStorage.setItem('capsule', mode); else mode = sessionStorage.getItem('capsule');
     } catch (e) { /* private mode */ }
-    if (!['a', 'b', 'c'].includes(mode)) mode = 'd';
+    if (!['a', 'b', 'c', 'd'].includes(mode)) mode = 'e';
+    const fades = mode === 'a' || mode === 'e';
+    const drift = mode === 'e' ? 12 : 0; // e: the fades also lean a few pixels toward the center
     capsule.classList.add(`is-${mode}`);
     const range = 40;
     let start = 0; // scroll where both the title and the logo have reached the capsule's line
@@ -245,7 +247,7 @@
       }
       const cap = capsule.getBoundingClientRect();
       const capMid = cap.top + cap.height / 2;
-      if (mode === 'a') { start = Math.max(0, intro.getBoundingClientRect().top + scrollY + intro.offsetHeight - cap.bottom - 8); return; }
+      if (fades) { start = Math.max(0, intro.getBoundingClientRect().top + scrollY + intro.offsetHeight - cap.bottom - 8); return; }
       titleStick = Math.max(0, docMid(h1) - capMid);
       start = Math.max(titleStick, docMid(introLogo) - capMid, 0);
       liftT = Math.max(0, capMid - docMid(h1));
@@ -261,12 +263,13 @@
       const lBox = box(logo, cap);
       const h = h1.getBoundingClientRect();
       const l = introLogo.getBoundingClientRect();
-      if (mode === 'a') {
+      if (fades) {
         // Like iOS: nothing travels. The header fades as it rises under the capsule, and the twins
-        // fade in there, rising a few pixels.
-        const rise = `translateY(${(1 - p) * 8}px)`;
-        title.style.transform = rise;
-        logo.style.transform = rise;
+        // fade in there, rising a few pixels (and in e, leaning toward the center).
+        title.style.transform = `translate(${-(1 - p) * drift}px, ${(1 - p) * 8}px)`;
+        logo.style.transform = `translate(${(1 - p) * drift}px, ${(1 - p) * 8}px)`;
+        h1.style.transform = drift ? `translateX(${p * drift}px)` : '';
+        introLogo.style.transform = drift ? `translateX(${-p * drift}px)` : '';
         title.style.opacity = p;
         logo.style.opacity = p;
         h1.style.opacity = 1 - p;
