@@ -171,12 +171,10 @@
     addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(progress); } }, { passive: true });
   }
 
-  // Title capsule, on case studies: as the header scrolls away, its title and logo move into
-  // a capsule at the top, drawn like the Back to home button, in the same order. A tap or a click
-  // goes back to the top, like the status bar of iOS. With a mouse, hovering it also brings out the
-  // back arrow of the header's title, which goes home. The logo's tile
-  // rounds into a circle on the way, to sit in the capsule, and its glyph steps back a little to
-  // keep its margin in the round; the tagline fades where it stays behind.
+  // Title capsule, on case studies: as the header scrolls away, its title and logo show in a
+  // capsule at the top, drawn like the Back to home button, in the same order, the logo's tile
+  // round. A tap or a click goes back to the top, like the status bar of iOS. With a mouse,
+  // hovering it also brings out the back arrow of the header's title, which goes home.
   const intro = document.querySelector('.accented .intro');
   const introLogo = intro && intro.querySelector('.logo');
   if (introLogo) {
@@ -208,8 +206,6 @@
     logo.className = 'tc-logo';
     // A copy of the header's logo, its gradient ids renamed so they stay unique.
     logo.innerHTML = introLogo.outerHTML.replace(/id="([^"]+)"/g, 'id="$1-tc"').replace(/url\(#([^)]+)\)/g, 'url(#$1-tc)');
-    const tile = logo.firstElementChild;
-    const glyph = tile.querySelector('svg');
     top.append(title, logo);
     capsule.append(back, top);
     document.body.append(capsule);
@@ -218,92 +214,22 @@
     const topBand = band && band.cloneNode(true);
     if (topBand) { topBand.classList.add('is-top'); document.body.append(topBand); }
 
-    // The morph follows the scroll, like the large titles of iOS: over the 72px of scroll where
-    // the header leaves, its title and logo slide from their place to the capsule's, the logo's
-    // tile rounds, and the capsule and its blur band come in. No timing, no bounce: they move
-    // with the finger, and back. At 0 the header shows; past 0 its twins in the capsule do.
-    const introGlyph = introLogo.querySelector('svg');
-    // Prototypes (?capsule=a, b, c or d, kept for the visit); e, the default, is between a and d.
-    let mode = new URLSearchParams(location.search).get('capsule');
-    try {
-      if (mode) sessionStorage.setItem('capsule', mode); else mode = sessionStorage.getItem('capsule');
-    } catch (e) { /* private mode */ }
-    if (!['a', 'b', 'c', 'd'].includes(mode)) mode = 'e';
-    const fades = mode === 'a' || mode === 'e';
-    const drift = mode === 'e' ? 12 : 0; // e: the fades also lean a few pixels toward the center
-    capsule.classList.add(`is-${mode}`);
+    // The handover follows the scroll, like the large titles of iOS: over the 40px of scroll where
+    // the header slips under the capsule, the header fades out and the capsule and its blur band
+    // fade in, its title and logo rising a few pixels (--p, site.css). Nothing travels across the
+    // page, and there is no timing: it moves with the finger, and back.
     const range = 40;
-    let start = 0; // scroll where both the title and the logo have reached the capsule's line
-    let titleStick = 0; // scroll where the title has
-    let liftT = 0; // on phones the title can sit above the capsule's line at the top: it eases down
-    let liftL = 0;
-    const docMid = (el) => el.getBoundingClientRect().top + scrollY + el.offsetHeight / 2;
+    let start = 0;
     const measure = () => {
-      if (mode === 'b' || mode === 'c') {
-        // Anchored on the column: the capsule's title sits right where the header's is.
-        const col = intro.getBoundingClientRect();
-        capsule.style.left = `${col.left - 16}px`;
-        if (mode === 'b') capsule.style.width = `${col.width + 22}px`;
-      }
-      const cap = capsule.getBoundingClientRect();
-      const capMid = cap.top + cap.height / 2;
-      if (fades) { start = Math.max(0, intro.getBoundingClientRect().top + scrollY + intro.offsetHeight - cap.bottom - 8); return; }
-      titleStick = Math.max(0, docMid(h1) - capMid);
-      start = Math.max(titleStick, docMid(introLogo) - capMid, 0);
-      liftT = Math.max(0, capMid - docMid(h1));
-      liftL = Math.max(0, capMid - docMid(introLogo));
+      const bottom = intro.getBoundingClientRect().bottom + scrollY;
+      start = Math.max(0, bottom - capsule.getBoundingClientRect().bottom - 8);
     };
-    const lerp = (a, b, t) => a + (b - a) * t;
-    const box = (el, cap) => ({ left: cap.left + el.offsetLeft, top: cap.top + el.offsetTop, width: el.offsetWidth, height: el.offsetHeight });
     const update = () => {
       let p = Math.min(1, Math.max(0, (scrollY - start) / range));
       if (reduceMotion) p = p < 0.5 ? 0 : 1;
-      const cap = capsule.getBoundingClientRect();
-      const tBox = box(title, cap);
-      const lBox = box(logo, cap);
-      const h = h1.getBoundingClientRect();
-      const l = introLogo.getBoundingClientRect();
-      if (fades) {
-        // Like iOS: nothing travels. The header fades as it rises under the capsule, and the twins
-        // fade in there, rising a few pixels (and in e, leaning toward the center).
-        title.style.transform = `translate(${-(1 - p) * drift}px, ${(1 - p) * 8}px)`;
-        logo.style.transform = `translate(${(1 - p) * drift}px, ${(1 - p) * 8}px)`;
-        h1.style.transform = drift ? `translateX(${p * drift}px)` : '';
-        introLogo.style.transform = drift ? `translateX(${-p * drift}px)` : '';
-        title.style.opacity = p;
-        logo.style.opacity = p;
-        h1.style.opacity = 1 - p;
-        introLogo.style.opacity = 1 - p;
-        intro.style.setProperty('--p', p);
-        tile.style.borderRadius = '24px';
-        glyph.style.scale = 0.86;
-      } else {
-        // First the header's row rises with the page and stops on the capsule's line, each twin
-        // where it reaches it, like a sticky header; then they slide across into the capsule, the
-        // logo shrinking: never both at once, so nothing moves on a diagonal.
-        const tLine = tBox.top - (1 - p) * liftT;
-        const tTop = Math.max(h.top, tLine);
-        title.style.transform = `translate(${lerp(h.left, tBox.left, p) - tBox.left}px, ${tTop - tBox.top}px)`;
-        const size = lerp(l.height, lBox.height, p);
-        const lLine = lBox.top + lBox.height / 2 - (1 - p) * liftL;
-        const mid = Math.max(l.top + l.height / 2, lLine);
-        const left = lerp(l.left + l.width / 2, lBox.left + lBox.width / 2, p) - size / 2;
-        logo.style.transform = `translate(${left - lBox.left}px, ${mid - size / 2 - lBox.top}px) scale(${size / lBox.height})`;
-        const moved = scrollY > 0;
-        const tIn = moved && h.top <= tLine ? 1 : 0;
-        const lIn = moved && l.top + l.height / 2 <= lLine ? 1 : 0;
-        title.style.opacity = tIn;
-        h1.style.opacity = 1 - tIn;
-        logo.style.opacity = lIn;
-        introLogo.style.opacity = 1 - lIn;
-        tile.style.borderRadius = `${lerp(11, 24, p)}px`;
-        glyph.style.scale = lerp(1, 0.86, p);
-        // The tagline goes on with the page: it fades from when the title stops.
-        intro.style.setProperty('--p', Math.min(1, Math.max(0, (scrollY - titleStick) / 24)));
-      }
       capsule.style.setProperty('--p', p);
+      intro.style.setProperty('--p', p);
       if (topBand) topBand.style.opacity = p;
-      capsule.classList.toggle('is-shown', p > 0);
       const on = p >= 0.5;
       capsule.classList.toggle('is-on', on);
       capsule.inert = !on;

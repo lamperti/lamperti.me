@@ -833,17 +833,12 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
   scale: calc(0.92 + 0.08 * var(--p, 0));
 }
 /* The header's title and logo and their twins here swap at once, where they overlap (site.js). */
-.tc-title, .tc-logo { opacity: 0; transform-origin: 0 0; }
-.title-capsule.is-shown :is(.tc-title, .tc-logo) { opacity: 1; }
+.tc-title, .tc-logo { opacity: var(--p, 0); translate: 0 calc((1 - var(--p, 0)) * 8px); } /* rise in with the scroll (site.js) */
 .tc-title { font-size: 16px; line-height: 20px; font-family: var(--font-medium); font-weight: var(--medium); color: var(--text); white-space: nowrap; }
 .tc-logo { display: block; width: 32px; height: 32px; }
-/* Prototypes b and c (site.js): anchored on the column, not centered; b as wide as the column. */
-.title-capsule:is(.is-b, .is-c) { translate: none; }
-.title-capsule.is-b .tc-main { flex: 1; justify-content: space-between; }
-.title-capsule.is-b .tc-logo, .title-capsule.is-c .tc-logo { transform-origin: 0 0; }
-.tc-logo .logo { width: 48px; height: 48px; scale: 0.6667; transform-origin: 0 0; } /* rounded, and its glyph a touch smaller to keep its margin, by the scroll (site.js) */
-.intro.is-away .logo, .intro.is-away h1 { opacity: 0; }
-.intro .tagline { opacity: calc(1 - var(--p, 0)); } /* fades as the title leaves for the capsule */
+.tc-logo .logo { width: 48px; height: 48px; border-radius: 24px; scale: 0.6667; transform-origin: 0 0; }
+.tc-logo .logo svg { scale: 0.86; } /* a touch smaller, to keep its margin in the round */
+.intro > :is(.title, .logo) { opacity: calc(1 - var(--p, 0)); } /* the header fades as it slips under the capsule */
 .fade.is-top { inset: 0 0 auto 0; scale: 1 -1; opacity: 0; }
 @media (max-width: 809px) {
   .fade.is-top { height: calc(env(safe-area-inset-top, 0px) + 92px); }
