@@ -214,22 +214,47 @@
     const topBand = band && band.cloneNode(true);
     if (topBand) { topBand.classList.add('is-top'); document.body.append(topBand); }
 
+    // Prototype (?float=left, kept for the visit): the capsule and Back to home sit on the
+    // column's left edge, not centered.
+    let float = new URLSearchParams(location.search).get('float');
+    try {
+      if (float) sessionStorage.setItem('float', float); else float = sessionStorage.getItem('float');
+    } catch (e) { /* private mode */ }
+    const left = float === 'left';
+    document.documentElement.classList.toggle('float-left', left);
+
     // The handover follows the scroll, like the large titles of iOS: over the 40px of scroll where
     // the header slips under the capsule, the header fades out and the capsule and its blur band
     // fade in, its title and logo rising a few pixels (--p, site.css). Nothing travels across the
     // page, and there is no timing: it moves with the finger, and back.
-    const range = 40;
+    // On the left, the header's title is already where the capsule's is: it rises with the page
+    // and stops on the capsule's line, like a sticky header, as the capsule comes in around it.
+    const range = left ? 24 : 40;
     let start = 0;
+    let stick = 0; // on the left: the scroll where the title reaches the capsule's line
     const measure = () => {
+      const cap = capsule.getBoundingClientRect();
+      if (left) {
+        stick = Math.max(0, h1.getBoundingClientRect().top + scrollY - (cap.top + title.offsetTop));
+        start = Math.max(0, stick - 2); // the capsule comes in around the title once it stops
+        return;
+      }
       const bottom = intro.getBoundingClientRect().bottom + scrollY;
-      start = Math.max(0, bottom - capsule.getBoundingClientRect().bottom - 8);
+      start = Math.max(0, bottom - cap.bottom - 8);
     };
     const update = () => {
       let p = Math.min(1, Math.max(0, (scrollY - start) / range));
       if (reduceMotion) p = p < 0.5 ? 0 : 1;
       capsule.style.setProperty('--p', p);
       intro.style.setProperty('--p', p);
-      if (topBand) topBand.style.opacity = p;
+      if (left) {
+        const stuck = scrollY > 0 && scrollY >= stick;
+        title.style.opacity = stuck ? 1 : 0;
+        h1.style.opacity = stuck ? 0 : 1;
+        const t = Math.min(1, Math.max(0, (scrollY - stick + 4) / 20));
+        intro.style.setProperty('--t', t);
+        if (topBand) topBand.style.opacity = t; // not over the title before it stops
+      } else if (topBand) topBand.style.opacity = p;
       const on = p >= 0.5;
       capsule.classList.toggle('is-on', on);
       capsule.inert = !on;

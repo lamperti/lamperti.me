@@ -839,6 +839,17 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .tc-logo .logo { width: 48px; height: 48px; border-radius: 24px; scale: 0.6667; transform-origin: 0 0; }
 .tc-logo .logo svg { scale: 0.86; } /* a touch smaller, to keep its margin in the round */
 .intro > :is(.title, .logo) { opacity: calc(1 - var(--p, 0)); } /* the header fades as it slips under the capsule */
+/* Prototype (site.js, ?float=left): the capsule and Back to home on the column's left edge, their
+   text on the column's; the header's title stops in the capsule and its tagline fades. */
+.float-left :is(.title-capsule, .dock) { left: calc(50% - var(--column) / 2 - 16px); translate: none; transform: none; }
+.float-left .title-capsule::before { transform-origin: 0 50%; }
+.float-left .tc-title { translate: none; }
+.float-left .intro > .title { opacity: 1; }
+.float-left .intro .tagline { opacity: calc(1 - var(--t, 0)); }
+@media (max-width: 809px) {
+  .float-left :is(.title-capsule, .dock) { left: calc(var(--gutter) - 16px); }
+  .float-left .float-controls { right: calc(var(--gutter) - 16px); } /* mirrors Back to home */
+}
 .fade.is-top { inset: 0 0 auto 0; scale: 1 -1; opacity: 0; }
 @media (max-width: 809px) {
   .fade.is-top { height: calc(env(safe-area-inset-top, 0px) + 92px); }
