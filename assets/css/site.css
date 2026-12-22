@@ -206,7 +206,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
    30px tall; Height's, tall and thin, is 32px, as wide as Double's D, so the logos read the same size.
    CarOS's, two screens side by side (map and music), is wide and short: 22px tall, 35px wide.
    .is-lit lights the tile from above, like the dots; .is-grey is Height's lighter grey. */
-.intro .logo-glyph {
+.intro .logo-glyph, .sh-logo .logo-glyph {
   --tint: light-dark(color-mix(in srgb, var(--accent) 12%, #fdfdfd), color-mix(in srgb, var(--accent) 22%, #161616));
   --tint-top: light-dark(color-mix(in srgb, var(--accent) 6%, #fdfdfd), color-mix(in srgb, var(--accent) 22%, #262626));
   display: grid;
@@ -215,8 +215,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   background: var(--tint);
   color: var(--accent);
 }
-.intro .logo-glyph.is-lit { background: linear-gradient(var(--tint-top), var(--tint) 70%); }
-.intro .logo-glyph.is-grey {
+.intro .logo-glyph.is-lit, .sh-logo .logo-glyph.is-lit { background: linear-gradient(var(--tint-top), var(--tint) 70%); }
+.intro .logo-glyph.is-grey, .sh-logo .logo-glyph.is-grey {
   --tint: light-dark(color-mix(in srgb, var(--accent) 8%, #fdfdfd), color-mix(in srgb, var(--accent) 22%, #161616));
   --tint-top: light-dark(#f7f7f7, #2c2c2c);
 }
@@ -754,6 +754,88 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
   -webkit-mask-image: linear-gradient(var(--m));
   mask-image: linear-gradient(var(--m));
 }
+
+/* ---------- Sticky title (prototype, site.js: ?header=bar or ?header=float) ---------- */
+/* bar: the header sticks at the top of a frosted bar with a hairline, its 48px row centered in
+   the bar. Stuck, the logo shrinks to 28px, the tagline fades and the title moves to the center.
+   Transforms only, so the text below never moves. */
+html.sh-bar .intro {
+  --bar: 52px;
+  --safe: 0px;
+  position: sticky;
+  top: calc(var(--safe) + var(--bar) / 2 - 24px);
+  z-index: 8;
+}
+@media (max-width: 809px) {
+  html.sh-bar .intro { --bar: 48px; --safe: env(safe-area-inset-top, 0px); }
+}
+html.sh-bar .intro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * (var(--safe) + var(--bar) / 2 - 24px));
+  left: 50%;
+  width: 100vw;
+  height: calc(var(--safe) + var(--bar));
+  margin-left: -50vw;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: 0 0.5px 0 var(--edge);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+html.sh-bar .intro.is-stuck::before { opacity: 1; }
+html.sh-bar .intro .logo { transform-origin: 100% 50%; transition: scale 0.5s var(--spring); }
+html.sh-bar .intro.is-stuck .logo { scale: 0.5834; }
+html.sh-bar .intro h1, html.sh-bar .title-home svg { transition: transform 0.45s var(--spring), translate 0.5s var(--spring), opacity 0.2s; }
+html.sh-bar .intro.is-stuck h1, html.sh-bar .intro.is-stuck .title-home svg { translate: 0 11px; }
+html.sh-bar .intro .tagline { transition: opacity 0.2s, translate 0.5s var(--spring); }
+html.sh-bar .intro.is-stuck .tagline { opacity: 0; translate: 0 11px; }
+
+/* float: a capsule at the top, mirror of the Back to home button (44px, 32px from the edge, or
+   16px below the status bar on phones), with the same progressive blur band. */
+.sh-capsule {
+  position: fixed;
+  left: 50%;
+  top: 32px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px 6px 6px;
+  border-radius: 80px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+@media (max-width: 809px) {
+  .sh-capsule { top: calc(env(safe-area-inset-top, 0px) + 16px); }
+}
+.sh-capsule::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--surface);
+  box-shadow: var(--shadow-float), inset 0 0 0 0.5px var(--hairline-dock);
+  opacity: 0;
+  scale: 0.92;
+  transition: opacity 0.2s, scale 0.5s var(--spring);
+}
+.sh-capsule.is-on::before { opacity: 1; scale: 1; }
+.sh-logo, .sh-title { opacity: 0; transform-origin: 0 0; transition: opacity 0.15s; }
+.sh-capsule.is-on .sh-logo, .sh-capsule.is-on .sh-title { opacity: 1; transition: none; }
+.sh-logo { display: block; width: 32px; height: 32px; }
+.sh-logo .logo { width: 48px; height: 48px; scale: 0.6667; transform-origin: 0 0; }
+.sh-title { font-size: 16px; line-height: 20px; font-family: var(--font-medium); font-weight: var(--medium); color: var(--text); white-space: nowrap; }
+html.sh-float .intro .logo, html.sh-float .intro h1 { transition: opacity 0.15s; }
+html.sh-float .intro.is-away .logo, html.sh-float .intro.is-away h1 { opacity: 0; transition: none; }
+.fade.sh-band { inset: 0 0 auto 0; scale: 1 -1; opacity: 0; transition: opacity 0.3s; }
+@media (max-width: 809px) {
+  .fade.sh-band { height: calc(env(safe-area-inset-top, 0px) + 92px); }
+}
+.fade.sh-band.is-on { opacity: 1; }
 
 /* ---------- Media cards ---------- */
 .card {
