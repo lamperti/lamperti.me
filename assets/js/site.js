@@ -109,12 +109,16 @@
   if (reduceMotion) protos.forEach((p) => { const v = p.querySelector('video'); if (v) v.controls = true; });
 
   // Home rows: a click or tap unfolds a short note under the row, and turns the row's years into
-  // its way out (Read → or Visit ↗), on the same line; another folds it.
+  // its way out (Read → or Visit ↗), on the same line. Open, a row with a case study leads to it,
+  // so a second tap goes without moving the finger; a tap on the note folds it. Rows that lead to
+  // another site, or nowhere, fold on a second tap.
   // One note open at a time: opening one folds the others.
   const noteRows = [...document.querySelectorAll('button.row[aria-controls]')];
   noteRows.forEach((row) => {
+    const go = row.parentElement.querySelector('.row-go:not([target])');
     row.addEventListener('click', () => {
       const open = row.getAttribute('aria-expanded') !== 'true';
+      if (!open && go) { go.click(); return; }
       if (open) noteRows.forEach((other) => { if (other !== row) other.setAttribute('aria-expanded', 'false'); });
       row.setAttribute('aria-expanded', String(open));
     });

@@ -678,7 +678,7 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 }
 .row-go::before { content: ""; position: absolute; inset: -14px -16px -14px -20px; }
 .row-go .external { width: 12px; height: 12px; flex: none; }
-.row-go:hover { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+.row-go:hover, .row[aria-expanded="true"]:hover ~ .row-go:not([target]) { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; } /* open, a row with a case study leads there */
 .row[aria-expanded="true"] ~ .row-go { opacity: 1; visibility: visible; translate: none; transition: opacity 0.2s 0.06s, translate 0.45s var(--spring), visibility 0s; }
 .row .years { transition: opacity 0.15s, translate 0.45s var(--spring); }
 .row[aria-expanded="true"]:has(~ .row-go) .years { opacity: 0; translate: -6px 0; }
