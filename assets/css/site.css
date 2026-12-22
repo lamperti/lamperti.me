@@ -138,6 +138,23 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* On dark the dock sits one step lighter than the page (--surface), so it reads as a raised surface. */
 .dock { --hairline: var(--hairline-dock); }
 
+/* Floating surfaces, one kit: Back to home, the light/dark and grid capsule, the title capsule,
+   the grid note and the preview toggles share one surface, one hairline and one shadow. */
+.dock, .float-controls, .grid-note, .pv-pills, .title-capsule::before {
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+.float-controls::after, .grid-note::after, .pv-pills::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 0.5px solid var(--hairline-dock);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.title-capsule::before { border: 0.5px solid var(--hairline-dock); }
+
 /* ---------- Page column ---------- */
 /* main spans the viewport so wide CarOS prototypes are clipped to it; its children form the column. */
 .page {
@@ -393,10 +410,7 @@ html.layout-b.show-grid body::after {
   display: flex;
   padding: 4px;
   border-radius: 22px;
-  background: var(--surface);
-  box-shadow: var(--shadow-dock, 0 1px 3px rgba(0, 0, 0, 0.1));
 }
-.float-controls::after { content: ""; position: absolute; inset: 0; border: 0.5px solid var(--hairline-dock, var(--edge)); border-radius: inherit; pointer-events: none; }
 .float-toggle {
   position: relative;
   display: grid;
@@ -436,8 +450,6 @@ html.is-theming .theme-toggle .half { transition: transform 0.6s var(--spring) !
   margin: 0;
   padding: 10px 12px;
   border-radius: 12px;
-  background: var(--surface);
-  box-shadow: var(--shadow-float);
   color: var(--secondary);
   font-size: 14px;
   line-height: 20px;
@@ -447,7 +459,6 @@ html.is-theming .theme-toggle .half { transition: transform 0.6s var(--spring) !
   transform: translateY(4px);
   transition: opacity 0.3s ease, transform 0.45s var(--spring);
 }
-.grid-note::after { content: ""; position: absolute; inset: 0; border: 0.5px solid var(--hairline-dock); border-radius: inherit; }
 .grid-note.is-shown { opacity: 1; transform: none; }
 @media (max-width: 809px) {
   .grid-note { right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); max-width: calc(100vw - 2 * var(--gutter)); }
@@ -678,8 +689,6 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
   display: flex;
   padding: 6px;
   border-radius: 80px;
-  background: var(--surface);
-  box-shadow: var(--shadow-float);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
@@ -766,11 +775,33 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
   z-index: 10;
   display: flex;
   align-items: center;
-  gap: 12px;
   padding: 6px 6px 6px 16px;
   border-radius: 80px;
   translate: -50% 0;
   pointer-events: none;
+}
+.title-capsule.is-on { pointer-events: auto; }
+.tc-top { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.tc-top::before { content: ""; position: absolute; inset: 0; border-radius: inherit; } /* the whole capsule taps */
+/* With a mouse, the header's back arrow slides out before the title, and goes home. */
+.tc-back { display: none; }
+@media (hover: hover) {
+  .tc-back {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 0;
+    height: 16px;
+    margin-right: 0;
+    overflow: hidden;
+    color: var(--secondary);
+    opacity: 0;
+    transition: width 0.45s var(--spring), margin-right 0.45s var(--spring), opacity 0.2s, color 0.2s;
+  }
+  .tc-back svg { display: block; width: 16px; height: 16px; }
+  .title-capsule.is-on:is(:hover, :focus-within) .tc-back { width: 16px; margin-right: 6px; opacity: 1; overflow: visible; }
+  .tc-back::before { content: ""; position: absolute; inset: -12px -3px -12px -16px; } /* up to the capsule's edge */
+  .tc-back:is(:hover, :focus-visible) { color: var(--text); }
 }
 @media (max-width: 809px) {
   .title-capsule { top: calc(env(safe-area-inset-top, 0px) + 16px); }
@@ -781,8 +812,6 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--surface);
-  box-shadow: var(--shadow-float), inset 0 0 0 0.5px var(--hairline-dock);
   opacity: 0;
   scale: 0.92;
   transition: opacity 0.2s, scale 0.5s var(--spring);
@@ -1127,8 +1156,6 @@ html.has-preview { overflow: hidden; }
   display: flex;
   padding: 4px;
   border-radius: 80px;
-  background: var(--surface);
-  box-shadow: var(--shadow-float);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   cursor: default;

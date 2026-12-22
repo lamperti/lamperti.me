@@ -168,7 +168,9 @@
   }
 
   // Title capsule, on case studies: once the header has scrolled away, its title and logo fly into
-  // a capsule at the top, drawn like the Back to home button, in the same order. The logo's tile
+  // a capsule at the top, drawn like the Back to home button, in the same order. A tap or a click
+  // goes back to the top, like the status bar of iOS. With a mouse, hovering it also brings out the
+  // back arrow of the header's title, which goes home. The logo's tile
   // rounds into a circle on the way, to sit in the capsule, and its glyph steps back a little to
   // keep its margin in the round; the tagline stays behind.
   const intro = document.querySelector('.accented .intro');
@@ -177,7 +179,17 @@
     const h1 = intro.querySelector('h1');
     const capsule = document.createElement('div');
     capsule.className = 'title-capsule';
-    capsule.setAttribute('aria-hidden', 'true');
+    capsule.inert = true; // out of reach until it shows
+    const back = document.createElement('a');
+    back.className = 'tc-back';
+    back.href = '/';
+    back.setAttribute('aria-label', 'Back to home');
+    back.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4.5M9.5 4.5 4 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const top = document.createElement('button');
+    top.className = 'tc-top';
+    top.type = 'button';
+    top.setAttribute('aria-label', 'Back to top');
+    top.addEventListener('click', () => scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
     const title = document.createElement('span');
     title.className = 'tc-title';
     title.textContent = h1.textContent;
@@ -187,7 +199,8 @@
     logo.innerHTML = introLogo.outerHTML.replace(/id="([^"]+)"/g, 'id="$1-tc"').replace(/url\(#([^)]+)\)/g, 'url(#$1-tc)');
     const tile = logo.firstElementChild;
     const glyph = tile.querySelector('svg');
-    capsule.append(title, logo);
+    top.append(title, logo);
+    capsule.append(back, top);
     document.body.append(capsule);
     // The same progressive blur band as under Back to home, upside down.
     const band = document.querySelector('.fade');
@@ -207,6 +220,7 @@
       [tile, glyph].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
       const rects = pairs.map(([el, from]) => [from.getBoundingClientRect(), el.getBoundingClientRect()]);
       capsule.classList.toggle('is-on', on);
+      capsule.inert = !on;
       if (topBand) topBand.classList.toggle('is-on', on);
       intro.classList.toggle('is-away', on);
       if (reduceMotion || rects[1][0].bottom < -60) return; // scrolled too far at once: no flight
