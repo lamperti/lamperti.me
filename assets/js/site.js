@@ -114,16 +114,49 @@
   // another site, or nowhere, fold on a second tap.
   // One note open at a time: opening one folds the others.
   const noteRows = [...document.querySelectorAll('button.row[aria-controls]')];
+  // A note that would unfold past the screen's bottom (or under the light and dark buttons) brings
+  // the page up with it, just enough to show it whole, its row staying in sight. Measured before
+  // anything moves: the note's full height, and the row's place once the open note above folds.
+  let revealing = 0;
+  const stopReveal = () => cancelAnimationFrame(revealing);
+  addEventListener('wheel', stopReveal, { passive: true });
+  addEventListener('touchstart', stopReveal, { passive: true });
+  const reveal = (row, note) => {
+    let top = row.getBoundingClientRect().top;
+    noteRows.forEach((other) => {
+      if (other === row || other.getAttribute('aria-expanded') !== 'true') return;
+      if (other.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        top -= document.getElementById(other.getAttribute('aria-controls')).getBoundingClientRect().height;
+      }
+    });
+    const bottom = top + (note.getBoundingClientRect().top - row.getBoundingClientRect().top) + note.firstElementChild.scrollHeight;
+    const controls = document.querySelector('.float-controls');
+    const edge = (controls ? controls.getBoundingClientRect().top : innerHeight) - 16;
+    const by = Math.min(bottom - edge, top - 24);
+    if (by <= 0) return;
+    stopReveal();
+    if (reduceMotion) { scrollBy(0, by); return; }
+    const from = scrollY;
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / 500);
+      scrollTo(0, from + by * (1 - (1 - k) ** 3));
+      if (k < 1) revealing = requestAnimationFrame(step);
+    };
+    revealing = requestAnimationFrame(step);
+  };
   noteRows.forEach((row) => {
     const go = row.parentElement.querySelector('.row-go:not([target])');
+    const note = document.getElementById(row.getAttribute('aria-controls'));
     row.addEventListener('click', () => {
       const open = row.getAttribute('aria-expanded') !== 'true';
       if (!open && go) { go.click(); return; }
+      if (open && note) reveal(row, note);
       if (open) noteRows.forEach((other) => { if (other !== row) other.setAttribute('aria-expanded', 'false'); });
       row.setAttribute('aria-expanded', String(open));
     });
     // A tap on the open note itself folds it too.
-    document.getElementById(row.getAttribute('aria-controls'))?.addEventListener('click', (event) => {
+    note?.addEventListener('click', (event) => {
       if (event.target.closest('a, button') || getSelection().toString()) return;
       row.setAttribute('aria-expanded', 'false');
     });
@@ -214,36 +247,50 @@
     const topBand = band && band.cloneNode(true);
     if (topBand) { topBand.classList.add('is-top'); document.body.append(topBand); }
 
-    // Prototype (?float=left, kept for the visit): the capsule and Back to home sit on the
-    // column's left edge, not centered.
-    let float = new URLSearchParams(location.search).get('float');
-    try {
-      if (float) sessionStorage.setItem('float', float); else float = sessionStorage.getItem('float');
-    } catch (e) { /* private mode */ }
-    const left = float === 'left';
-    document.documentElement.classList.toggle('float-left', left);
+    // Prototypes (kept for the visit): ?float=left puts the capsule and Back to home on the
+    // column's left edge, not centered; there, ?logo=drawer or ?logo=pop tries other ways in for
+    // the capsule's logo than a fade.
+    const proto = (key) => {
+      let value = new URLSearchParams(location.search).get(key);
+      try {
+        if (value) sessionStorage.setItem(key, value); else value = sessionStorage.getItem(key);
+      } catch (e) { /* private mode */ }
+      return value;
+    };
+    const left = proto('float') === 'left';
+    const logoMode = left ? proto('logo') : null;
+    const root = document.documentElement;
+    root.classList.toggle('float-left', left);
+    root.classList.toggle('logo-drawer', logoMode === 'drawer');
+    root.classList.toggle('logo-pop', logoMode === 'pop');
 
     // The handover follows the scroll, like the large titles of iOS: over the 40px of scroll where
     // the header slips under the capsule, the header fades out and the capsule and its blur band
     // fade in, its title and logo rising a few pixels (--p, site.css). Nothing travels across the
     // page, and there is no timing: it moves with the finger, and back.
-    // On the left, the header's title is already where the capsule's is: it rises with the page
-    // and stops on the capsule's line, like a sticky header, as the capsule comes in around it.
+    // On the left, the header's title rises with the page and stops on the capsule's line, like a
+    // sticky header, and the capsule comes in around it; on phones, where the capsule keeps off the
+    // screen's edge, the title also steps 16px in.
     const range = left ? 24 : 40;
     let start = 0;
     let stick = 0; // on the left: the scroll where the title reaches the capsule's line
+    let stepIn = 0; // on the left: how far the capsule's title sits right of the header's
     const measure = () => {
       const cap = capsule.getBoundingClientRect();
       if (left) {
         stick = Math.max(0, h1.getBoundingClientRect().top + scrollY - (cap.top + title.offsetTop));
-        start = Math.max(0, stick - 2); // the capsule comes in around the title once it stops
+        start = stick;
+        stepIn = cap.left + title.offsetLeft - h1.getBoundingClientRect().left;
+        // Drawer: first a capsule around the title alone, which then opens to the logo.
+        capsule.style.setProperty('--narrow', `${capsule.offsetWidth - title.offsetLeft - title.offsetWidth - 16}px`);
         return;
       }
       const bottom = intro.getBoundingClientRect().bottom + scrollY;
       start = Math.max(0, bottom - cap.bottom - 8);
     };
+    const clamp = (v) => Math.min(1, Math.max(0, v));
     const update = () => {
-      let p = Math.min(1, Math.max(0, (scrollY - start) / range));
+      let p = clamp((scrollY - start) / range);
       if (reduceMotion) p = p < 0.5 ? 0 : 1;
       capsule.style.setProperty('--p', p);
       intro.style.setProperty('--p', p);
@@ -251,9 +298,15 @@
         const stuck = scrollY > 0 && scrollY >= stick;
         title.style.opacity = stuck ? 1 : 0;
         h1.style.opacity = stuck ? 0 : 1;
-        const t = Math.min(1, Math.max(0, (scrollY - stick + 4) / 20));
+        title.style.translate = `${-(1 - p) * stepIn}px 0`;
+        const t = clamp((scrollY - stick + 4) / 20);
         intro.style.setProperty('--t', t);
         if (topBand) topBand.style.opacity = t; // not over the title before it stops
+        if (logoMode === 'drawer') {
+          let q = clamp((scrollY - start - range) / 24);
+          if (reduceMotion) q = q < 0.5 ? 0 : 1;
+          capsule.style.setProperty('--q', q);
+        }
       } else if (topBand) topBand.style.opacity = p;
       const on = p >= 0.5;
       capsule.classList.toggle('is-on', on);

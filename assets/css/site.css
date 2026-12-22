@@ -654,6 +654,7 @@ button.row { width: 100%; border: 0; color: inherit; font: inherit; text-align: 
 .rows > li:has(> .row[aria-expanded="true"]) { background-color: var(--fill-hover); }
 button.row[aria-expanded="true"],
 button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
+.rows { overflow-anchor: none; } /* the page moves only as site.js asks, when a note unfolds */
 .note { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.45s var(--spring), visibility 0s 0.45s; }
 .note > div { min-height: 0; overflow: hidden; }
 .note-body { padding: 0 16px 16px 42px; color: var(--secondary); line-height: 24px; } /* reading text: 14/24, the leading of the 16/28 prose */
@@ -840,16 +841,26 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .tc-logo .logo svg { scale: 0.86; } /* a touch smaller, to keep its margin in the round */
 .intro > :is(.title, .logo) { opacity: calc(1 - var(--p, 0)); } /* the header fades as it slips under the capsule */
 /* Prototype (site.js, ?float=left): the capsule and Back to home on the column's left edge, their
-   text on the column's; the header's title stops in the capsule and its tagline fades. */
+   text on the column's; on phones, 24px off the screen's edge, like the light and dark buttons.
+   The header's title stops in the capsule and its tagline fades. */
 .float-left :is(.title-capsule, .dock) { left: calc(50% - var(--column) / 2 - 16px); translate: none; transform: none; }
 .float-left .title-capsule::before { transform-origin: 0 50%; }
-.float-left .tc-title { translate: none; }
 .float-left .intro > .title { opacity: 1; }
 .float-left .intro .tagline { opacity: calc(1 - var(--t, 0)); }
 @media (max-width: 809px) {
-  .float-left :is(.title-capsule, .dock) { left: calc(var(--gutter) - 16px); }
-  .float-left .float-controls { right: calc(var(--gutter) - 16px); } /* mirrors Back to home */
+  .float-left :is(.title-capsule, .dock) { left: var(--gutter); }
 }
+/* ?logo=drawer: a capsule around the title alone, which then opens as the logo slides out of it. */
+.logo-drawer .title-capsule::before { right: calc((1 - var(--q, 0)) * var(--narrow, 0px)); }
+.logo-drawer .tc-logo { opacity: var(--q, 0); translate: calc((1 - var(--q, 0)) * -20px) 0; scale: calc(0.6 + 0.4 * var(--q, 0)); }
+/* ?logo=pop: once the capsule is in, the logo pops in with a bounce, its glyph turning into place. */
+.logo-pop .tc-logo { opacity: 0; translate: none; scale: 0.3; transition: opacity 0.12s, scale 0.2s; }
+.logo-pop .tc-logo .logo svg { rotate: -35deg; transition: rotate 0.2s; }
+.logo-pop .title-capsule.is-on .tc-logo {
+  opacity: 1; scale: 1;
+  transition: opacity 0.15s, scale 0.7s linear(0, 0.18, 0.52, 0.86, 1.08, 1.17, 1.16, 1.09, 1.02, 0.97, 0.96, 0.97, 0.99, 1, 1.005, 1);
+}
+.logo-pop .title-capsule.is-on .tc-logo .logo svg { rotate: 0deg; transition: rotate 0.8s var(--spring) 0.06s; }
 .fade.is-top { inset: 0 0 auto 0; scale: 1 -1; opacity: 0; }
 @media (max-width: 809px) {
   .fade.is-top { height: calc(env(safe-area-inset-top, 0px) + 92px); }
