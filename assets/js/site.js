@@ -171,12 +171,12 @@
     addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(progress); } }, { passive: true });
   }
 
-  // Title capsule, on case studies: once the header has scrolled away, its title and logo fly into
+  // Title capsule, on case studies: as the header scrolls away, its title and logo move into
   // a capsule at the top, drawn like the Back to home button, in the same order. A tap or a click
   // goes back to the top, like the status bar of iOS. With a mouse, hovering it also brings out the
   // back arrow of the header's title, which goes home. The logo's tile
   // rounds into a circle on the way, to sit in the capsule, and its glyph steps back a little to
-  // keep its margin in the round; the tagline stays behind.
+  // keep its margin in the round; the tagline fades where it stays behind.
   const intro = document.querySelector('.accented .intro');
   const introLogo = intro && intro.querySelector('.logo');
   if (introLogo) {
@@ -218,45 +218,47 @@
     const topBand = band && band.cloneNode(true);
     if (topBand) { topBand.classList.add('is-top'); document.body.append(topBand); }
 
-    const spring = 'cubic-bezier(0.3, 1.25, 0.5, 1)';
+    // The morph follows the scroll, like the large titles of iOS: over the 72px of scroll where
+    // the header leaves, its title and logo slide from their place to the capsule's, the logo's
+    // tile rounds, and the capsule and its blur band come in. No timing, no bounce: they move
+    // with the finger, and back. At 0 the header shows; past 0 its twins in the capsule do.
     const introGlyph = introLogo.querySelector('svg');
-    // FLIP: an element starts where its twin is, then moves to its own place.
-    const fly = (el, from, to) => {
-      const move = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.height / to.height})`;
-      el.animate([{ transform: move, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], { duration: 550, easing: spring });
+    const range = 72;
+    let start = 0;
+    const measure = () => {
+      // Scroll where the flight starts: when the header is 24px from the capsule's top, or at once
+      // where it starts higher (phones, where the header sits where the capsule will be).
+      start = Math.max(0, intro.getBoundingClientRect().top + scrollY - capsule.getBoundingClientRect().top - 24);
     };
-    let stuck = false;
-    // Out, the capsule's title and logo come from the header's; back, the header's come from the
-    // capsule's, so each flight ends on an element that stays (the header's scrolls with the page).
-    // The twins swap at once, with no fade: one title and one logo seem to travel.
-    const morph = (on) => {
-      [title, logo, tile, glyph, h1, introLogo, introGlyph].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
-      const pairs = [[title, h1], [logo, introLogo]];
-      const rects = pairs.map(([inCapsule, inHeader]) => [inHeader.getBoundingClientRect(), inCapsule.getBoundingClientRect()]);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const update = () => {
+      let p = Math.min(1, Math.max(0, (scrollY - start) / range));
+      if (reduceMotion) p = p < 0.5 ? 0 : 1;
+      // Read everything, then write.
+      const cap = capsule.getBoundingClientRect();
+      const pairs = [[title, h1], [logo, introLogo]].map(([el, twin]) => {
+        const from = twin.getBoundingClientRect();
+        return [el, from, { left: cap.left + el.offsetLeft, top: cap.top + el.offsetTop, height: el.offsetHeight }];
+      });
+      pairs.forEach(([el, from, to]) => {
+        el.style.transform = p === 1 ? '' : `translate(${(from.left - to.left) * (1 - p)}px, ${(from.top - to.top) * (1 - p)}px) scale(${lerp(from.height / to.height, 1, p)})`;
+      });
+      tile.style.borderRadius = `${lerp(11, 24, p)}px`;
+      glyph.style.scale = lerp(1, 0.86, p);
+      capsule.style.setProperty('--p', p);
+      intro.style.setProperty('--p', p);
+      if (topBand) topBand.style.opacity = p;
+      capsule.classList.toggle('is-shown', p > 0);
+      intro.classList.toggle('is-away', p > 0);
+      const on = p >= 0.5;
       capsule.classList.toggle('is-on', on);
       capsule.inert = !on;
-      if (topBand) topBand.classList.toggle('is-on', on);
-      intro.classList.toggle('is-away', on);
-      if (reduceMotion) return;
-      const ease = { duration: 550, easing: spring };
-      if (on) {
-        if (rects[1][0].bottom < -60) return; // scrolled too far at once: no flight
-        pairs.forEach(([inCapsule], i) => fly(inCapsule, rects[i][0], rects[i][1]));
-        tile.animate([{ borderRadius: '11px' }, { borderRadius: '24px' }], ease);
-        glyph.animate([{ scale: '1' }, { scale: '0.86' }], ease);
-      } else {
-        pairs.forEach(([, inHeader], i) => fly(inHeader, rects[i][1], rects[i][0]));
-        introLogo.animate([{ borderRadius: '24px' }, { borderRadius: '11px' }], ease);
-        introGlyph.animate([{ scale: '0.86' }, { scale: '1' }], ease);
-      }
     };
-    const update = () => {
-      const now = intro.getBoundingClientRect().bottom < capsule.getBoundingClientRect().bottom;
-      if (now !== stuck) { stuck = now; morph(now); }
-    };
+    measure();
     let queuedTitle = false;
     addEventListener('scroll', () => { if (!queuedTitle) { queuedTitle = true; requestAnimationFrame(() => { queuedTitle = false; update(); }); } }, { passive: true });
-    addEventListener('resize', update);
+    addEventListener('resize', () => { measure(); update(); });
+    document.fonts.ready.then(() => { measure(); update(); });
     update();
   }
 
