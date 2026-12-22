@@ -189,9 +189,9 @@
     back.href = '/';
     back.setAttribute('aria-label', 'Back to home');
     back.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4.5M9.5 4.5 4 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    // Not a <button>: iOS draws its buttons natively, and this one came out empty there.
+    // Named tc-main, not tc-top: content blockers hide classes that look like banners ("-top").
     const top = document.createElement('span');
-    top.className = 'tc-top';
+    top.className = 'tc-main';
     top.setAttribute('role', 'button');
     top.tabIndex = 0;
     top.setAttribute('aria-label', 'Back to top');
