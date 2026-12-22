@@ -262,12 +262,16 @@
       const h = h1.getBoundingClientRect();
       const l = introLogo.getBoundingClientRect();
       if (mode === 'a') {
-        // Nothing travels: the twins rise a few pixels into the capsule as it comes in.
+        // Like iOS: nothing travels. The header fades as it rises under the capsule, and the twins
+        // fade in there, rising a few pixels.
         const rise = `translateY(${(1 - p) * 8}px)`;
         title.style.transform = rise;
         logo.style.transform = rise;
         title.style.opacity = p;
         logo.style.opacity = p;
+        h1.style.opacity = 1 - p;
+        introLogo.style.opacity = 1 - p;
+        intro.style.setProperty('--p', p);
         tile.style.borderRadius = '24px';
         glyph.style.scale = 0.86;
       } else {
