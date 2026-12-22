@@ -463,11 +463,6 @@ html.is-theming .theme-toggle .half { transition: transform 0.6s var(--spring) !
 @media (max-width: 809px) {
   .grid-note { right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); max-width: calc(100vw - 2 * var(--gutter)); }
 }
-/* Narrow phones: the capsule above the dock, which would reach it, and the note above both. */
-@media (max-width: 359px) {
-  body:has(.dock) .float-controls { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
-  body:has(.dock) .grid-note { bottom: calc(env(safe-area-inset-bottom, 0px) + 128px); }
-}
 
 /* ---------- Home: hero ---------- */
 /* A button with one slide per product (Height, then Dial): they fade from one to the next every
@@ -700,10 +695,9 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 /* ---------- Dock: the floating "Back to home" button of every case study ---------- */
 .dock {
   position: fixed;
-  left: 50%;
+  left: calc(50% - var(--column) / 2 - 16px); /* its text on the column's edge, like the title capsule */
   bottom: 32px;
   z-index: 10;
-  transform: translateX(-50%);
   display: flex;
   padding: 6px;
   border-radius: 80px;
@@ -749,7 +743,7 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
    the screen edge (browsers that hide their toolbar), the home indicator's safe area.
    Needs viewport-fit=cover, which only reports the insets. */
 @media (max-width: 809px) {
-  .dock { bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); width: max-content; }
+  .dock { left: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); width: max-content; }
 }
 
 /* Progressive blur band under the Back to home button, on case studies and the 404: 8 stacked
@@ -788,14 +782,13 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
    the same progressive blur band. The logo's tile is a circle there, concentric with the capsule. */
 .title-capsule {
   position: fixed;
-  left: 50%;
+  left: calc(50% - var(--column) / 2 - 16px); /* its title on the column's edge */
   top: 32px;
   z-index: 10;
   display: flex;
   align-items: center;
   padding: 6px 6px 6px 16px;
   border-radius: 80px;
-  translate: -50% 0;
   pointer-events: none;
 }
 .title-capsule.is-on { pointer-events: auto; }
@@ -822,7 +815,7 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
   .tc-back:is(:hover, :focus-visible) { color: var(--text); }
 }
 @media (max-width: 809px) {
-  .title-capsule { top: calc(env(safe-area-inset-top, 0px) + 16px); }
+  .title-capsule { left: var(--gutter); top: calc(env(safe-area-inset-top, 0px) + 16px); }
 }
 .title-capsule::before {
   content: "";
@@ -832,28 +825,28 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
   border-radius: inherit;
   opacity: var(--p, 0); /* the scroll's progress (site.js) */
   scale: calc(0.92 + 0.08 * var(--p, 0));
+  transform-origin: 0 50%;
 }
-/* The header's title and logo and their twins here swap at once, where they overlap (site.js). */
-.tc-title, .tc-logo { opacity: var(--p, 0); translate: 0 calc((1 - var(--p, 0)) * 8px); } /* rise in with the scroll (site.js) */
+/* The capsule's title takes over from the header's where they meet (site.js); the logo comes in
+   with the scroll, its way in still to choose (prototypes below). */
+.tc-title { opacity: 0; }
+.tc-logo { opacity: var(--p, 0); translate: 0 calc((1 - var(--p, 0)) * 8px); }
 .tc-title { font-size: 16px; line-height: 20px; font-family: var(--font-medium); font-weight: var(--medium); color: var(--text); white-space: nowrap; }
 .tc-logo { display: block; width: 32px; height: 32px; }
 .tc-logo .logo { width: 48px; height: 48px; border-radius: 24px; scale: 0.6667; transform-origin: 0 0; }
 .tc-logo .logo svg { scale: 0.86; } /* a touch smaller, to keep its margin in the round */
-.intro > :is(.title, .logo) { opacity: calc(1 - var(--p, 0)); } /* the header fades as it slips under the capsule */
-/* Prototype (site.js, ?float=left): the capsule and Back to home on the column's left edge, their
-   text on the column's; on phones, 24px off the screen's edge, like the light and dark buttons.
-   The header's title stops in the capsule and its tagline fades. */
-.float-left :is(.title-capsule, .dock) { left: calc(50% - var(--column) / 2 - 16px); translate: none; transform: none; }
-.float-left .title-capsule::before { transform-origin: 0 50%; }
-.float-left .intro > .title { opacity: 1; }
-.float-left .intro .tagline { opacity: calc(1 - var(--t, 0)); }
+.intro > .logo { opacity: calc(1 - var(--p, 0)); } /* the header's logo and tagline fade as they pass under */
+.intro .tagline { opacity: calc(1 - var(--t, 0)); }
+/* Prototypes (site.js): the logo's ways in, with a switch above the light and dark buttons. */
+.logo-switch.pv-pills { position: fixed; right: 24px; bottom: 88px; z-index: 11; }
 @media (max-width: 809px) {
-  .float-left :is(.title-capsule, .dock) { left: var(--gutter); }
+  .logo-switch.pv-pills { right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
+  .logo-switch.pv-pills button { font-size: 14px; }
 }
-/* ?logo=drawer: a capsule around the title alone, which then opens as the logo slides out of it. */
+/* Drawer: a capsule around the title alone, which then opens as the logo slides out of it. */
 .logo-drawer .title-capsule::before { right: calc((1 - var(--q, 0)) * var(--narrow, 0px)); }
 .logo-drawer .tc-logo { opacity: var(--q, 0); translate: calc((1 - var(--q, 0)) * -20px) 0; scale: calc(0.6 + 0.4 * var(--q, 0)); }
-/* ?logo=pop: once the capsule is in, the logo pops in with a bounce, its glyph turning into place. */
+/* Pop: once the capsule is in, the logo pops in with a bounce, its glyph turning into place. */
 .logo-pop .tc-logo { opacity: 0; translate: none; scale: 0.3; transition: opacity 0.12s, scale 0.2s; }
 .logo-pop .tc-logo .logo svg { rotate: -35deg; transition: rotate 0.2s; }
 .logo-pop .title-capsule.is-on .tc-logo {
