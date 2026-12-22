@@ -219,31 +219,37 @@
     if (topBand) { topBand.classList.add('is-top'); document.body.append(topBand); }
 
     const spring = 'cubic-bezier(0.3, 1.25, 0.5, 1)';
-    // From where the header's title and logo are to their place in the capsule (or back).
-    const fly = (el, from, to, back) => {
+    const introGlyph = introLogo.querySelector('svg');
+    // FLIP: an element starts where its twin is, then moves to its own place.
+    const fly = (el, from, to) => {
       const move = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.height / to.height})`;
-      el.animate([{ transform: move }, { transform: 'none' }], { duration: 550, easing: spring, direction: back ? 'reverse' : 'normal', fill: back ? 'forwards' : 'none' });
+      el.animate([{ transform: move, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], { duration: 550, easing: spring });
     };
     let stuck = false;
+    // Out, the capsule's title and logo come from the header's; back, the header's come from the
+    // capsule's, so each flight ends on an element that stays (the header's scrolls with the page).
+    // The twins swap at once, with no fade: one title and one logo seem to travel.
     const morph = (on) => {
+      [title, logo, tile, glyph, h1, introLogo, introGlyph].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
       const pairs = [[title, h1], [logo, introLogo]];
-      pairs.forEach(([el]) => el.getAnimations().forEach((a) => a.cancel()));
-      [tile, glyph].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
-      const rects = pairs.map(([el, from]) => [from.getBoundingClientRect(), el.getBoundingClientRect()]);
+      const rects = pairs.map(([inCapsule, inHeader]) => [inHeader.getBoundingClientRect(), inCapsule.getBoundingClientRect()]);
       capsule.classList.toggle('is-on', on);
       capsule.inert = !on;
       if (topBand) topBand.classList.toggle('is-on', on);
       intro.classList.toggle('is-away', on);
-      if (reduceMotion || rects[1][0].bottom < -60) return; // scrolled too far at once: no flight
-      pairs.forEach(([el], i) => fly(el, rects[i][0], rects[i][1], !on));
-      const round = { duration: 550, easing: spring, direction: on ? 'normal' : 'reverse', fill: on ? 'none' : 'forwards' };
-      tile.animate([{ borderRadius: '11px' }, { borderRadius: '24px' }], round);
-      glyph.animate([{ scale: '1' }, { scale: '0.86' }], round);
+      if (reduceMotion) return;
+      const ease = { duration: 550, easing: spring };
+      if (on) {
+        if (rects[1][0].bottom < -60) return; // scrolled too far at once: no flight
+        pairs.forEach(([inCapsule], i) => fly(inCapsule, rects[i][0], rects[i][1]));
+        tile.animate([{ borderRadius: '11px' }, { borderRadius: '24px' }], ease);
+        glyph.animate([{ scale: '1' }, { scale: '0.86' }], ease);
+      } else {
+        pairs.forEach(([, inHeader], i) => fly(inHeader, rects[i][1], rects[i][0]));
+        introLogo.animate([{ borderRadius: '24px' }, { borderRadius: '11px' }], ease);
+        introGlyph.animate([{ scale: '0.86' }, { scale: '1' }], ease);
+      }
     };
-    // Flights back end on the header's own title and logo, which then show again.
-    capsule.addEventListener('transitionend', (event) => {
-      if (event.target === capsule && !stuck) [title, logo, tile, glyph].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
-    });
     const update = () => {
       const now = intro.getBoundingClientRect().bottom < capsule.getBoundingClientRect().bottom;
       if (now !== stuck) { stuck = now; morph(now); }
