@@ -40,9 +40,12 @@
 
       <h2>The Money Assistant</h2>
       <p>Once the iOS 26 update shipped, in the fall of 2025, we started working on AI. Copilot Money had none, and we were convinced it was the next step for the product. Apps similar to ours had shipped chatbots at least a year before, but users didn’t necessarily like them. New competitors like ChatGPT and Claude hadn’t launched anything for personal finance yet, but we knew it was coming. They’re much bigger than us, and they could take some of our growth. We set ourselves to build a money assistant, not another chatbot.</p>
-      <p class="todo">2. The first explorations: what we tried, what we dropped.</p>
-      <p class="todo">3. What we learned: a chat is a blank page, and people don’t know what to ask. A lot of personal finance flows deserve to be guided, step by step. LLM-based, but the open-ended chat isn’t the most impressive part.</p>
-      <p class="todo">4. The decisions: UI-first, step-by-step visual scenarios and proactive suggestions, the chat kept for open-ended questions. Trust: it does the tedious work, and always asks before acting. Standing apart from ChatGPT. Visuals from Figma: one or two scenarios.</p>
+      <p>We started with step-by-step flows to suggest category and budget changes. The pattern worked well with widgets, so we built the assistant around it: a step-by-step sheet of widgets, the app’s objects with their actions. Any flow can continue in chat when the need is more complex. We focused on the flows where an LLM added the most value: rebalancing budgets and optimizing cash flow.</p>
+      <p>We also tackled a key pain point of personal finance: incorrectly tagged transactions. We reused the To review stack in the dashboard, where people already review new transactions. Nobody is asking for another inbox!</p>
+      <p>In the spring, we shipped a beta to a few thousand users. Data accuracy was the first problem, and we spent a lot of time on it with the backend team. We also saw, as we expected, that the initial excitement faded. Out of sight, out of mind.</p>
+      <p>So we spent the summer surfacing these flows in context, with proactive suggestions in the To review stack: categories, budget rebalancing, new Recurrings, credit card rewards, and more.</p>
+      <p>Just before launch, we added the last piece. With categories tagged well by the LLM, and budgets rebalanced on what can really change (restaurants can, rent can’t), we brought these powers to onboarding. It gave the new app its best chance with new users during our marketing push, and fixed a known weak point in our conversion funnel.</p>
+      <p class="todo">Visuals from Figma: a step-by-step flow, the To review stack with suggestions, onboarding.</p>
       <p class="todo">5. Personalities: pick the personality of your money assistant.</p>
       <p class="todo">6. The launch. Users praised how polished and proactive it is. It had very little impact on our growth: consumer apps are tricky now, with Claude.</p>
 
