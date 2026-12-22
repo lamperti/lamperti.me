@@ -794,26 +794,6 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .title-capsule.is-on { pointer-events: auto; }
 .tc-main { display: flex; flex: none; align-items: center; gap: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tc-main::before { content: ""; position: absolute; inset: 0; border-radius: inherit; } /* the whole capsule taps */
-/* With a mouse, the header's back arrow slides out before the title, and goes home. */
-.tc-back { display: none; }
-@media (hover: hover) {
-  .tc-back {
-    position: relative;
-    z-index: 1;
-    display: block;
-    width: 0;
-    height: 16px;
-    margin-right: 0;
-    overflow: hidden;
-    color: var(--secondary);
-    opacity: 0;
-    transition: width 0.45s var(--spring), margin-right 0.45s var(--spring), opacity 0.2s, color 0.2s;
-  }
-  .tc-back svg { display: block; width: 16px; height: 16px; }
-  .title-capsule.is-on:is(:hover, :focus-within) .tc-back { width: 16px; margin-right: 6px; opacity: 1; overflow: visible; }
-  .tc-back::before { content: ""; position: absolute; inset: -12px -3px -12px -16px; } /* up to the capsule's edge */
-  .tc-back:is(:hover, :focus-visible) { color: var(--text); }
-}
 @media (max-width: 809px) {
   .title-capsule { left: var(--gutter); top: calc(env(safe-area-inset-top, 0px) + 16px); }
 }

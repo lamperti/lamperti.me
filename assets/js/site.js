@@ -205,9 +205,9 @@
   }
 
   // Title capsule, on case studies: as the header scrolls away, its title and logo show in a
-  // capsule at the top left, drawn like the Back to home button below it, in the same order, the logo's tile
-  // round. A tap or a click goes back to the top, like the status bar of iOS. With a mouse,
-  // hovering it also brings out the back arrow of the header's title, which goes home.
+  // capsule at the top left, drawn like the Home button below it, in the same order, the logo's tile
+  // round. A tap or a click goes back to the top, like the status bar of iOS; Home, at the bottom,
+  // goes home.
   const intro = document.querySelector('.accented .intro');
   const introLogo = intro && intro.querySelector('.logo');
   if (introLogo) {
@@ -215,11 +215,6 @@
     const capsule = document.createElement('div');
     capsule.className = 'title-capsule';
     capsule.inert = true; // out of reach until it shows
-    const back = document.createElement('a');
-    back.className = 'tc-back';
-    back.href = '/';
-    back.setAttribute('aria-label', 'Back to home');
-    back.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4.5M9.5 4.5 4 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     // Its label names the page, not "Back to top": content blockers hide "Back to top" buttons
     // (by that label, or a back-to-top class), and the title and logo went with it.
     const top = document.createElement('span');
@@ -240,7 +235,7 @@
     // A copy of the header's logo, its gradient ids renamed so they stay unique.
     logo.innerHTML = introLogo.outerHTML.replace(/id="([^"]+)"/g, 'id="$1-tc"').replace(/url\(#([^)]+)\)/g, 'url(#$1-tc)');
     top.append(title, logo);
-    capsule.append(back, top);
+    capsule.append(top);
     document.body.append(capsule);
     // The same progressive blur band as under Back to home, upside down.
     const band = document.querySelector('.fade');
