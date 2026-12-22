@@ -230,10 +230,12 @@
     } catch (e) { /* private mode */ }
     if (!['a', 'b', 'c'].includes(mode)) mode = 'd';
     capsule.classList.add(`is-${mode}`);
-    const range = mode === 'd' ? 72 : 40;
-    let start = 0;
-    let lift = 0; // b and c, on phones: how far above the capsule's line the title already sits at the top
-    const docTop = (el) => el.getBoundingClientRect().top + scrollY;
+    const range = 40;
+    let start = 0; // scroll where both the title and the logo have reached the capsule's line
+    let titleStick = 0; // scroll where the title has
+    let liftT = 0; // on phones the title can sit above the capsule's line at the top: it eases down
+    let liftL = 0;
+    const docMid = (el) => el.getBoundingClientRect().top + scrollY + el.offsetHeight / 2;
     const measure = () => {
       if (mode === 'b' || mode === 'c') {
         // Anchored on the column: the capsule's title sits right where the header's is.
@@ -242,12 +244,12 @@
         if (mode === 'b') capsule.style.width = `${col.width + 22}px`;
       }
       const cap = capsule.getBoundingClientRect();
-      if (mode === 'a') start = Math.max(0, docTop(intro) + intro.offsetHeight - cap.bottom - 8); // the header slips under
-      else if (mode === 'd') start = Math.max(0, docTop(intro) - cap.top - 24);
-      else {
-        start = Math.max(0, docTop(h1) + h1.offsetHeight / 2 - (cap.top + cap.height / 2)); // the title reaches the capsule's line
-        lift = Math.max(0, cap.top + cap.height / 2 - (docTop(h1) + h1.offsetHeight / 2 - start));
-      }
+      const capMid = cap.top + cap.height / 2;
+      if (mode === 'a') { start = Math.max(0, intro.getBoundingClientRect().top + scrollY + intro.offsetHeight - cap.bottom - 8); return; }
+      titleStick = Math.max(0, docMid(h1) - capMid);
+      start = Math.max(titleStick, docMid(introLogo) - capMid, 0);
+      liftT = Math.max(0, capMid - docMid(h1));
+      liftL = Math.max(0, capMid - docMid(introLogo));
     };
     const lerp = (a, b, t) => a + (b - a) * t;
     const box = (el, cap) => ({ left: cap.left + el.offsetLeft, top: cap.top + el.offsetTop, width: el.offsetWidth, height: el.offsetHeight });
@@ -268,29 +270,29 @@
         logo.style.opacity = p;
         tile.style.borderRadius = '24px';
         glyph.style.scale = 0.86;
-      } else if (mode === 'd') {
-        const fly = (el, from, to) => `translate(${(from.left - to.left) * (1 - p)}px, ${(from.top - to.top) * (1 - p)}px) scale(${lerp(from.height / to.height, 1, p)})`;
-        title.style.transform = p === 1 ? '' : fly(title, h, tBox);
-        logo.style.transform = p === 1 ? '' : fly(logo, l, lBox);
-        intro.classList.toggle('is-away', p > 0);
       } else {
-        // b and c: the header's row stops on the capsule's line, like a sticky header; across, the
-        // title stays put and the logo shrinks (and, in c, slides next to the title).
-        const capMid = cap.top + cap.height / 2;
-        const tTop = Math.max(h.top, tBox.top - (1 - p) * lift);
+        // First the header's row rises with the page and stops on the capsule's line, each twin
+        // where it reaches it, like a sticky header; then they slide across into the capsule, the
+        // logo shrinking: never both at once, so nothing moves on a diagonal.
+        const tLine = tBox.top - (1 - p) * liftT;
+        const tTop = Math.max(h.top, tLine);
         title.style.transform = `translate(${lerp(h.left, tBox.left, p) - tBox.left}px, ${tTop - tBox.top}px)`;
         const size = lerp(l.height, lBox.height, p);
-        const mid = Math.max(l.top + l.height / 2, capMid);
+        const lLine = lBox.top + lBox.height / 2 - (1 - p) * liftL;
+        const mid = Math.max(l.top + l.height / 2, lLine);
         const left = lerp(l.left + l.width / 2, lBox.left + lBox.width / 2, p) - size / 2;
         logo.style.transform = `translate(${left - lBox.left}px, ${mid - size / 2 - lBox.top}px) scale(${size / lBox.height})`;
-        const shown = p > 0 ? 1 : 0;
-        [title, logo].forEach((el) => { el.style.opacity = shown; });
-        [h1, introLogo].forEach((el) => { el.style.opacity = 1 - shown; });
-      }
-      if (mode !== 'a') {
+        const moved = scrollY > 0;
+        const tIn = moved && h.top <= tLine ? 1 : 0;
+        const lIn = moved && l.top + l.height / 2 <= lLine ? 1 : 0;
+        title.style.opacity = tIn;
+        h1.style.opacity = 1 - tIn;
+        logo.style.opacity = lIn;
+        introLogo.style.opacity = 1 - lIn;
         tile.style.borderRadius = `${lerp(11, 24, p)}px`;
         glyph.style.scale = lerp(1, 0.86, p);
-        intro.style.setProperty('--p', p);
+        // The tagline goes on with the page: it fades from when the title stops.
+        intro.style.setProperty('--p', Math.min(1, Math.max(0, (scrollY - titleStick) / 24)));
       }
       capsule.style.setProperty('--p', p);
       if (topBand) topBand.style.opacity = p;
