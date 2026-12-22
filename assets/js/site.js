@@ -189,7 +189,8 @@
     back.href = '/';
     back.setAttribute('aria-label', 'Back to home');
     back.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4.5M9.5 4.5 4 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    // Content blockers hide "back to top" buttons: no "top" in its class or its label.
+    // Its label names the page, not "Back to top": content blockers hide "Back to top" buttons
+    // (by that label, or a back-to-top class), and the title and logo went with it.
     const top = document.createElement('span');
     top.className = 'tc-main';
     top.setAttribute('role', 'button');
@@ -247,28 +248,6 @@
       const now = intro.getBoundingClientRect().bottom < capsule.getBoundingClientRect().bottom;
       if (now !== stuck) { stuck = now; morph(now); }
     };
-    // Diagnostic (?debug): the capsule's measures on screen, to read them on a phone.
-    if (/[?&]debug\b/.test(location.search)) {
-      const out = document.createElement('pre');
-      out.style.cssText = 'position:fixed;left:8px;right:8px;top:45%;z-index:200;margin:0;padding:8px;font:11px/14px ui-monospace,monospace;white-space:pre-wrap;background:rgba(255,255,255,0.92);color:#000;border:1px solid #000;pointer-events:none';
-      document.body.append(out);
-      const box = (el) => { if (!el) return 'none'; const b = el.getBoundingClientRect(); const c = getComputedStyle(el); return `${Math.round(b.left)},${Math.round(b.top)} ${Math.round(b.width)}x${Math.round(b.height)} ${c.display} op${c.opacity} ${c.transform === 'none' ? '' : c.transform.slice(0, 40)}`; };
-      // Which attributes a content blocker hides: a probe of each, off screen.
-      const probes = [['class', 'tc-top'], ['class', 'tc-main'], ['aria-label', 'Back to top'], ['aria-label', 'Scroll to top'], ['role', 'button'], ['class', 'back-to-top']].map(([name, value]) => {
-        const el = document.createElement('span');
-        el.setAttribute(name, value);
-        el.style.cssText = 'position:fixed;left:-99px;top:0;width:10px;height:10px';
-        document.body.append(el);
-        return [`${name}=${value}`, el];
-      });
-      const show = () => {
-        out.textContent = [`v3 top class "${top.className}" label "${top.getAttribute('aria-label')}"`, probes.map(([n, el]) => `${n}: ${getComputedStyle(el).display}`).join(' | '), navigator.userAgent.slice(0, 90), `stuck ${stuck} class "${capsule.className}" inert ${capsule.inert} kids ${capsule.childElementCount}/${top.childElementCount}`,
-          `capsule ${box(capsule)}`, `before ${getComputedStyle(capsule, '::before').opacity} ${getComputedStyle(capsule, '::before').scale}`, `back ${box(back)}`, `top ${box(top)}`, `title ${box(title)} "${title.textContent}"`, `logo ${box(logo)}`, `tile ${box(tile)}`,
-          `anims ${[title, logo, tile, glyph].map((el) => el.getAnimations().length).join(',')}`].join('\n');
-      };
-      addEventListener('scroll', () => requestAnimationFrame(show), { passive: true });
-      setInterval(show, 500);
-    }
     let queuedTitle = false;
     addEventListener('scroll', () => { if (!queuedTitle) { queuedTitle = true; requestAnimationFrame(() => { queuedTitle = false; update(); }); } }, { passive: true });
     addEventListener('resize', update);
