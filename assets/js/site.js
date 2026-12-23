@@ -453,9 +453,15 @@
     // icon turns.
     let themingTimer;
     let holdTimer;
-    // Safari 26 tints its bars from fixed elements at the screen's edges, here the blur bands, and
-    // on a theme change it kept their old color: putting them back makes it read them again.
-    const resampleEdges = () => document.querySelectorAll('body > .fade').forEach((b) => document.body.append(b));
+    // Safari tints its bars from what lies at the screen's edges, and reads them again only when
+    // the page scrolls: after a theme change, the page moves by 1px for one frame, and back.
+    const resampleEdges = () => {
+      const y = scrollY;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      if (max < 1) return;
+      scrollTo({ top: y < max ? y + 1 : y - 1, behavior: 'instant' });
+      requestAnimationFrame(() => scrollTo({ top: y, behavior: 'instant' }));
+    };
     systemDark.addEventListener('change', () => setTimeout(resampleEdges, 700));
     const fade = (update) => {
       clearTimeout(themingTimer);
