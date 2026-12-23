@@ -800,6 +800,14 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .intro > .logo { opacity: calc(1 - var(--p, 0)); } /* the header's logo and tagline fade as they pass under */
 .intro .tagline { opacity: calc(1 - var(--t, 0)); }
 .fade.is-top { inset: 0 0 auto 0; scale: 1 -1; opacity: 0; }
+/* Lab (site.js): ways to make Safari repaint its toolbar after a theme change. */
+.tint-strip { position: fixed; left: 0; right: 0; bottom: 0; height: 12px; z-index: 9; background-color: var(--bg); pointer-events: none; }
+html.is-theming .tint-strip { transition: none !important; }
+.tint-switch.pv-pills { position: fixed; right: 24px; bottom: 88px; z-index: 11; }
+@media (max-width: 809px) {
+  .tint-switch.pv-pills { right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
+  .tint-switch.pv-pills button { font-size: 14px; }
+}
 @media (max-width: 809px) {
   .fade.is-top { height: calc(env(safe-area-inset-top, 0px) + 92px); }
 }

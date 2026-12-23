@@ -456,10 +456,53 @@
     // Safari 26 fills the areas behind its status bar and toolbar with colors it reads from the
     // page, and missed this change, made by a fade. Once the fade is over, a theme-color that
     // differs for one frame makes it read them all again.
+    // Lab, until one works: three ways to make Safari repaint its bottom toolbar on case studies,
+    // where it reads the blur band under Home and kept its old color after a theme change.
+    // A: the band carries a nearly clear tint of the page color, which changes with the theme.
+    // B: a 12px strip of the page color along the bottom edge. C: the band blinks out for 2 frames.
+    const bottomBand = document.querySelector('body > .fade:not(.is-top)');
+    const TINTS = ['a', 'b', 'c'];
+    let tint = null;
+    try { tint = localStorage.getItem('tint'); } catch (e) { /* private mode */ }
+    if (!TINTS.includes(tint)) tint = 'a';
+    const strip = document.createElement('div');
+    strip.className = 'tint-strip';
+    strip.setAttribute('aria-hidden', 'true');
+    const applyTint = () => {
+      if (!bottomBand) return;
+      bottomBand.style.backgroundColor = tint === 'a' ? (isDark() ? 'rgba(22, 22, 22, 0.01)' : 'rgba(253, 253, 253, 0.01)') : '';
+      if (tint === 'b') document.body.append(strip); else strip.remove();
+    };
     const retint = () => {
       metas.forEach((m) => { m.content = `${m.content}fe`; });
       requestAnimationFrame(() => requestAnimationFrame(syncBars));
+      applyTint();
+      if (tint === 'c' && bottomBand) {
+        bottomBand.style.display = 'none';
+        requestAnimationFrame(() => requestAnimationFrame(() => { bottomBand.style.display = ''; }));
+      }
     };
+    if (bottomBand) {
+      applyTint();
+      const switcher = document.createElement('div');
+      switcher.className = 'pv-pills tint-switch';
+      switcher.setAttribute('role', 'group');
+      switcher.setAttribute('aria-label', 'Toolbar test');
+      TINTS.forEach((mode) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = mode.toUpperCase();
+        b.setAttribute('aria-pressed', String(mode === tint));
+        b.addEventListener('click', () => {
+          tint = mode;
+          try { localStorage.setItem('tint', mode); } catch (e) { /* private mode */ }
+          switcher.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          applyTint();
+        });
+        switcher.append(b);
+      });
+      document.body.append(switcher);
+    }
     const fade = (update) => {
       clearTimeout(themingTimer);
       clearTimeout(holdTimer);
