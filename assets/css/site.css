@@ -804,15 +804,14 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
    from it, and follows it when the theme changes (site.js). It changes at once, not by a fade. */
 .edge-strip { position: fixed; left: 0; right: 0; bottom: 0; height: 12px; z-index: 9; background-color: var(--bg); pointer-events: none; }
 /* The top strip fades with the page: Quiche follows it a little late, but closer than a jump. */
-html.is-theming .edge-strip:not(.is-top) { transition: none !important; }
+html.is-theming:not([data-strip="pulse"]) .edge-strip:not(.is-top) { transition: none !important; }
+html.is-theming .edge-strip { transition-property: background-color !important; }
 .edge-strip.is-top { top: 0; bottom: auto; }
 /* On phones it sits behind the status bar; with a mouse, it would only clip the page. */
 @media (pointer: fine) { .edge-strip.is-top { display: none; } }
-/* Test (site.js): hidden but still there, fading toward the page, or 5px tall. */
-html[data-strip="hidden"] .edge-strip { visibility: hidden; }
-html[data-strip="soft"] .edge-strip { mask-image: linear-gradient(to top, #000, transparent); }
-html[data-strip="soft"] .edge-strip.is-top { mask-image: linear-gradient(to bottom, #000, transparent); }
-html[data-strip="thin"] .edge-strip { height: 5px; }
+/* Test (site.js): hidden, or hidden but shown for a second when the theme changes, fading with the page. */
+html[data-strip="hidden"] .edge-strip,
+html[data-strip="pulse"]:not(.strips-on) .edge-strip { visibility: hidden; }
 .strip-switch.pv-pills { position: fixed; right: 24px; bottom: 88px; z-index: 11; }
 @media (max-width: 809px) {
   .strip-switch.pv-pills { right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
