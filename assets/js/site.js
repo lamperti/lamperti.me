@@ -175,32 +175,41 @@
     });
   }
 
-  // Reading ring, on case studies: the Back to home outline fills with the study's color as
-  // the page scrolls. The path starts at the top center and runs clockwise around the pill.
-  const dock = document.querySelector('.accented .dock');
-  if (dock) {
+  // Reading progress, on case studies: --read on the root, from 0 at the top to 1 at the bottom.
+  // Drawn as a ring, the outline of a pill filling with the study's color from its top center,
+  // clockwise (rings below), or as a fill of the title capsule (site.css).
+  const rings = [];
+  const ring = (host) => {
     const ns = 'http://www.w3.org/2000/svg';
-    const ring = document.createElementNS(ns, 'svg');
-    ring.classList.add('ring');
-    ring.setAttribute('aria-hidden', 'true');
+    const svg = document.createElementNS(ns, 'svg');
+    svg.classList.add('ring');
+    svg.setAttribute('aria-hidden', 'true');
     const path = document.createElementNS(ns, 'path');
     path.setAttribute('pathLength', '1');
-    ring.append(path);
-    dock.append(ring);
+    svg.append(path);
+    host.append(svg);
     const shape = () => {
-      const w = dock.offsetWidth; const h = dock.offsetHeight; const s = 1; const r = h / 2 - s; // half the 2px stroke
-      ring.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      const w = host.offsetWidth; const h = host.offsetHeight; const s = 1; const r = h / 2 - s; // half the 2px stroke
+      if (!w || !h) return;
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
       path.setAttribute('d', `M ${w / 2} ${s} H ${w - h / 2} A ${r} ${r} 0 0 1 ${w - h / 2} ${h - s} H ${h / 2} A ${r} ${r} 0 0 1 ${h / 2} ${s} Z`);
     };
+    rings.push(shape);
+    shape();
+  };
+  const dock = document.querySelector('.accented .dock');
+  if (dock) {
+    ring(dock);
     let queued = false;
     const progress = () => {
       queued = false;
       const max = document.documentElement.scrollHeight - innerHeight;
-      ring.style.setProperty('--p', max > 0 ? Math.min(1, Math.max(0, scrollY / max)).toFixed(4) : 1);
+      document.documentElement.style.setProperty('--read', max > 0 ? Math.min(1, Math.max(0, scrollY / max)).toFixed(4) : 1);
     };
-    shape(); progress();
-    document.fonts.ready.then(shape);
-    addEventListener('resize', () => { shape(); progress(); });
+    progress();
+    const reshape = () => rings.forEach((shape) => shape());
+    document.fonts.ready.then(reshape);
+    addEventListener('resize', () => { reshape(); progress(); });
     addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(progress); } }, { passive: true });
   }
 
@@ -237,6 +246,36 @@
     top.append(title, logo);
     capsule.append(top);
     document.body.append(capsule);
+    ring(capsule);
+
+    // Prototype, until one is chosen: where reading progress shows (Home: the ring around Home;
+    // Title: a ring around the title capsule; Fill: the title capsule fills from the left), with
+    // a switch above the light and dark buttons.
+    const READS = ['home', 'title', 'fill'];
+    let read = null;
+    try { read = localStorage.getItem('read'); } catch (e) { /* private mode */ }
+    if (!READS.includes(read)) read = 'home';
+    const switcher = document.createElement('div');
+    switcher.className = 'pv-pills read-switch';
+    switcher.setAttribute('role', 'group');
+    switcher.setAttribute('aria-label', 'Reading progress');
+    const setRead = (mode) => {
+      READS.forEach((m) => document.documentElement.classList.toggle(`read-${m}`, m === mode));
+      switcher.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    };
+    READS.forEach((mode) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.mode = mode;
+      b.textContent = mode[0].toUpperCase() + mode.slice(1);
+      b.addEventListener('click', () => {
+        setRead(mode);
+        try { localStorage.setItem('read', mode); } catch (e) { /* private mode */ }
+      });
+      switcher.append(b);
+    });
+    document.body.append(switcher);
+    setRead(read);
     // The same progressive blur band as under Back to home, upside down.
     const band = document.querySelector('.fade');
     const topBand = band && band.cloneNode(true);
@@ -452,6 +491,10 @@
     // icon turns.
     let themingTimer;
     let holdTimer;
+    // Safari 26 tints its bars from fixed elements at the screen's edges, here the blur bands, and
+    // on a theme change it kept their old color: putting them back makes it read them again.
+    const resampleEdges = () => document.querySelectorAll('body > .fade').forEach((b) => document.body.append(b));
+    systemDark.addEventListener('change', () => setTimeout(resampleEdges, 700));
     const fade = (update) => {
       clearTimeout(themingTimer);
       clearTimeout(holdTimer);
@@ -461,7 +504,7 @@
       if (!reduceMotion) root.classList.add(hold);
       update();
       holdTimer = setTimeout(() => root.classList.remove(hold), 140);
-      themingTimer = setTimeout(() => root.classList.remove('is-theming'), 500);
+      themingTimer = setTimeout(() => { root.classList.remove('is-theming'); resampleEdges(); }, 500);
     };
     themeButton.addEventListener('click', () => {
       const target = isDark() ? 'light' : 'dark';
