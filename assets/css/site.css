@@ -79,9 +79,10 @@
 
 html {
   /* Set on html too, not only body: Safari iOS paints unrendered areas (toolbar resize, fast
-     scroll, the blur band under the dock) with the root color, which was white on dark pages. */
+     scroll, the blur band under the dock) with the root color, which was white on dark pages.
+     It also extends this color behind the status bar and the toolbar, and missed a change made by
+     a transition: here it changes at once, while body fades over it. */
   background: var(--bg);
-  transition: background-color 0.6s ease-out;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -1202,7 +1203,7 @@ html.is-morphing::view-transition-new(root) { animation-duration: 0.42s; } /* a 
    site.js holds the text tokens at their old values. A color transition instead, on every element,
    made text melt into the background at mid-grey, and in Safari nested text (the home rows) lagged
    behind, each level restarting its transition when its parent's color changed. */
-html.is-theming, html.is-theming *, html.is-theming *::before, html.is-theming *::after {
+html.is-theming *, html.is-theming *::before, html.is-theming *::after {
   transition-property: background-color, border-color, outline-color, box-shadow, opacity, filter, stop-color, --hero-from, --hero-to, --ti-1, --ti-2, --ti-3, --ti-4 !important;
   transition-duration: 0.4s !important;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;

@@ -453,16 +453,6 @@
     // icon turns.
     let themingTimer;
     let holdTimer;
-    // Safari tints its bars from what lies at the screen's edges, and reads them again only when
-    // the page scrolls: after a theme change, the page moves by 1px for one frame, and back.
-    const resampleEdges = () => {
-      const y = scrollY;
-      const max = document.documentElement.scrollHeight - innerHeight;
-      if (max < 1) return;
-      scrollTo({ top: y < max ? y + 1 : y - 1, behavior: 'instant' });
-      requestAnimationFrame(() => scrollTo({ top: y, behavior: 'instant' }));
-    };
-    systemDark.addEventListener('change', () => setTimeout(resampleEdges, 700));
     const fade = (update) => {
       clearTimeout(themingTimer);
       clearTimeout(holdTimer);
@@ -472,7 +462,7 @@
       if (!reduceMotion) root.classList.add(hold);
       update();
       holdTimer = setTimeout(() => root.classList.remove(hold), 140);
-      themingTimer = setTimeout(() => { root.classList.remove('is-theming'); resampleEdges(); }, 500);
+      themingTimer = setTimeout(() => root.classList.remove('is-theming'), 500);
     };
     themeButton.addEventListener('click', () => {
       const target = isDark() ? 'light' : 'dark';
