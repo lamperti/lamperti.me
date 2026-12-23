@@ -808,6 +808,16 @@ html.is-theming .edge-strip:not(.is-top) { transition: none !important; }
 .edge-strip.is-top { top: 0; bottom: auto; }
 /* On phones it sits behind the status bar; with a mouse, it would only clip the page. */
 @media (pointer: fine) { .edge-strip.is-top { display: none; } }
+/* Test (site.js): hidden but still there, fading toward the page, or 5px tall. */
+html[data-strip="hidden"] .edge-strip { visibility: hidden; }
+html[data-strip="soft"] .edge-strip { mask-image: linear-gradient(to top, #000, transparent); }
+html[data-strip="soft"] .edge-strip.is-top { mask-image: linear-gradient(to bottom, #000, transparent); }
+html[data-strip="thin"] .edge-strip { height: 5px; }
+.strip-switch.pv-pills { position: fixed; right: 24px; bottom: 88px; z-index: 11; }
+@media (max-width: 809px) {
+  .strip-switch.pv-pills { right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
+  .strip-switch.pv-pills button { font-size: 14px; }
+}
 @media (max-width: 809px) {
   .fade.is-top { height: calc(env(safe-area-inset-top, 0px) + 92px); }
 }

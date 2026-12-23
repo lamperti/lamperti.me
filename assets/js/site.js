@@ -477,6 +477,34 @@
     topStrip.className = 'edge-strip is-top';
     topStrip.setAttribute('aria-hidden', 'true');
     document.body.append(topStrip);
+    // Test, until one is chosen: three ways to keep both strips from showing, while the browser
+    // still reads their color. A switch above the light and dark buttons picks one.
+    const STRIPS = [['hidden', 'Hidden'], ['soft', 'Soft'], ['thin', 'Thin']];
+    let stripMode = 'soft';
+    try { stripMode = localStorage.getItem('strip') || 'soft'; } catch (e) { /* private mode */ }
+    if (!STRIPS.some(([v]) => v === stripMode)) stripMode = 'soft';
+    const stripSwitch = document.createElement('div');
+    stripSwitch.className = 'pv-pills strip-switch';
+    stripSwitch.setAttribute('role', 'group');
+    stripSwitch.setAttribute('aria-label', 'Strip test');
+    const setStrip = (mode) => {
+      stripMode = mode;
+      root.dataset.strip = mode;
+      stripSwitch.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    };
+    STRIPS.forEach(([value, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.mode = value;
+      b.textContent = label;
+      b.addEventListener('click', () => {
+        setStrip(value);
+        try { localStorage.setItem('strip', value); } catch (e) { /* private mode */ }
+      });
+      stripSwitch.append(b);
+    });
+    document.body.append(stripSwitch);
+    setStrip(stripMode);
     const fade = (update) => {
       clearTimeout(themingTimer);
       clearTimeout(holdTimer);
