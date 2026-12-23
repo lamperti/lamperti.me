@@ -272,7 +272,9 @@
       capsule.style.setProperty('--p', p);
       capsule.style.setProperty('--q', q);
       intro.style.setProperty('--p', p);
-      const t = clamp((scrollY - stick + 4) / 20);
+      // The tagline fades, and the blur band comes in, over 40px: on phones the title already
+      // sits where it stops, and they went at the first move. Nothing before any scroll.
+      const t = scrollY <= 0 ? 0 : clamp((scrollY - stick + 4) / 40);
       intro.style.setProperty('--t', t);
       if (topBand) topBand.style.opacity = t; // not over the title before it stops
       const on = p >= 0.5;
