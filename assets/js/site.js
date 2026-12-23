@@ -453,6 +453,13 @@
     // icon turns.
     let themingTimer;
     let holdTimer;
+    // Safari 26 fills the areas behind its status bar and toolbar with colors it reads from the
+    // page, and missed this change, made by a fade. Once the fade is over, a theme-color that
+    // differs for one frame makes it read them all again.
+    const retint = () => {
+      metas.forEach((m) => { m.content = `${m.content}fe`; });
+      requestAnimationFrame(() => requestAnimationFrame(syncBars));
+    };
     const fade = (update) => {
       clearTimeout(themingTimer);
       clearTimeout(holdTimer);
@@ -462,7 +469,7 @@
       if (!reduceMotion) root.classList.add(hold);
       update();
       holdTimer = setTimeout(() => root.classList.remove(hold), 140);
-      themingTimer = setTimeout(() => root.classList.remove('is-theming'), 500);
+      themingTimer = setTimeout(() => { root.classList.remove('is-theming'); retint(); }, 500);
     };
     themeButton.addEventListener('click', () => {
       const target = isDark() ? 'light' : 'dark';
