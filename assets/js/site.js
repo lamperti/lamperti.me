@@ -470,40 +470,13 @@
       strip.setAttribute('aria-hidden', 'true');
       document.body.append(strip);
     }
-    // Test, for Quiche (an app that paints the area behind the status bar itself): the same strip
-    // along the top edge, off, fading with the page, or fading 0.1s ahead of it, for an app that
-    // repaints a little late; a switch above the light and dark buttons picks one.
+    // Apps built on Safari's engine, like Quiche, paint the area behind the status bar themselves,
+    // from the page's top edge, and only follow a theme change there: the same strip along the
+    // top, fading with the page.
     const topStrip = document.createElement('div');
     topStrip.className = 'edge-strip is-top';
     topStrip.setAttribute('aria-hidden', 'true');
-    const STRIPS = [['off', 'Off'], ['fade', 'Fade'], ['lead', 'Lead']];
-    let topMode = 'off';
-    try { topMode = localStorage.getItem('top-strip') || 'off'; } catch (e) { /* private mode */ }
-    if (!STRIPS.some(([v]) => v === topMode)) topMode = 'off';
-    const stripSwitch = document.createElement('div');
-    stripSwitch.className = 'pv-pills strip-switch';
-    stripSwitch.setAttribute('role', 'group');
-    stripSwitch.setAttribute('aria-label', 'Top strip test');
-    const setTop = (mode) => {
-      topMode = mode;
-      topStrip.classList.toggle('is-fade', mode !== 'off');
-      topStrip.classList.toggle('is-lead', mode === 'lead');
-      if (mode === 'off') topStrip.remove(); else document.body.append(topStrip);
-      stripSwitch.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-    };
-    STRIPS.forEach(([value, label]) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.dataset.mode = value;
-      b.textContent = label;
-      b.addEventListener('click', () => {
-        setTop(value);
-        try { localStorage.setItem('top-strip', value); } catch (e) { /* private mode */ }
-      });
-      stripSwitch.append(b);
-    });
-    document.body.append(stripSwitch);
-    setTop(topMode);
+    document.body.append(topStrip);
     const fade = (update) => {
       clearTimeout(themingTimer);
       clearTimeout(holdTimer);
