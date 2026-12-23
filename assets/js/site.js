@@ -477,14 +477,13 @@
     topStrip.className = 'edge-strip is-top';
     topStrip.setAttribute('aria-hidden', 'true');
     document.body.append(topStrip);
-    // Test, until one is chosen: both strips hidden, or hidden but shown for a second when the
-    // theme changes, so the browser reads their new color. A switch above the light and dark
-    // buttons picks one.
-    const STRIPS = [['hidden', 'Hidden'], ['pulse', 'Pulse']];
-    let stripMode = 'pulse';
-    try { stripMode = localStorage.getItem('strip') || 'pulse'; } catch (e) { /* private mode */ }
-    if (!STRIPS.some(([v]) => v === stripMode)) stripMode = 'pulse';
-    let stripsTimer;
+    // Test, until one is chosen: both strips behind the page, hidden by its background but still
+    // there to be read, or in front of it, as before. A switch above the light and dark buttons
+    // picks one.
+    const STRIPS = [['behind', 'Behind'], ['front', 'Front']];
+    let stripMode = 'behind';
+    try { stripMode = localStorage.getItem('strip') || 'behind'; } catch (e) { /* private mode */ }
+    if (!STRIPS.some(([v]) => v === stripMode)) stripMode = 'behind';
     const stripSwitch = document.createElement('div');
     stripSwitch.className = 'pv-pills strip-switch';
     stripSwitch.setAttribute('role', 'group');
@@ -512,9 +511,7 @@
       clearTimeout(holdTimer);
       root.classList.remove('hold-light-text', 'hold-dark-text');
       const hold = isDark() ? 'hold-dark-text' : 'hold-light-text';
-      root.classList.add('is-theming', 'strips-on');
-      clearTimeout(stripsTimer);
-      stripsTimer = setTimeout(() => root.classList.remove('strips-on'), 1000);
+      root.classList.add('is-theming');
       if (!reduceMotion) root.classList.add(hold);
       update();
       holdTimer = setTimeout(() => root.classList.remove(hold), 140);
