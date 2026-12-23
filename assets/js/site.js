@@ -471,34 +471,38 @@
       document.body.append(strip);
     }
     // Test, for Quiche (an app that paints the area behind the status bar itself): the same strip
-    // along the top edge, turned on and off with a switch above the light and dark buttons.
+    // along the top edge, off, changing at once, or fading with the page; a switch above the
+    // light and dark buttons picks one.
     const topStrip = document.createElement('div');
     topStrip.className = 'edge-strip is-top';
     topStrip.setAttribute('aria-hidden', 'true');
-    let topOn = false;
-    try { topOn = localStorage.getItem('top-strip') === 'on'; } catch (e) { /* private mode */ }
+    const STRIPS = [['off', 'Off'], ['on', 'Instant'], ['fade', 'Fade']];
+    let topMode = 'off';
+    try { topMode = localStorage.getItem('top-strip') || 'off'; } catch (e) { /* private mode */ }
+    if (!STRIPS.some(([v]) => v === topMode)) topMode = 'off';
     const stripSwitch = document.createElement('div');
     stripSwitch.className = 'pv-pills strip-switch';
     stripSwitch.setAttribute('role', 'group');
     stripSwitch.setAttribute('aria-label', 'Top strip test');
-    const setTop = (on) => {
-      topOn = on;
-      if (on) document.body.append(topStrip); else topStrip.remove();
-      stripSwitch.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.on === 'on') === on)));
+    const setTop = (mode) => {
+      topMode = mode;
+      topStrip.classList.toggle('is-fade', mode === 'fade');
+      if (mode === 'off') topStrip.remove(); else document.body.append(topStrip);
+      stripSwitch.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
     };
-    [['off', 'Strip off'], ['on', 'Strip on']].forEach(([value, label]) => {
+    STRIPS.forEach(([value, label]) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.dataset.on = value;
+      b.dataset.mode = value;
       b.textContent = label;
       b.addEventListener('click', () => {
-        setTop(value === 'on');
+        setTop(value);
         try { localStorage.setItem('top-strip', value); } catch (e) { /* private mode */ }
       });
       stripSwitch.append(b);
     });
     document.body.append(stripSwitch);
-    setTop(topOn);
+    setTop(topMode);
     const fade = (update) => {
       clearTimeout(themingTimer);
       clearTimeout(holdTimer);

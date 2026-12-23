@@ -803,7 +803,7 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 /* A strip of the page color along the bottom edge, at the band's foot: Safari tints its toolbar
    from it, and follows it when the theme changes (site.js). It changes at once, not by a fade. */
 .edge-strip { position: fixed; left: 0; right: 0; bottom: 0; height: 12px; z-index: 9; background-color: var(--bg); pointer-events: none; }
-html.is-theming .edge-strip { transition: none !important; }
+html.is-theming .edge-strip:not(.is-fade) { transition: none !important; }
 .edge-strip.is-top { top: 0; bottom: auto; }
 .strip-switch.pv-pills { position: fixed; right: 24px; bottom: 88px; z-index: 11; }
 @media (max-width: 809px) {
