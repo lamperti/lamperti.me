@@ -470,6 +470,35 @@
       strip.setAttribute('aria-hidden', 'true');
       document.body.append(strip);
     }
+    // Test, for Quiche (an app that paints the area behind the status bar itself): the same strip
+    // along the top edge, turned on and off with a switch above the light and dark buttons.
+    const topStrip = document.createElement('div');
+    topStrip.className = 'edge-strip is-top';
+    topStrip.setAttribute('aria-hidden', 'true');
+    let topOn = false;
+    try { topOn = localStorage.getItem('top-strip') === 'on'; } catch (e) { /* private mode */ }
+    const stripSwitch = document.createElement('div');
+    stripSwitch.className = 'pv-pills strip-switch';
+    stripSwitch.setAttribute('role', 'group');
+    stripSwitch.setAttribute('aria-label', 'Top strip test');
+    const setTop = (on) => {
+      topOn = on;
+      if (on) document.body.append(topStrip); else topStrip.remove();
+      stripSwitch.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.on === 'on') === on)));
+    };
+    [['off', 'Strip off'], ['on', 'Strip on']].forEach(([value, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.on = value;
+      b.textContent = label;
+      b.addEventListener('click', () => {
+        setTop(value === 'on');
+        try { localStorage.setItem('top-strip', value); } catch (e) { /* private mode */ }
+      });
+      stripSwitch.append(b);
+    });
+    document.body.append(stripSwitch);
+    setTop(topOn);
     const fade = (update) => {
       clearTimeout(themingTimer);
       clearTimeout(holdTimer);
