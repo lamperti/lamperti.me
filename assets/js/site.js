@@ -477,13 +477,13 @@
     topStrip.className = 'edge-strip is-top';
     topStrip.setAttribute('aria-hidden', 'true');
     document.body.append(topStrip);
-    // Test, until one is chosen: both strips behind the page, hidden by its background but still
-    // there to be read, or in front of it, as before. A switch above the light and dark buttons
-    // picks one.
-    const STRIPS = [['behind', 'Behind'], ['front', 'Front']];
-    let stripMode = 'behind';
-    try { stripMode = localStorage.getItem('strip') || 'behind'; } catch (e) { /* private mode */ }
-    if (!STRIPS.some(([v]) => v === stripMode)) stripMode = 'behind';
+    // Test, until one is chosen: no strips, and a blur band too narrow for Safari to read (its
+    // blurs reach the edges from inside it), or the strips in front, as before. A switch above the
+    // light and dark buttons picks one.
+    const STRIPS = [['narrow', 'Narrow'], ['front', 'Front']];
+    let stripMode = 'narrow';
+    try { stripMode = localStorage.getItem('strip') || 'narrow'; } catch (e) { /* private mode */ }
+    if (!STRIPS.some(([v]) => v === stripMode)) stripMode = 'narrow';
     const stripSwitch = document.createElement('div');
     stripSwitch.className = 'pv-pills strip-switch';
     stripSwitch.setAttribute('role', 'group');

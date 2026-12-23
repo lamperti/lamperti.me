@@ -808,8 +808,12 @@ html.is-theming .edge-strip:not(.is-top) { transition: none !important; }
 .edge-strip.is-top { top: 0; bottom: auto; }
 /* On phones it sits behind the status bar; with a mouse, it would only clip the page. */
 @media (pointer: fine) { .edge-strip.is-top { display: none; } }
-/* Test (site.js): behind the page, under the background of <body>, which hides it. */
-html[data-strip="behind"] .edge-strip { z-index: -1; }
+/* Test (site.js): no strips. Safari reads the color of fixed bands that span 80% of the screen
+   and more, and missed this one's change: at 78%, it reads the page instead. Its blurs, which
+   Safari doesn't read, still reach both edges. */
+html[data-strip="narrow"] .edge-strip { display: none; }
+html[data-strip="narrow"] .fade:not(.is-top) { left: 11vw; right: 11vw; }
+html[data-strip="narrow"] .fade:not(.is-top) > * { left: -11vw; right: -11vw; }
 .strip-switch.pv-pills { position: fixed; right: 24px; bottom: 88px; z-index: 11; }
 @media (max-width: 809px) {
   .strip-switch.pv-pills { right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
