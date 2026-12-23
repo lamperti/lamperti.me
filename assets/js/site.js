@@ -456,56 +456,14 @@
     // Safari 26 fills the areas behind its status bar and toolbar with colors it reads from the
     // page, and missed this change, made by a fade. Once the fade is over, a theme-color that
     // differs for one frame makes it read them all again.
-    // Safari reads the color behind its status bar and toolbar from the page. Up top, it missed
-    // this change, made by a fade: once the fade is over, a theme-color that differs for one frame
-    // makes it read again. At the bottom of case studies it reads the blur band under Home, and only
-    // a plain color at the edge follows the theme: a 12px strip of the page color, at its foot.
+    // Safari reads the color behind its status bar from the page, and missed this change, made by
+    // a fade: once the fade is over, a theme-color that differs for one frame makes it read again.
+    // Its bottom toolbar, and other apps built on its engine, keep the old color until the next
+    // page: only a band of solid color at the edges made them follow, and it showed.
     const retint = () => {
       metas.forEach((m) => { m.content = `${m.content}fe`; });
       requestAnimationFrame(() => requestAnimationFrame(syncBars));
     };
-    if (document.querySelector('body > .fade:not(.is-top)')) {
-      const strip = document.createElement('div');
-      strip.className = 'edge-strip';
-      strip.setAttribute('aria-hidden', 'true');
-      document.body.append(strip);
-    }
-    // Apps built on Safari's engine, like Quiche, paint the area behind the status bar themselves,
-    // from the page's top edge, and only follow a theme change there: the same strip along the
-    // top, fading with the page.
-    const topStrip = document.createElement('div');
-    topStrip.className = 'edge-strip is-top';
-    topStrip.setAttribute('aria-hidden', 'true');
-    document.body.append(topStrip);
-    // Test, until one is chosen: no strips, and a blur band too narrow for Safari to read (its
-    // blurs reach the edges from inside it), or the strips in front, as before. A switch above the
-    // light and dark buttons picks one.
-    const STRIPS = [['narrow', 'Narrow'], ['front', 'Front']];
-    let stripMode = 'narrow';
-    try { stripMode = localStorage.getItem('strip') || 'narrow'; } catch (e) { /* private mode */ }
-    if (!STRIPS.some(([v]) => v === stripMode)) stripMode = 'narrow';
-    const stripSwitch = document.createElement('div');
-    stripSwitch.className = 'pv-pills strip-switch';
-    stripSwitch.setAttribute('role', 'group');
-    stripSwitch.setAttribute('aria-label', 'Strip test');
-    const setStrip = (mode) => {
-      stripMode = mode;
-      root.dataset.strip = mode;
-      stripSwitch.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-    };
-    STRIPS.forEach(([value, label]) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.dataset.mode = value;
-      b.textContent = label;
-      b.addEventListener('click', () => {
-        setStrip(value);
-        try { localStorage.setItem('strip', value); } catch (e) { /* private mode */ }
-      });
-      stripSwitch.append(b);
-    });
-    document.body.append(stripSwitch);
-    setStrip(stripMode);
     const fade = (update) => {
       clearTimeout(themingTimer);
       clearTimeout(holdTimer);
