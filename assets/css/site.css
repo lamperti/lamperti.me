@@ -655,14 +655,15 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
   gap: 6px;
   padding: 6px 12px 6px 9px;
   border-radius: 80px;
-  font-size: 16px; /* like the title capsule's title, which it mirrors */
+  font-size: 14px; /* UI scale, like the rows and taglines; reading text stays 16px */
   line-height: 20px;
   font-family: var(--font-medium); font-weight: var(--medium);
-  color: var(--text);
+  color: var(--secondary);
   white-space: nowrap;
   transition: color 0.45s var(--spring), transform 0.45s var(--spring);
 }
-.dock .ic { width: 20px; height: 20px; flex: none; }
+.dock a:hover { color: var(--text); }
+.dock .ic { width: 18px; height: 18px; flex: none; }
 
 /* Reading ring (site.js): the button's outline fills with the study's color as you read. */
 .dock .ring { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
