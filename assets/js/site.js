@@ -242,10 +242,11 @@
     const band = document.querySelector('.fade');
     const topBand = band && band.cloneNode(true);
     if (topBand) { topBand.classList.add('is-top'); document.body.append(topBand); }
-    // Test, until one is chosen: the top blur on phones as it was (hidden under the status bar)
-    // or longer and softer below it. A switch above the light and dark buttons picks one.
+    // Test, until one is chosen: the top blur on phones, longer and softer below the status bar,
+    // or none, as on the home, where Safari fades the page into the status bar itself. A switch
+    // above the light and dark buttons picks one.
     if (topBand) {
-      const BLURS = [['before', 'Avant'], ['soft', 'Proposé']];
+      const BLURS = [['soft', 'Proposé'], ['none', 'Home']];
       let blurMode = 'soft';
       try { blurMode = localStorage.getItem('blur') || 'soft'; } catch (e) { /* private mode */ }
       if (!BLURS.some(([v]) => v === blurMode)) blurMode = 'soft';

@@ -815,9 +815,8 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
     height: calc(var(--safe-top) + 24px);
     background: linear-gradient(to top, var(--bg) var(--safe-top), transparent);
   }
-  /* Test (site.js): as before, from the screen's top and under the status bar; or longer and softer. */
-  html[data-blur="before"] .fade.is-top { top: 0; height: calc(var(--safe-top) + 92px); }
-  html[data-blur="before"] .fade.is-top::after { display: none; }
+  /* Test (site.js): longer and softer, or none, as on the home. */
+  html[data-blur="none"] .fade.is-top { display: none; }
   html[data-blur="soft"] .fade.is-top { height: 140px; }
   html[data-blur="soft"] .fade.is-top .b8 { --b: 4px; }
   html[data-blur="soft"] .fade.is-top .b7 { --b: 3px; }
