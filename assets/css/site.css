@@ -446,6 +446,13 @@ html.layout-b.show-grid body::after {
   transition: opacity 0.45s var(--spring);
 }
 
+/* Double: the window's other corner, its bottom right, where the chat ends in the field that
+   notifies the executive; the window leaves by the top and the left of the hero. */
+.hero .screen.is-corner, html.layout-b .hero .screen.is-corner { left: auto; top: auto; right: 80px; bottom: 80px; }
+@media (max-width: 809px) {
+  .hero .screen.is-corner, html.layout-b .hero .screen.is-corner { right: 40px; bottom: 40px; }
+}
+
 /* Dial: the iPhone of dialespresso.app (titanium edge, black bezel, the island), drawn in CSS and
    cut by the bottom of the hero, so the screen reads larger than life. */
 .hero .device {
