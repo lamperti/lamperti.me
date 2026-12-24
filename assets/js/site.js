@@ -242,6 +242,35 @@
     const band = document.querySelector('.fade');
     const topBand = band && band.cloneNode(true);
     if (topBand) { topBand.classList.add('is-top'); document.body.append(topBand); }
+    // Test, until one is chosen: the top blur on phones as it was (hidden under the status bar)
+    // or longer and softer below it. A switch above the light and dark buttons picks one.
+    if (topBand) {
+      const BLURS = [['before', 'Avant'], ['soft', 'Proposé']];
+      let blurMode = 'soft';
+      try { blurMode = localStorage.getItem('blur') || 'soft'; } catch (e) { /* private mode */ }
+      if (!BLURS.some(([v]) => v === blurMode)) blurMode = 'soft';
+      const blurSwitch = document.createElement('div');
+      blurSwitch.className = 'pv-pills blur-switch';
+      blurSwitch.setAttribute('role', 'group');
+      blurSwitch.setAttribute('aria-label', 'Top blur test');
+      const setBlur = (mode) => {
+        document.documentElement.dataset.blur = mode;
+        blurSwitch.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+      };
+      BLURS.forEach(([value, label]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.mode = value;
+        b.textContent = label;
+        b.addEventListener('click', () => {
+          setBlur(value);
+          try { localStorage.setItem('blur', value); } catch (e) { /* private mode */ }
+        });
+        blurSwitch.append(b);
+      });
+      document.body.append(blurSwitch);
+      setBlur(blurMode);
+    }
 
     // The handover follows the scroll, like the large titles of iOS, with no timing: it moves with
     // the finger, and back. The header's title rises with the page and stops on the capsule's line,
