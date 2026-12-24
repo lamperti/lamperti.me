@@ -355,12 +355,13 @@ html.layout-b.show-grid body::after {
       transparent var(--gc) calc(var(--gc) + var(--gg)));
 }
 
-/* This site: home rows set their roles on column 3, like a table; the home screenshot starts on
-   column 2. Phones keep the inline role: a table column there would cut the roles short. */
+/* This site: home rows set their roles on column 3, like a table; the home window starts on
+   column 2 (the iPhones are centered). Phones keep the inline role: a table column there would
+   cut the roles short. */
 @media (min-width: 810px) {
   html.layout-b .row .company { flex: none; width: calc(2 * (100% - (var(--gn) - 1) * var(--gg)) / var(--gn) + 2 * var(--gg) - 26px); overflow: hidden; text-overflow: ellipsis; }
   html.layout-b .row .role { margin-left: 0; }
-  html.layout-b .hero :is(.screen, .device) { left: calc((var(--column) - 5 * var(--gg)) / 6 + var(--gg)); }
+  html.layout-b .hero .screen { left: calc((var(--column) - 5 * var(--gg)) / 6 + var(--gg)); }
 }
 
 /* Redlines (site.js) */
@@ -471,6 +472,9 @@ html.layout-b.show-grid body::after {
   transition: transform 0.45s var(--spring);
 }
 .hero .car-screen picture { position: relative; display: block; width: 720px; height: 283px; border-radius: 24px; overflow: hidden; }
+/* The prototype plays over its still while the slide is shown, fading in once it runs (site.js). */
+.hero .car-screen video { position: absolute; top: 12px; left: 12px; width: 720px; height: 283px; border-radius: 24px; object-fit: cover; opacity: 0; transition: opacity 0.4s ease; }
+.hero .car-screen video.is-playing { opacity: 1; }
 @media (max-width: 809px) {
   .hero .car-screen { right: 40px; scale: 0.6; }
 }
@@ -479,7 +483,7 @@ html.layout-b.show-grid body::after {
    cut by the bottom of the hero, so the screen reads larger than life. */
 .hero .device {
   position: absolute;
-  left: 80px;
+  left: calc(50% - 170px); /* centered */
   top: 80px; /* the top of the Height window */
   width: 340px; /* the hero ends under the first shelf, past the line of shots */
   container-type: inline-size;

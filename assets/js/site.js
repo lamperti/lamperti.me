@@ -390,6 +390,9 @@
       slides[shown].classList.remove('is-shown');
       shown = (index + slides.length) % slides.length;
       slides[shown].classList.add('is-shown');
+      // A slide's video starts over each time it comes in, from its still.
+      const video = slides[shown].querySelector('video');
+      if (video) { video.classList.remove('is-playing'); if (video.readyState) video.currentTime = 0; }
       hero.setAttribute('aria-label', `${slides[shown].dataset.name}. Show ${slides[(shown + 1) % slides.length].dataset.name}`);
     };
     show(shown);
@@ -397,7 +400,15 @@
     let inView = true;
     let hovered = false;
     let held = false;
+    // Only the shown slide's video plays, while the screenshot is in view and the tab visible.
+    const play = () => slides.forEach((slide, index) => {
+      const video = slide.querySelector('video');
+      if (!video) return;
+      if (index === shown && inView && !document.hidden && !reduceMotion) { if (video.paused) video.play().catch(() => {}); } else if (!video.paused) video.pause();
+    });
+    hero.querySelectorAll('video').forEach((video) => video.addEventListener('playing', () => video.classList.add('is-playing')));
     const schedule = () => {
+      play();
       clearTimeout(timer);
       if (reduceMotion || slides.length < 2 || !inView || hovered || held || document.hidden) return;
       timer = setTimeout(() => { show(shown + 1); schedule(); }, 4000);
