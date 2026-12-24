@@ -453,6 +453,28 @@ html.layout-b.show-grid body::after {
   .hero .screen.is-corner, html.layout-b .hero .screen.is-corner { right: 40px; bottom: 40px; }
 }
 
+/* CarOS: the car's screen, as in the case study, on a dark hero even in light mode; at its size,
+   on the right, leaving by the left. */
+.hero .slide.is-night { background: linear-gradient(135deg, #2a2a2a, #262626); }
+.hero .car-screen {
+  position: absolute;
+  top: 50%;
+  right: 80px;
+  width: 744px;
+  height: 307px;
+  padding: 12px;
+  border-radius: 36px;
+  background: #0a0a0a;
+  translate: 0 -50%;
+  transform-origin: 100% 50%;
+  box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.3), 0 2px 5px -2px rgba(0, 0, 0, 0.3), 0 24px 48px -12px rgba(0, 0, 0, 0.5), 0 -1px 0 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.45s var(--spring);
+}
+.hero .car-screen picture { position: relative; display: block; width: 720px; height: 283px; border-radius: 24px; overflow: hidden; }
+@media (max-width: 809px) {
+  .hero .car-screen { right: 40px; scale: 0.6; }
+}
+
 /* Dial: the iPhone of dialespresso.app (titanium edge, black bezel, the island), drawn in CSS and
    cut by the bottom of the hero, so the screen reads larger than life. */
 .hero .device {
@@ -494,11 +516,11 @@ html.layout-b.show-grid body::after {
 .hero .phone img { height: auto; }
 
 @media (hover: hover) {
-  .hero :is(.screen, .device) { will-change: transform; }
+  .hero :is(.screen, .device, .car-screen) { will-change: transform; }
   .hero .screen::before { will-change: opacity; } /* layers kept: no repaint when the hover starts or ends */
   .hero { perspective: 1600px; }
   /* --rx and --ry: the screenshot leans up to 3 degrees toward the pointer (site.js). */
-  .hero:hover :is(.screen, .device) { transform: translate(-16px, -16px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+  .hero:hover :is(.screen, .device, .car-screen) { transform: translate(-16px, -16px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
   .hero:hover .screen::before { opacity: 1; }
 }
 .hero picture { position: absolute; inset: 0; border-radius: inherit; }
@@ -1180,5 +1202,5 @@ html.is-morphing::view-transition-new(root) { animation-duration: 0.42s; } /* a 
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; }
-  .card[data-preview]:hover, .hero:hover :is(.screen, .device), .row:is(a, button):active, .pill:active, .dock a:active { transform: none; }
+  .card[data-preview]:hover, .hero:hover :is(.screen, .device, .car-screen), .row:is(a, button):active, .pill:active, .dock a:active { transform: none; }
 }

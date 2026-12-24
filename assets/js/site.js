@@ -420,7 +420,7 @@
     if ('requestIdleCallback' in window) requestIdleCallback(warm); else addEventListener('load', warm);
     // The screenshot leans toward the pointer, up to 3 degrees each way.
     if (matchMedia('(hover: hover)').matches && !reduceMotion) {
-      const lean = (name, value) => slides.forEach((slide) => slide.querySelector('.screen, .device').style.setProperty(name, value));
+      const lean = (name, value) => slides.forEach((slide) => slide.querySelector('.screen, .device, .car-screen').style.setProperty(name, value));
       hero.addEventListener('pointermove', (event) => {
         const box = hero.getBoundingClientRect();
         const x = (event.clientX - box.left) / box.width - 0.5;
