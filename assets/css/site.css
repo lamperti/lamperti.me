@@ -800,31 +800,11 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .intro > .logo { opacity: calc(1 - var(--p, 0)); } /* the header's logo and tagline fade as they pass under */
 .intro .tagline { opacity: calc(1 - var(--t, 0)); }
 .fade.is-top { inset: 0 0 auto 0; scale: 1 -1; opacity: 0; }
-/* On phones the status bar is opaque, in the page's color: the band starts below it, its
-   strongest blur against it, and fades into its color over 24px, so the page meets the bar
-   without an edge. Over the band's layers, whose faint shade drew a line under the bar.
-   Mirrored like the band: its bottom is the screen's top. */
+/* On phones Safari fades the page into the status bar itself, as on the home; a band fixed at
+   the screen's top made it paint the bar solid instead. */
 @media (max-width: 809px) {
-  .fade.is-top { --safe-top: env(safe-area-inset-top, 0px); top: var(--safe-top); height: 92px; }
-  .fade.is-top::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: calc(-1 * var(--safe-top));
-    height: calc(var(--safe-top) + 24px);
-    background: linear-gradient(to top, var(--bg) var(--safe-top), transparent);
-  }
-  /* Test (site.js): longer and softer, or none, as on the home. */
-  html[data-blur="none"] .fade.is-top { display: none; }
-  html[data-blur="soft"] .fade.is-top { height: 140px; }
-  html[data-blur="soft"] .fade.is-top .b8 { --b: 4px; }
-  html[data-blur="soft"] .fade.is-top .b7 { --b: 3px; }
-  html[data-blur="soft"] .fade.is-top .b6 { --b: 2px; }
-  .blur-switch.pv-pills { position: fixed; right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); z-index: 11; }
-  .blur-switch.pv-pills button { font-size: 14px; }
+  .fade.is-top { display: none; }
 }
-@media (min-width: 810px) { .blur-switch { display: none !important; } }
 
 /* ---------- Media cards ---------- */
 .card {
