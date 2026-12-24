@@ -205,8 +205,7 @@
   }
 
   // Title capsule, on case studies: as the header scrolls away, its title and logo show in a
-  // capsule at the top left, drawn like the Home button below it, in the same order, the logo's tile
-  // round. A tap or a click goes back to the top, like the status bar of iOS; Home, at the bottom,
+  // capsule at the top center, drawn like the Home button below it, the logo's tile round. A tap or a click goes back to the top, like the status bar of iOS; Home, at the bottom,
   // goes home.
   const intro = document.querySelector('.accented .intro');
   const introLogo = intro && intro.querySelector('.logo');
@@ -243,97 +242,28 @@
     if (topBand) { topBand.classList.add('is-top'); document.body.append(topBand); }
 
     // The handover follows the scroll, like the large titles of iOS, with no timing: it moves with
-    // the finger, and back. The header's title rises with the page and stops on the capsule's line,
-    // like a sticky header, and the capsule and its blur band come in around it; on phones, where
-    // the capsule keeps off the screen's edge, the title also steps 16px in. Then the capsule opens
-    // like a drawer and the logo slides out of it. The tagline and the header's logo fade as they
-    // pass under it.
-    const range = 24;
-    let stick = 0; // the scroll where the title reaches the capsule's line
-    let stepIn = 0; // how far right of the header's title the capsule's sits
-    const measure = () => {
-      const cap = capsule.getBoundingClientRect();
-      const h = h1.getBoundingClientRect();
-      stick = Math.max(0, h.top + scrollY - (cap.top + title.offsetTop));
-      stepIn = cap.left + title.offsetLeft - h.left;
-      // The capsule first holds the title alone, then opens to the logo.
-      capsule.style.setProperty('--narrow', `${capsule.offsetWidth - title.offsetLeft - title.offsetWidth - 16}px`);
-    };
+    // the finger, and back. Over the 40px of scroll where the header slips under the capsule, the
+    // header fades out, and the capsule and its blur band fade in (--p, site.css).
     const clamp = (v) => Math.min(1, Math.max(0, v));
-    // Test, until one is chosen: the capsule and Home on the left, or centered (site.css), where the
-    // header fades as it slips under the capsule, over 40px. A switch at the bottom right picks one.
-    const centered = () => document.documentElement.dataset.align === 'center';
-    let start = 0; // centered: the scroll where the header starts to slip under the capsule
-    const measureCentered = () => {
+    let start = 0; // the scroll where the header starts to slip under the capsule
+    const measure = () => {
       start = Math.max(0, intro.getBoundingClientRect().bottom + scrollY - capsule.getBoundingClientRect().bottom - 8);
     };
-    const updateCentered = () => {
+    const update = () => {
       let p = clamp((scrollY - start) / 40);
       if (reduceMotion) p = p < 0.5 ? 0 : 1;
-      title.style.opacity = '';
-      title.style.translate = '';
-      h1.style.opacity = '';
       capsule.style.setProperty('--p', p);
-      capsule.style.setProperty('--q', 1);
       intro.style.setProperty('--p', p);
-      intro.style.setProperty('--t', 0);
       if (topBand) topBand.style.opacity = p;
       capsule.classList.toggle('is-on', p >= 0.5);
       capsule.inert = p < 0.5;
     };
-    const update = () => {
-      if (centered()) { updateCentered(); return; }
-      let p = clamp((scrollY - stick) / range);
-      let q = clamp((scrollY - stick - range) / 24); // then the logo slides out of it
-      if (reduceMotion) { p = p < 0.5 ? 0 : 1; q = q < 0.5 ? 0 : 1; }
-      const stuck = scrollY > 0 && scrollY >= stick;
-      title.style.opacity = stuck ? 1 : 0;
-      h1.style.opacity = stuck ? 0 : 1;
-      title.style.translate = `${-(1 - p) * stepIn}px 0`;
-      capsule.style.setProperty('--p', p);
-      capsule.style.setProperty('--q', q);
-      intro.style.setProperty('--p', p);
-      // The tagline fades, and the blur band comes in, over 40px: on phones the title already
-      // sits where it stops, and they went at the first move. Nothing before any scroll.
-      const t = scrollY <= 0 ? 0 : clamp((scrollY - stick + 4) / 40);
-      intro.style.setProperty('--t', t);
-      if (topBand) topBand.style.opacity = t; // not over the title before it stops
-      const on = p >= 0.5;
-      capsule.classList.toggle('is-on', on);
-      capsule.inert = !on;
-    };
-    const ALIGNS = [['left', 'Gauche'], ['center', 'Centré']];
-    let align = 'center';
-    try { align = localStorage.getItem('align') || 'center'; } catch (e) { /* private mode */ }
-    if (!ALIGNS.some(([v]) => v === align)) align = 'center';
-    const alignSwitch = document.createElement('div');
-    alignSwitch.className = 'pv-pills align-switch';
-    alignSwitch.setAttribute('role', 'group');
-    alignSwitch.setAttribute('aria-label', 'Alignment test');
-    const setAlign = (mode) => {
-      document.documentElement.dataset.align = mode;
-      alignSwitch.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-      measure(); measureCentered(); update();
-    };
-    ALIGNS.forEach(([value, label]) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.dataset.mode = value;
-      b.textContent = label;
-      b.addEventListener('click', () => {
-        setAlign(value);
-        try { localStorage.setItem('align', value); } catch (e) { /* private mode */ }
-      });
-      alignSwitch.append(b);
-    });
-    document.body.append(alignSwitch);
-    document.documentElement.dataset.align = align;
-    measure(); measureCentered();
+    measure();
     let queuedTitle = false;
     addEventListener('scroll', () => { if (!queuedTitle) { queuedTitle = true; requestAnimationFrame(() => { queuedTitle = false; update(); }); } }, { passive: true });
-    addEventListener('resize', () => { measure(); measureCentered(); update(); });
-    document.fonts.ready.then(() => { measure(); measureCentered(); update(); });
-    setAlign(align);
+    addEventListener('resize', () => { measure(); update(); });
+    document.fonts.ready.then(() => { measure(); update(); });
+    update();
   }
 
   // Back on a page with rows, the row of the page just left (or the row that links to it)

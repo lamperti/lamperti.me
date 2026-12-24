@@ -639,8 +639,9 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 /* ---------- Dock: the floating "Back to home" button of every case study ---------- */
 .dock {
   position: fixed;
-  left: calc(50% - var(--column) / 2 - 16px); /* its text on the column's edge, like the title capsule */
+  left: 50%;
   bottom: 32px;
+  translate: -50% 0;
   z-index: 10;
   display: flex;
   padding: 6px;
@@ -687,7 +688,7 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
    the screen edge (browsers that hide their toolbar), the home indicator's safe area.
    Needs viewport-fit=cover, which only reports the insets. */
 @media (max-width: 809px) {
-  .dock { left: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); width: max-content; }
+  .dock { bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); width: max-content; }
 }
 
 /* Progressive blur band under the Back to home button, on case studies and the 404: 8 stacked
@@ -721,61 +722,45 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 }
 
 /* ---------- Title capsule (site.js) ---------- */
-/* Once the header has scrolled away, its title and logo sit in a capsule at the top: the mirror of
-   the Back to home button (44px, 32px from the edge, or 16px below the status bar on phones), with
-   the same progressive blur band. The logo's tile is a circle there, concentric with the capsule. */
+/* Once the header has scrolled away, its title and logo sit in a capsule at the top center: the
+   mirror of Home (44px, 32px from the edge, or 16px below the status bar on phones). The logo's
+   tile is a circle there, concentric with the capsule. */
 .title-capsule {
   position: fixed;
-  left: calc(50% - var(--column) / 2 - 16px); /* its title on the column's edge */
+  left: 50%;
   top: 32px;
   z-index: 10;
   display: flex;
   align-items: center;
   padding: 6px 6px 6px 16px;
   border-radius: 80px;
+  translate: -50% 0;
   pointer-events: none;
 }
 .title-capsule.is-on { pointer-events: auto; }
 .tc-main { display: flex; flex: none; align-items: center; gap: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tc-main::before { content: ""; position: absolute; inset: 0; border-radius: inherit; } /* the whole capsule taps */
 @media (max-width: 809px) {
-  .title-capsule { left: var(--gutter); top: calc(env(safe-area-inset-top, 0px) + 16px); }
+  .title-capsule { top: calc(env(safe-area-inset-top, 0px) + 16px); }
 }
+/* The handover follows the scroll, like the large titles of iOS (site.js, --p): the header fades
+   as it slips under the capsule, the capsule comes in, and its title and logo rise a few pixels.
+   Nothing crosses the page. */
 .title-capsule::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  opacity: var(--p, 0); /* the scroll's progress (site.js) */
+  opacity: var(--p, 0);
   scale: calc(0.92 + 0.08 * var(--p, 0));
-  transform-origin: 0 50%;
 }
-/* The capsule's title takes over from the header's where they meet (site.js). The capsule first
-   holds the title alone, then opens like a drawer, and the logo slides out of it (--q). */
-.title-capsule::before { right: calc((1 - var(--q, 0)) * var(--narrow, 0px)); }
-.tc-title { opacity: 0; }
-.tc-logo { opacity: var(--q, 0); translate: calc((1 - var(--q, 0)) * -20px) 0; scale: calc(0.6 + 0.4 * var(--q, 0)); }
+.tc-title, .tc-logo { opacity: var(--p, 0); translate: 0 calc((1 - var(--p, 0)) * 8px); }
 .tc-title { font-size: 16px; line-height: 20px; font-family: var(--font-medium); font-weight: var(--medium); color: var(--text); white-space: nowrap; }
 .tc-logo { display: block; width: 32px; height: 32px; }
 .tc-logo .logo { width: 48px; height: 48px; border-radius: 24px; scale: 0.6667; transform-origin: 0 0; }
 .tc-logo .logo svg { scale: var(--glyph-tc-scale, 0.86); } /* a touch smaller, to keep its margin in the round */
-.intro > .logo { opacity: calc(1 - var(--p, 0)); } /* the header's logo and tagline fade as they pass under */
-.intro .tagline { opacity: calc(1 - var(--t, 0)); }
-/* Test (site.js): the capsule and Home centered. The header fades as it slips under the capsule,
-   and the capsule's title and logo rise in, like the large titles of iOS: nothing crosses the page. */
-html[data-align="center"] .title-capsule { left: 50%; translate: -50% 0; }
-html[data-align="center"] .title-capsule::before { right: 0; }
-html[data-align="center"] :is(.tc-title, .tc-logo) { opacity: var(--p, 0); translate: 0 calc((1 - var(--p, 0)) * 8px); scale: 1; }
-html[data-align="center"] .intro > :is(.title, .logo) { opacity: calc(1 - var(--p, 0)); }
-html[data-align="center"] .intro .tagline { opacity: 1; }
-html[data-align="center"] .dock { left: 50%; translate: -50% 0; }
-.align-switch.pv-pills { position: fixed; right: 24px; bottom: 32px; z-index: 11; }
-@media (max-width: 809px) {
-  html[data-align="center"] .title-capsule, html[data-align="center"] .dock { left: 50%; }
-  .align-switch.pv-pills { right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
-  .align-switch.pv-pills button { font-size: 14px; }
-}
+.intro > :is(.title, .logo) { opacity: calc(1 - var(--p, 0)); }
 .fade.is-top { inset: 0 0 auto 0; scale: 1 -1; opacity: 0; }
 /* On phones Safari fades the page into the status bar itself, as on the home; a band fixed at
    the screen's top made it paint the bar solid instead. */
