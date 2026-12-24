@@ -139,13 +139,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* On dark the dock sits one step lighter than the page (--surface), so it reads as a raised surface. */
 .dock { --hairline: var(--hairline-dock); }
 
-/* Floating surfaces, one kit: Back to home, the light/dark and grid capsule, the title capsule,
-   the grid note and the preview toggles share one surface, one hairline and one shadow. */
-.dock, .float-controls, .grid-note, .pv-pills, .title-capsule::before {
+/* Floating surfaces, one kit: Back to home, the title capsule, the grid note and the preview
+   toggles share one surface, one hairline and one shadow. */
+.dock, .grid-note, .pv-pills, .title-capsule::before {
   background: var(--surface);
   box-shadow: var(--shadow-float);
 }
-.float-controls::after, .grid-note::after, .pv-pills::after {
+.grid-note::after, .pv-pills::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -382,51 +382,12 @@ html.layout-b.show-grid body::after {
 }
 .spec-label.is-top { position: fixed; top: 8px; }
 
-/* Light/dark and grid buttons, bottom right on every page, in one capsule drawn like the Back to
-   home dock: same height (44px), same distance from the bottom, so on case studies the two sit on
-   one line. Each button is 36px, its tap area 44px. */
-.float-controls {
-  position: fixed;
-  right: 24px;
-  bottom: 32px;
-  z-index: 102;
-  display: flex;
-  padding: 4px;
-  border-radius: 22px;
-}
-.float-toggle {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--secondary);
-  cursor: pointer;
-  transition: color 0.2s, transform 0.45s var(--spring);
-}
-.float-toggle::before { content: ""; position: absolute; inset: -4px; } /* 44px to the tap */
-.float-toggle svg { width: 17px; height: 17px; } /* a 1.4px stroke, a touch lighter than the dock's text */
-.theme-toggle .half { transform-box: view-box; transform-origin: 50% 50%; transition: transform 0.6s var(--spring); }
-.theme-toggle.is-dark .half { transform: rotate(180deg); }
-html.is-theming .theme-toggle .half { transition: transform 0.6s var(--spring) !important; }
-@media (prefers-reduced-motion: reduce) { html .theme-toggle .half, html.is-theming .theme-toggle .half { transition: none !important; } }
-.float-toggle:hover { color: var(--text); }
-.grid-toggle[aria-pressed="true"] { color: var(--accent, #1a98ff); }
-.float-toggle:active { transform: scale(0.92); }
-@media (max-width: 809px) {
-  .float-controls { right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
-}
-
-/* What the grid is: above the grid button, for a few seconds after it is turned on (site.js).
+/* What the grid is: bottom right, for a few seconds after G turns it on (site.js).
    14px, the site's smaller size. */
 .grid-note {
   position: fixed;
   right: 24px;
-  bottom: 88px;
+  bottom: 32px;
   z-index: 102;
   width: max-content;
   max-width: 280px;
@@ -801,6 +762,20 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .tc-logo .logo svg { scale: var(--glyph-tc-scale, 0.86); } /* a touch smaller, to keep its margin in the round */
 .intro > .logo { opacity: calc(1 - var(--p, 0)); } /* the header's logo and tagline fade as they pass under */
 .intro .tagline { opacity: calc(1 - var(--t, 0)); }
+/* Test (site.js): the capsule and Home centered. The header fades as it slips under the capsule,
+   and the capsule's title and logo rise in, like the large titles of iOS: nothing crosses the page. */
+html[data-align="center"] .title-capsule { left: 50%; translate: -50% 0; }
+html[data-align="center"] .title-capsule::before { right: 0; }
+html[data-align="center"] :is(.tc-title, .tc-logo) { opacity: var(--p, 0); translate: 0 calc((1 - var(--p, 0)) * 8px); scale: 1; }
+html[data-align="center"] .intro > :is(.title, .logo) { opacity: calc(1 - var(--p, 0)); }
+html[data-align="center"] .intro .tagline { opacity: 1; }
+html[data-align="center"] .dock { left: 50%; translate: -50% 0; }
+.align-switch.pv-pills { position: fixed; right: 24px; bottom: 32px; z-index: 11; }
+@media (max-width: 809px) {
+  html[data-align="center"] .title-capsule, html[data-align="center"] .dock { left: 50%; }
+  .align-switch.pv-pills { right: var(--gutter); bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); }
+  .align-switch.pv-pills button { font-size: 14px; }
+}
 .fade.is-top { inset: 0 0 auto 0; scale: 1 -1; opacity: 0; }
 /* On phones Safari fades the page into the status bar itself, as on the home; a band fixed at
    the screen's top made it paint the bar solid instead. */
@@ -1203,21 +1178,6 @@ html.is-morphing::view-transition-new(root) { animation-duration: 0.42s; } /* a 
 @property --ti-2 { syntax: "<color>"; inherits: true; initial-value: #aca8a2; }
 @property --ti-3 { syntax: "<color>"; inherits: true; initial-value: #d0ccc6; }
 @property --ti-4 { syntax: "<color>"; inherits: true; initial-value: #a09c96; }
-/* Text and icons switch all at once, when the background passes its midpoint (0.14s): until then
-   site.js holds the text tokens at their old values. A color transition instead, on every element,
-   made text melt into the background at mid-grey, and in Safari nested text (the home rows) lagged
-   behind, each level restarting its transition when its parent's color changed. */
-html.is-theming *, html.is-theming *::before, html.is-theming *::after {
-  transition-property: background-color, border-color, outline-color, box-shadow, opacity, filter, stop-color, --hero-from, --hero-to, --ti-1, --ti-2, --ti-3, --ti-4 !important;
-  transition-duration: 0.4s !important;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
-  transition-delay: 0s !important;
-}
-:root.hold-light-text { --text: #242424; --secondary: #767676; }
-:root.hold-dark-text { --text: #ededed; --secondary: #a0a0a0; }
-@media (prefers-reduced-motion: reduce) {
-  html.is-theming, html.is-theming *, html.is-theming *::before, html.is-theming *::after { transition: none !important; }
-}
 @keyframes vt-fade-in { from { opacity: 0; } }
 @keyframes vt-fade-out { to { opacity: 0; } }
 

@@ -130,8 +130,7 @@
       }
     });
     const bottom = top + (note.getBoundingClientRect().top - row.getBoundingClientRect().top) + note.firstElementChild.scrollHeight;
-    const controls = document.querySelector('.float-controls');
-    const edge = (controls ? controls.getBoundingClientRect().top : innerHeight) - 16;
+    const edge = innerHeight - 16;
     const by = Math.min(bottom - edge, top - 24);
     if (by <= 0) return;
     stopReveal();
@@ -261,7 +260,29 @@
       capsule.style.setProperty('--narrow', `${capsule.offsetWidth - title.offsetLeft - title.offsetWidth - 16}px`);
     };
     const clamp = (v) => Math.min(1, Math.max(0, v));
+    // Test, until one is chosen: the capsule and Home on the left, or centered (site.css), where the
+    // header fades as it slips under the capsule, over 40px. A switch at the bottom right picks one.
+    const centered = () => document.documentElement.dataset.align === 'center';
+    let start = 0; // centered: the scroll where the header starts to slip under the capsule
+    const measureCentered = () => {
+      start = Math.max(0, intro.getBoundingClientRect().bottom + scrollY - capsule.getBoundingClientRect().bottom - 8);
+    };
+    const updateCentered = () => {
+      let p = clamp((scrollY - start) / 40);
+      if (reduceMotion) p = p < 0.5 ? 0 : 1;
+      title.style.opacity = '';
+      title.style.translate = '';
+      h1.style.opacity = '';
+      capsule.style.setProperty('--p', p);
+      capsule.style.setProperty('--q', 1);
+      intro.style.setProperty('--p', p);
+      intro.style.setProperty('--t', 0);
+      if (topBand) topBand.style.opacity = p;
+      capsule.classList.toggle('is-on', p >= 0.5);
+      capsule.inert = p < 0.5;
+    };
     const update = () => {
+      if (centered()) { updateCentered(); return; }
       let p = clamp((scrollY - stick) / range);
       let q = clamp((scrollY - stick - range) / 24); // then the logo slides out of it
       if (reduceMotion) { p = p < 0.5 ? 0 : 1; q = q < 0.5 ? 0 : 1; }
@@ -281,12 +302,38 @@
       capsule.classList.toggle('is-on', on);
       capsule.inert = !on;
     };
-    measure();
+    const ALIGNS = [['left', 'Gauche'], ['center', 'Centré']];
+    let align = 'center';
+    try { align = localStorage.getItem('align') || 'center'; } catch (e) { /* private mode */ }
+    if (!ALIGNS.some(([v]) => v === align)) align = 'center';
+    const alignSwitch = document.createElement('div');
+    alignSwitch.className = 'pv-pills align-switch';
+    alignSwitch.setAttribute('role', 'group');
+    alignSwitch.setAttribute('aria-label', 'Alignment test');
+    const setAlign = (mode) => {
+      document.documentElement.dataset.align = mode;
+      alignSwitch.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+      measure(); measureCentered(); update();
+    };
+    ALIGNS.forEach(([value, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.mode = value;
+      b.textContent = label;
+      b.addEventListener('click', () => {
+        setAlign(value);
+        try { localStorage.setItem('align', value); } catch (e) { /* private mode */ }
+      });
+      alignSwitch.append(b);
+    });
+    document.body.append(alignSwitch);
+    document.documentElement.dataset.align = align;
+    measure(); measureCentered();
     let queuedTitle = false;
     addEventListener('scroll', () => { if (!queuedTitle) { queuedTitle = true; requestAnimationFrame(() => { queuedTitle = false; update(); }); } }, { passive: true });
-    addEventListener('resize', () => { measure(); update(); });
-    document.fonts.ready.then(() => { measure(); update(); });
-    update();
+    addEventListener('resize', () => { measure(); measureCentered(); update(); });
+    document.fonts.ready.then(() => { measure(); measureCentered(); update(); });
+    setAlign(align);
   }
 
   // Back on a page with rows, the row of the page just left (or the row that links to it)
@@ -316,50 +363,17 @@
     });
   }
 
-  // Grid and appearance. The grid button shows or hides the site's grid, with a note that explains
-  // it for a few seconds, then leaves the grid alone; kept for the visit (?grid also shows it). Next to it, a second
-  // button switches between light and dark, kept across visits. The inline script in each page's
-  // head applies both before the first paint; this only changes them.
+  // Grid: G shows or hides the site's grid, with a note that explains it for a few seconds, then
+  // leaves the grid alone; kept for the visit (?grid also shows it). The inline script in each
+  // page's head applies it before the first paint. The theme follows the system: a button that
+  // switched it changed the page, but not the colors Safari shows behind its bars.
   const root = document.documentElement;
   const GRID_NOTE = 'A 6-column grid, 4 on phones, and one typeface in just two sizes and two weights. Inspired by Massimo Vignelli, who built entire systems from a few elements.';
   const store = (area, key, value) => { try { if (value == null) area.removeItem(key); else area.setItem(key, value); } catch {} };
   const gridShown = () => root.classList.contains('show-grid');
-  const systemDark = matchMedia('(prefers-color-scheme: dark)');
-  const appearance = () => (root.classList.contains('appearance-dark') ? 'dark' : root.classList.contains('appearance-light') ? 'light' : 'auto');
-  const isDark = () => root.classList.contains('theme-dark') || appearance() === 'dark' || (appearance() === 'auto' && systemDark.matches);
-  // The browser bars follow the page color, also when the appearance is forced.
-  const metas = [...document.querySelectorAll('meta[name="theme-color"]')];
-  metas.forEach((m) => { m.dataset.content = m.content; m.dataset.media = m.media; });
-  const syncBars = () => metas.forEach((m) => {
-    const forced = appearance() !== 'auto';
-    m.content = forced ? (isDark() ? '#161616' : '#fdfdfd') : m.dataset.content;
-    m.media = forced ? '' : m.dataset.media;
-  });
-  const applyAppearance = (value) => {
-    root.classList.toggle('appearance-light', value === 'light');
-    root.classList.toggle('appearance-dark', value === 'dark');
-    store(localStorage, 'appearance', value === 'auto' ? null : value);
-    syncBars();
-    document.dispatchEvent(new Event('appearancechange'));
-  };
-  systemDark.addEventListener('change', syncBars);
-
-  // Both buttons share one capsule, bottom right, like the Back to home dock.
-  const controls = document.createElement('div');
-  controls.className = 'float-controls';
-  document.body.append(controls);
-  const control = (className, icon, first = false) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = `float-toggle ${className}`;
-    button.innerHTML = icon;
-    if (first) controls.prepend(button); else controls.append(button);
-    return button;
-  };
-  // Columns: a rounded frame cut in three, drawn like the circle next to it.
-  const gridButton = control('grid-toggle', '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6.17 2.5v11M9.83 2.5v11" stroke="currentColor" stroke-width="1.3"/></svg>');
-  gridButton.title = 'Grid (G)';
-  gridButton.setAttribute('aria-label', 'Grid');
+  // A theme picked with that button is forgotten.
+  root.classList.remove('appearance-light', 'appearance-dark');
+  store(localStorage, 'appearance', null);
   const note = document.createElement('p');
   note.className = 'grid-note';
   note.setAttribute('role', 'status');
@@ -416,19 +430,16 @@
   const showGrid = (on, explain = true) => {
     root.classList.toggle('show-grid', on);
     store(sessionStorage, 'grid', on ? 'site' : null);
-    gridButton.setAttribute('aria-pressed', String(on));
     clearTimeout(noteTimer);
     note.textContent = on && explain ? GRID_NOTE : '';
     note.classList.toggle('is-shown', on && explain);
     if (on && explain) noteTimer = setTimeout(() => note.classList.remove('is-shown'), 5000);
     if (on) drawSpecs(); else { specs?.remove(); specs = null; }
   };
-  syncBars();
   if (new URLSearchParams(location.search).has('grid') || gridShown()) {
     const explain = new URLSearchParams(location.search).has('grid');
     if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => showGrid(true, explain)); else showGrid(true, explain);
-  } else gridButton.setAttribute('aria-pressed', 'false');
-  gridButton.addEventListener('click', () => showGrid(!gridShown()));
+  }
   addEventListener('resize', () => { if (specs) drawSpecs(); });
   addEventListener('load', () => { if (specs) drawSpecs(); });
   document.addEventListener('keydown', (event) => {
@@ -436,56 +447,6 @@
     if (event.key !== 'g' || event.metaKey || event.ctrlKey || event.altKey || event.target.closest('input, textarea, select, [contenteditable]')) return;
     showGrid(!gridShown());
   });
-
-  // Light or dark: a circle half filled, like the Dark Mode button of iOS. The filled half turns
-  // to the other side with the theme. Picking what the system already shows goes back to
-  // following the system. CarOS has its own dark theme, so no button there.
-  if (!root.classList.contains('theme-dark')) {
-    const DAY_NIGHT = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.3"/><path class="half" d="M8 1.75a6.25 6.25 0 0 0 0 12.5Z" fill="currentColor"/></svg>';
-    const themeButton = control('theme-toggle', DAY_NIGHT, true);
-    const labelTheme = () => {
-      themeButton.classList.toggle('is-dark', isDark());
-      themeButton.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
-      themeButton.title = isDark() ? 'Light mode' : 'Dark mode';
-    };
-    labelTheme();
-    // The whole page fades to the other theme in one piece: while .is-theming is on, backgrounds,
-    // lines and images share one 0.4s fade (site.css). The text keeps its old colors until the
-    // background passes its midpoint, 0.14s in, then switches everywhere at once. The half of the
-    // icon turns.
-    let themingTimer;
-    let holdTimer;
-    // Safari 26 fills the areas behind its status bar and toolbar with colors it reads from the
-    // page, and missed this change, made by a fade. Once the fade is over, a theme-color that
-    // differs for one frame makes it read them all again.
-    // Safari reads the color behind its status bar from the page, and missed this change, made by
-    // a fade: once the fade is over, a theme-color that differs for one frame makes it read again.
-    // Its bottom toolbar, and other apps built on its engine, keep the old color until the next
-    // page: only a band of solid color at the edges made them follow, and it showed.
-    const retint = () => {
-      metas.forEach((m) => { m.content = `${m.content}fe`; });
-      requestAnimationFrame(() => requestAnimationFrame(syncBars));
-    };
-    const fade = (update) => {
-      clearTimeout(themingTimer);
-      clearTimeout(holdTimer);
-      root.classList.remove('hold-light-text', 'hold-dark-text');
-      const hold = isDark() ? 'hold-dark-text' : 'hold-light-text';
-      root.classList.add('is-theming');
-      if (!reduceMotion) root.classList.add(hold);
-      update();
-      holdTimer = setTimeout(() => root.classList.remove(hold), 140);
-      themingTimer = setTimeout(() => { root.classList.remove('is-theming'); retint(); }, 500);
-    };
-    themeButton.addEventListener('click', () => {
-      const target = isDark() ? 'light' : 'dark';
-      fade(() => {
-        applyAppearance(target === (systemDark.matches ? 'dark' : 'light') ? 'auto' : target);
-        labelTheme();
-      });
-    });
-    systemDark.addEventListener('change', labelTheme);
-  }
 
   // Home screenshot: one slide per product (Height, then Dial). They fade from one to the next
   // every 4 seconds, and a click shows the next one at once. The rotation waits while the mouse is
