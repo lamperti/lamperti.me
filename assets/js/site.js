@@ -378,10 +378,10 @@
     showGrid(!gridShown());
   });
 
-  // Home screenshot: one slide per product (Height, then Dial). They fade from one to the next
-  // every 4 seconds, and a click shows the next one at once. The rotation waits while the mouse is
-  // over the screenshot, while it is out of view or the tab hidden, and does not run at all with
-  // reduced motion.
+  // Home screenshot: one slide per product, in the order of the list. They fade from one to the
+  // next every 4 seconds, and a click shows the next one at once. The rotation waits while the
+  // mouse is over the screenshot, while it is out of view or the tab hidden, and does not run at
+  // all with reduced motion. Opening a row shows its product, and holds it while the note is open.
   const hero = document.querySelector('.hero');
   if (hero) {
     const slides = [...hero.querySelectorAll('.slide')];
@@ -396,9 +396,10 @@
     let timer = 0;
     let inView = true;
     let hovered = false;
+    let held = false;
     const schedule = () => {
       clearTimeout(timer);
-      if (reduceMotion || slides.length < 2 || !inView || hovered || document.hidden) return;
+      if (reduceMotion || slides.length < 2 || !inView || hovered || held || document.hidden) return;
       timer = setTimeout(() => { show(shown + 1); schedule(); }, 4000);
     };
     new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; schedule(); }).observe(hero);
@@ -406,6 +407,14 @@
     hero.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { hovered = true; schedule(); } });
     hero.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') { hovered = false; schedule(); } });
     hero.addEventListener('click', () => { show(shown + 1); schedule(); });
+    const follow = () => {
+      const open = noteRows.find((row) => row.getAttribute('aria-expanded') === 'true');
+      const index = open ? slides.findIndex((slide) => `note-${slide.dataset.for}` === open.getAttribute('aria-controls')) : -1;
+      held = index >= 0;
+      if (held && index !== shown) show(index);
+      schedule();
+    };
+    new MutationObserver(follow).observe(document.querySelector('main') || document.body, { attributes: true, attributeFilter: ['aria-expanded'], subtree: true });
     // Decode the other screenshots ahead of their turn, so the fade never shows a blank.
     const warm = () => hero.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
     if ('requestIdleCallback' in window) requestIdleCallback(warm); else addEventListener('load', warm);

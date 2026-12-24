@@ -409,8 +409,9 @@ html.layout-b.show-grid body::after {
 }
 
 /* ---------- Home: hero ---------- */
-/* A button with one slide per product (Height, then Dial): they fade from one to the next every
-   few seconds, a click shows the next one (site.js). Hovering leans the screenshot. */
+/* A button with one slide per product, in the order of the list: they fade from one to the next
+   every few seconds, a click shows the next one, opening a row shows its product (site.js).
+   Hovering leans the screenshot. */
 .hero {
   position: relative;
   display: block;
