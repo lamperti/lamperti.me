@@ -700,8 +700,10 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
   z-index: 9;
   pointer-events: none;
 }
+/* On phones Safari fades the page into its toolbar and status bar itself, as on the home; a band
+   fixed at the screen's edge made it paint them solid instead, and the page looked cut there. */
 @media (max-width: 809px) {
-  .fade { height: calc(env(safe-area-inset-bottom, 0px) + 92px); } /* follows the button */
+  .fade { display: none; }
 }
 .fade > * { position: absolute; inset: 0; }
 .fade .contrast { background: linear-gradient(rgba(0, 0, 0, 0), var(--text)); opacity: 0.02; }
@@ -762,11 +764,7 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .tc-logo .logo svg { scale: var(--glyph-tc-scale, 0.86); } /* a touch smaller, to keep its margin in the round */
 .intro > :is(.title, .logo) { opacity: calc(1 - var(--p, 0)); }
 .fade.is-top { inset: 0 0 auto 0; scale: 1 -1; opacity: 0; }
-/* On phones Safari fades the page into the status bar itself, as on the home; a band fixed at
-   the screen's top made it paint the bar solid instead. */
-@media (max-width: 809px) {
-  .fade.is-top { display: none; }
-}
+
 
 /* ---------- Media cards ---------- */
 .card {
