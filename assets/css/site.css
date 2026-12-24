@@ -723,7 +723,7 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 
 /* ---------- Title capsule (site.js) ---------- */
 /* Once the header has scrolled away, its title and logo sit in a capsule at the top center: the
-   mirror of Home (44px, 32px from the edge, or 16px below the status bar on phones). The logo's
+   mirror of Home (44px, 32px from the edge, or 8px below the status bar on phones). The logo's
    tile is a circle there, concentric with the capsule. */
 .title-capsule {
   position: fixed;
@@ -741,7 +741,7 @@ button.row[aria-expanded="true"]:hover { background-color: rgba(0, 0, 0, 0); }
 .tc-main { display: flex; flex: none; align-items: center; gap: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tc-main::before { content: ""; position: absolute; inset: 0; border-radius: inherit; } /* the whole capsule taps */
 @media (max-width: 809px) {
-  .title-capsule { top: calc(env(safe-area-inset-top, 0px) + 16px); }
+  .title-capsule { top: calc(env(safe-area-inset-top, 0px) + 8px); } /* close under the status bar, where iOS puts its navigation bar */
 }
 /* The handover follows the scroll, like the large titles of iOS (site.js, --p): the header fades
    as it slips under the capsule, the capsule comes in, and its title and logo rise a few pixels.
